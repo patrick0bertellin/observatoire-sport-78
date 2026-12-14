@@ -46,7 +46,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .big em{font-style:normal;font-size:12px;color:var(--acc);font-weight:600}
 .bars{display:grid;gap:5px;font-size:13px}
 .bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:8px;align-items:center}
-.bar .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
 .bar .k{height:12px;border-radius:0 4px 4px 0;background:var(--blue);min-width:2px}
 .sx{display:flex;height:16px;gap:2px;border-radius:4px;overflow:hidden;margin:6px 0 4px}
@@ -285,14 +285,14 @@ function drawEq(){
 }
 function eqPop(e){const fl=e[10];const tags=[fl&1?'Accès libre':'',fl&2?'Accessible handicap':'',fl&4?'En QPV':'',fl&8?'Éclairé':'',fl&16?'Hors service':''].filter(Boolean);
  return `<b>${esc(e[6])}</b><br><span class="muted">${esc(e[5])}</span><br>${esc(D.typ[e[3]])} · ${esc(D.nat[e[8]])}<br>${esc(e[11])} ${esc(D.communes[e[4]].n)}<br>Propriétaire : ${esc(D.prop[e[7]])}<br>Mise en service : ${esc(D.per[e[9]])}${tags.length?'<br>'+esc(tags.join(' · ')):''}${e[12]?'<br><span class="muted">Activités : '+esc(e[12].split('|').slice(0,6).join(', '))+'</span>':''}<br><span class="muted">N° ${esc(e[13])}</span>`}
-function bars(rows,max,color){max=max||Math.max(1,...rows.map(r=>r[1]));return `<div class="bars">${rows.map(r=>`<div class="bar"><span class="t" title="${esc(r[0])}">${esc(r[0])}</span><div><div class="k" style="width:${(r[1]/max*100).toFixed(1)}%;background:${r[2]||color||'var(--blue)'}"></div></div><span class="v">${nf.format(r[1])}</span></div>`).join('')}</div>`}
+function bars(rows,max,color,unit){unit=unit||'';max=max||Math.max(1,...rows.map(r=>r[1]));return `<div class="bars">${rows.map(r=>`<div class="bar" title="${esc((r[3]||r[0])+' : '+nf.format(r[1])+' '+unit)}"><span class="t">${esc(r[0])}</span><div><div class="k" style="width:${(r[1]/max*100).toFixed(1)}%;background:${r[2]||color||'var(--blue)'}"></div></div><span class="v">${nf.format(r[1])}</span></div>`).join('')}</div>`}
 function fiche(){
  const T=tot();let o,idx,name,sub,ci;
  if(sel){const t=sel.t==='c'?D.communes[sel.i]:D.epci[sel.i];name=t.n;ci=sel.t==='c'?[sel.i]:t.m;sub=sel.t==='c'?('Commune · '+(t.e>=0?D.epci[t.e].n:'')):('Intercommunalité · '+t.m.length+' communes yvelinoises'+(t.part?' (EPCI à cheval sur un autre département)':''));o=t}
  else{name='Yvelines';sub='Département · 259 communes';ci=D.communes.map((_,i)=>i);o=T}
  const set=new Set(ci);const eqs=D.eq.filter(e=>set.has(e[4]));const ok=eqFilter();
  const fl={};const cl={};for(const i of ci){for(const x of D.lic[i])fl[x[0]]=(fl[x[0]]||0)+x[1]+x[2];for(const x of D.clubs[i])cl[x[0]]=(cl[x[0]]||0)+x[1]}
- const topF=Object.entries(fl).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>[D.feds[k][1].replace(/^(FF|F) (de la |de l'|des |du |de |d')?/,''),v]);
+ const topF=Object.entries(fl).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>[D.feds[k][1].replace(/^(FF|F) (de la |de l'|des |du |de |d')?/,''),v,null,D.feds[k][1]]);
  const gcount=new Array(8).fill(0);eqs.forEach(e=>gcount[famGroup[e[2]]]++);
  const r=o.L/o.p*100,rd=T.L/T.p*100,e10=eqs.length/o.p*1e4,ed=T.eq/T.p*1e4,k10=o.K/o.p*1e4,kd=T.K/T.p*1e4;
  const cmp=(v,d)=>sel?`<em>${v>=d?'+':''}${f1(v-d)} vs 78</em>`:'';
@@ -304,9 +304,9 @@ function fiche(){
  <div><b>${nf.format(eqs.length)}</b><span>équipements · ${f1(e10)} / 10 000 hab.</span> ${cmp(e10,ed)}</div><div><b>${nf.format(o.K)}</b><span>clubs · ${f1(k10)} / 10 000 hab.</span> ${cmp(k10,kd)}</div></div>
  ${sel?`<button class="btn" id="back" style="margin-top:12px">Revenir au département</button>`:''}
  <h3>Licences femmes / hommes</h3><div class="sx"><div style="flex:${o.F};background:var(--s5)"></div><div style="flex:${o.H};background:var(--s1)"></div></div><div class="muted"><span class="dot" style="display:inline-block;background:var(--s5)"></span> Femmes ${nf.format(o.F)} &nbsp; <span class="dot" style="display:inline-block;background:var(--s1)"></span> Hommes ${nf.format(o.H)}</div>
- <h3>Licences par âge</h3>${bars(D.ageLab.slice(0,7).map((l,k)=>[l+' ans',A[k]]),amax)}
- <h3>10 premières fédérations</h3>${bars(topF)}
- <h3>Équipements par grande famille</h3>${bars(GROUPS.map((g,i)=>[g[0],gcount[i],`var(--s${i+1})`]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]))}
+ <h3>Licences par âge <span class="u">(nombre de licences)</span></h3>${bars(D.ageLab.slice(0,7).map((l,k)=>[l+' ans',A[k]]),amax,null,'licences')}
+ <h3>10 premières fédérations <span class="u">(nombre de licences)</span></h3>${bars(topF,0,null,'licences')}
+ <h3>Équipements par grande famille <span class="u">(nombre d'équipements)</span></h3>${bars(GROUPS.map((g,i)=>[g[0],gcount[i],`var(--s${i+1})`]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),0,null,'équipements')}
  <h3>Équipements (${nf.format(shown.length)} avec les filtres)</h3><div class="eqlist">${shown.slice(0,80).map(e=>`<div data-e="${D.eq.indexOf(e)}"><b>${esc(e[6])}</b> · ${esc(D.typ[e[3]])}<br><span class="muted">${esc(e[5])} · ${esc(D.communes[e[4]].n)}</span></div>`).join('')}</div>${shown.length>80?'<p class="muted">Liste limitée aux 80 premiers : affinez les filtres.</p>':''}`;
  $('#back')?.addEventListener('click',()=>{sel=null;draw()});
  if(document.activeElement!==$('#q'))$('#q').value=sel?name:'';
