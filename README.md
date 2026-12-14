@@ -1,5 +1,7 @@
 # Observatoire du sport des Yvelines
 
+Application en ligne : https://patrick0bertellin.github.io/observatoire-sport-78/
+
 Application web statique (HTML + Leaflet) qui cartographie, pour les 259 communes et 11 EPCI des Yvelines :
 
 - les 4 713 équipements sportifs du Recensement des équipements sportifs (RES, ministère des Sports), avec filtres ;
