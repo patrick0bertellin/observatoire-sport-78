@@ -1,0 +1,17 @@
+# Observatoire du sport des Yvelines
+
+Application web statique (HTML + Leaflet) qui cartographie, pour les 259 communes et 11 EPCI des Yvelines :
+
+- les 4 713 équipements sportifs du Recensement des équipements sportifs (RES, ministère des Sports), avec filtres ;
+- les licences et clubs 2023 (INJEP – MEDES), par commune, EPCI et fédération ;
+- des indicateurs (licences pour 100 habitants, part de femmes, équipements et clubs pour 10 000 habitants…).
+
+Fichiers : `index.html` (l'application) et `data.json` (les données préparées). Aucune base ni serveur : hébergement possible sur GitHub Pages.
+
+## Sources
+
+- RES : API equipements.sports.gouv.fr, jeu `data-es`, département 78 (extraction du 14/12/2026)
+- INJEP : données géocodées licences et clubs 2023 (data.gouv.fr)
+- Population municipale et EPCI au 1er janvier 2026 : `@etalab/decoupage-administratif` 6.1
+- Contours communaux : gregoiredavid/france-geojson (simplifiés)
+- Fonds de carte : Géoplateforme IGN, OpenStreetMap
