@@ -105,7 +105,7 @@ details.blk>summary::after{content:"";width:9px;height:9px;border-right:2.5px so
 details.blk:not([open])>summary::after{transform:rotate(-45deg);margin-bottom:0}
 details.blk:not([open]){padding-bottom:0}
 .clm{background:#cc3366;border:2px solid #fff;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-.csq{display:inline-block;width:10px;height:10px;background:#cc3366;border-radius:2px;vertical-align:middle}
+.csq{display:inline-block;width:10px;height:10px;background:#cc3366;border-radius:2px;vertical-align:middle}.csq.g,.clm.g{background:#69727d}.csq.g{width:8px;height:8px}
 @media(max-width:1100px){main{grid-template-columns:280px minmax(0,1fr);height:auto}#map{height:70vh}#fiche{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}aside{max-height:70vh}#fiche{max-height:none}}
 @media(max-width:700px){header .tile{width:64px;height:64px}header .logo{height:56px}main{grid-template-columns:1fr}#map{height:62vh;order:-1}aside{max-height:none;border-right:0}}
 @media(max-width:600px){table{font-size:13px}}
@@ -155,12 +155,13 @@ details.blk:not([open]){padding-bottom:0}
  <button class="btn" id="reset">Réinitialiser les filtres</button>
  </details>
  <details class="blk" open><summary>Clubs sportifs</summary>
- <p class="muted">Chaque carré <span class="csq"></span> est une association sportive active du répertoire SIRENE, placée à son adresse. Cliquez-le pour voir sa fiche.</p>
+ <p class="muted">Chaque carré <span class="csq"></span> est un club référencé par le CNOSF sur « Mon club près de chez moi », avec ses disciplines exactes. Cliquez-le pour voir sa fiche.</p>
  <label class="chk" style="font-weight:600"><input type="checkbox" id="showCl"> Montrer les clubs sur la carte</label>
+ <label class="chk"><input type="checkbox" id="showG"> Ajouter les autres associations sportives <span class="csq g"></span> (répertoire SIRENE, discipline non vérifiée)</label>
  <label for="disc">Discipline pratiquée</label><select id="disc"><option value="">Toutes les disciplines</option></select>
  <label for="cq">Nom du club</label><input type="search" id="cq" placeholder="Ex. Racing, Judo club…">
  <p class="muted" id="clcount"></p>
- <p class="muted" style="font-size:12px">La discipline est déduite du nom du club : environ un club sur quatre n'a pas pu être classé. Les clubs sans numéro SIRET n'apparaissent pas.</p>
+ <p class="muted" style="font-size:12px">Sources : annuaire « Mon club près de chez moi » du CNOSF (1 677 clubs, disciplines déclarées) et, en option, 2 014 autres associations « clubs de sports » du répertoire SIRENE qui n'y figurent pas. Pour ces dernières, le filtre de discipline s'appuie sur leur nom.</p>
  </details>
 </aside>
 <div style="position:relative;min-height:0"><div id="map"></div><div id="load">Chargement des données…</div></div>
@@ -176,7 +177,7 @@ details.blk:not([open]){padding-bottom:0}
  <div class="src" style="margin-top:12px">
  <p><b>Équipements sportifs.</b> Recensement des équipements sportifs (RES / Data ES), ministère des Sports, API equipements.sports.gouv.fr, extraction du 14 décembre 2026, département 78. Chaque point est un équipement (une installation peut en compter plusieurs).</p>
  <p><b>Licences.</b> INJEP – MEDES, recensement des licences auprès des fédérations agréées, données géocodées 2023 (data.gouv.fr). Les licences sont rattachées à la commune de résidence du licencié. Les fédérations scolaires et affinitaires sont incluses.</p>
- <p><b>Clubs localisés.</b> Répertoire SIRENE de l'INSEE (API Recherche d'entreprises), associations actives dont l'activité principale est « clubs de sports » (NAF 93.12Z) dans les Yvelines, extraction du 14 décembre 2026. La discipline est déduite du nom ; les clubs sans SIRET ou à diffusion restreinte n'y figurent pas.</p>
+ <p><b>Clubs localisés.</b> Annuaire « Mon club près de chez moi » du CNOSF (monclubpresdechezmoi.com), 1 677 clubs des Yvelines avec leurs disciplines, extraction du 14 décembre 2026. En complément optionnel : Répertoire SIRENE de l'INSEE (API Recherche d'entreprises), associations actives dont l'activité principale est « clubs de sports » (NAF 93.12Z) dans les Yvelines, extraction du 14 décembre 2026. La discipline est déduite du nom ; les clubs sans SIRET ou à diffusion restreinte n'y figurent pas.</p>
  <p><b>Clubs.</b> INJEP – MEDES, recensement des clubs 2023 (clubs et établissements professionnels agréés), rattachés à la commune du siège.</p>
  <p><b>Population et territoires.</b> Population municipale INSEE et EPCI au 1er janvier 2026 (référentiel Etalab « découpage administratif » 6.1). Contours communaux simplifiés (france-geojson) ; les communes fusionnées (Fourqueux, Rocquencourt, Port-Villez) sont regroupées avec leur commune nouvelle.</p>
  <p><b>Intercommunalités à cheval.</b> Pour les EPCI qui débordent du département (Saint-Germain Boucles de Seine, Versailles Grand Parc, Cergy-Pontoise, Pays Houdanais), seule la partie yvelinoise est comptée.</p>
@@ -247,7 +248,7 @@ function init(){
  D.feds.forEach((f,i)=>$('#fed').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(f[1])}</option>`));
  [...D.fam.keys()].sort((a,b)=>D.fam[a].localeCompare(D.fam[b])).forEach(i=>$('#fam').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(D.fam[i])}</option>`));
  fillTypes();
- {const n={};D.clubsG.forEach(c=>n[c[2]]=(n[c[2]]||0)+1);D.disc.forEach((d,i)=>$('#disc').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(d)} (${n[i]||0})</option>`))}
+ {const n={};D.clubsC.forEach(c=>c[2].forEach(k=>n[k]=(n[k]||0)+1));D.sp.forEach((d,i)=>$('#disc').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(d)} (${n[i]||0})</option>`))}
  D.prop.forEach((p,i)=>$('#prop').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(p)}</option>`));
  $('#ql').innerHTML=C.map(c=>`<option value="${esc(c.n)}">`).join('')+D.epci.map(e=>`<option value="${esc(e.n)}">`).join('');
  $('#grps').innerHTML=GROUPS.map((g,i)=>`<label class="chk"><input type="checkbox" data-g="${i}" checked><span class="dot" style="background:var(--s${i+1})"></span>${g[0]}<span class="n" id="gn${i}"></span></label>`).join('');
@@ -291,11 +292,14 @@ function draw(){
  $('#legend').innerHTML=ind==='none'?'':`<div style="margin-top:12px;font-weight:600">${esc(I.l)}${fn!=null&&['lic100','lic','fem','clu10k'].includes(ind)?' – '+esc(D.feds[fn][1]):''}</div><div class="ramp">${RAMP.map(c=>`<div style="background:${c}"></div>`).join('')}</div><div class="ramp-l"><span>${f1(Math.min(...vals.filter(x=>x!=null)))}</span>${br.map(b=>`<span>${f1(b)}</span>`).join('')}<span>${f1(Math.max(...vals.filter(x=>x!=null)))}</span></div>`;
  drawEq();drawCl();table();if(!sel)fiche();else fiche();
 }
-function clFilter(){const d=$('#disc').value,q=$('#cq').value.trim().toLowerCase();return c=>(d===''||c[2]==+d)&&(!q||(c[4]+' '+c[5]).toLowerCase().includes(q))}
-function clPop(c){return `<b>${esc(c[4])}</b>${c[5]?' ('+esc(c[5])+')':''}<br>Discipline : ${esc(D.disc[c[2]])} <span class="muted">(déduite du nom)</span><br>${esc(c[6])}<br>${c[8]?'Créé en '+esc(c[8])+' · ':''}${c[10]?'Siège':'Établissement secondaire'}<br><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/${esc(c[7])}" target="_blank" rel="noopener">Fiche officielle (SIRET ${esc(c[7])})</a>`}
-function drawCl(){clLayer.clearLayers();const ok=clFilter();let n=0;const icon=L.divIcon({className:'clm',iconSize:[11,11]});
- for(const c of D.clubsG){if(!ok(c))continue;n++;if(!$('#showCl').checked)continue;const m=L.marker([c[0],c[1]],{icon,title:c[4]});m.bindPopup(()=>clPop(c));clLayer.addLayer(m)}
- $('#clcount').textContent=nf.format(n)+' club'+(n>1?'s':'')+' correspondant'+(n>1?'s':'')+' sur '+nf.format(D.clubsG.length)+($('#showCl').checked?'':' (cochez la case pour les voir sur la carte)');}
+const nrm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function clFilter(){const d=$('#disc').value,q=nrm($('#cq').value.trim());const kw=d===''?'':nrm(D.sp[+d]).replace(/[()]/g,'').split(/[ -]/).filter(w=>w.length>3)[0]||nrm(D.sp[+d]);return [c=>(d===''||c[2].includes(+d))&&(!q||nrm(c[4]).includes(q)),c=>(d===''||nrm(c[4]+' '+c[5]).includes(kw))&&(!q||nrm(c[4]+' '+c[5]).includes(q))]}
+function clPop(c){return `<b>${esc(c[4])}</b><br>${c[2].map(k=>esc(D.sp[k])).join(', ')}<br>${esc(c[5])}<br><span class="muted">Source : Mon club près de chez moi (CNOSF)</span><br><a href="https://www.monclubpresdechezmoi.com/" target="_blank" rel="noopener">Ouvrir l'annuaire du CNOSF</a>`}
+function gPop(c){return `<b>${esc(c[4])}</b>${c[5]?' ('+esc(c[5])+')':''}<br>Discipline probable : ${esc(D.disc[c[2]])} <span class="muted">(déduite du nom)</span><br>${esc(c[6])}<br>${c[8]?'Créé en '+esc(c[8])+' · ':''}Source : SIRENE<br><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/${esc(c[7])}" target="_blank" rel="noopener">Fiche officielle (SIRET ${esc(c[7])})</a>`}
+function drawCl(){clLayer.clearLayers();const [okC,okG]=clFilter();let n=0,ng=0;const icon=L.divIcon({className:'clm',iconSize:[12,12]}),gicon=L.divIcon({className:'clm g',iconSize:[9,9]});const show=$('#showCl').checked,sg=$('#showG').checked;
+ for(const c of D.clubsC){if(!okC(c))continue;n++;if(!show)continue;const m=L.marker([c[0],c[1]],{icon,title:c[4],zIndexOffset:100});m.bindPopup(()=>clPop(c));clLayer.addLayer(m)}
+ if(sg)for(const c of D.clubsG){if(!okG(c))continue;ng++;if(!show)continue;const m=L.marker([c[0],c[1]],{icon:gicon,title:c[4]});m.bindPopup(()=>gPop(c));clLayer.addLayer(m)}
+ $('#clcount').textContent=nf.format(n)+' club'+(n>1?'s':'')+' CNOSF'+(sg?' + '+nf.format(ng)+' associations SIRENE':'')+(show?'':' (cochez « Montrer les clubs » pour les voir)');}
 function drawEq(){
  eqLayer.clearLayers();const ok=eqFilter();const cols=[1,2,3,4,5,6,7,8].map(i=>css('--s'+i));const ring=css('--bg');const gc=new Array(8).fill(0);let n=0;
  const r=new L.Canvas({padding:.5});
@@ -314,7 +318,7 @@ function fiche(){
  const T=tot();let o,idx,name,sub,ci;
  if(sel){const t=sel.t==='c'?D.communes[sel.i]:D.epci[sel.i];name=t.n;ci=sel.t==='c'?[sel.i]:t.m;sub=sel.t==='c'?('Commune · '+(t.e>=0?D.epci[t.e].n:'')):('Intercommunalité · '+t.m.length+' communes yvelinoises'+(t.part?' (EPCI à cheval sur un autre département)':''));o=t}
  else{name='Yvelines';sub='Département · 259 communes';ci=D.communes.map((_,i)=>i);o=T}
- const set=new Set(ci);const eqs=D.eq.filter(e=>set.has(e[4]));const cls=D.clubsG.filter(c=>set.has(c[3]));const clsF=cls.filter(clFilter());const ok=eqFilter();
+ const set=new Set(ci);const eqs=D.eq.filter(e=>set.has(e[4]));const cls=D.clubsC.filter(c=>set.has(c[3]));const clsF=cls.filter(clFilter()[0]);const gF=$('#showG').checked?D.clubsG.filter(c=>set.has(c[3])).filter(clFilter()[1]):[];const ok=eqFilter();
  const fl={};const cl={};for(const i of ci){for(const x of D.lic[i])fl[x[0]]=(fl[x[0]]||0)+x[1]+x[2];for(const x of D.clubs[i])cl[x[0]]=(cl[x[0]]||0)+x[1]}
  const topF=Object.entries(fl).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>[D.feds[k][1].replace(/^(FF|F) (de la |de l'|des |du |de |d')?/,''),v,null,D.feds[k][1]]);
  const gcount=new Array(8).fill(0);eqs.forEach(e=>gcount[famGroup[e[2]]]++);
@@ -331,12 +335,13 @@ function fiche(){
  <h3>Licences par âge <span class="u">(nombre de licences)</span></h3>${bars(D.ageLab.slice(0,7).map((l,k)=>[l+' ans',A[k]]),amax,null,'licences')}
  <h3>10 premières fédérations <span class="u">(nombre de licences)</span></h3>${bars(topF,0,null,'licences')}
  <h3>Équipements par grande famille <span class="u">(nombre d'équipements)</span></h3>${bars(GROUPS.map((g,i)=>[g[0],gcount[i],`var(--s${i+1})`]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),0,null,'équipements')}
- <h3>Clubs par discipline <span class="u">(associations localisées, SIRENE)</span></h3>${bars(Object.entries(cls.reduce((a,c)=>(a[c[2]]=(a[c[2]]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>[D.disc[k],v]),0,'var(--acc)','clubs')}
- <h3>Clubs (${nf.format(clsF.length)} avec le filtre)</h3><div class="eqlist">${clsF.slice(0,60).map(c=>`<div data-c="${D.clubsG.indexOf(c)}"><b>${esc(c[4])}</b> · ${esc(D.disc[c[2]])}<br><span class="muted">${esc(c[6])}</span></div>`).join('')}</div>${clsF.length>60?'<p class="muted">Liste limitée aux 60 premiers.</p>':''}
+ <h3>Clubs par discipline <span class="u">(nombre de clubs, annuaire CNOSF)</span></h3>${bars(Object.entries(cls.reduce((a,c)=>(c[2].forEach(k=>a[k]=(a[k]||0)+1),a),{})).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>[D.sp[k],v]),0,'var(--acc)','clubs')}
+ <h3>Clubs (${nf.format(clsF.length+gF.length)} avec les filtres)</h3><div class="eqlist">${clsF.slice(0,80).map(c=>`<div data-c="${D.clubsC.indexOf(c)}"><b>${esc(c[4])}</b> · ${esc(c[2].map(k=>D.sp[k]).join(', '))}<br><span class="muted">${esc(c[5])}</span></div>`).join('')}${gF.slice(0,40).map(c=>`<div data-g="${D.clubsG.indexOf(c)}"><b>${esc(c[4])}</b> · <span class="muted">SIRENE</span><br><span class="muted">${esc(c[6])}</span></div>`).join('')}</div>${clsF.length>80||gF.length>40?'<p class="muted">Liste limitée : affinez les filtres.</p>':''}
  <h3>Équipements (${nf.format(shown.length)} avec les filtres)</h3><div class="eqlist">${shown.slice(0,80).map(e=>`<div data-e="${D.eq.indexOf(e)}"><b>${esc(e[6])}</b> · ${esc(D.typ[e[3]])}<br><span class="muted">${esc(e[5])} · ${esc(D.communes[e[4]].n)}</span></div>`).join('')}</div>${shown.length>80?'<p class="muted">Liste limitée aux 80 premiers : affinez les filtres.</p>':''}`;
  $('#back')?.addEventListener('click',()=>{sel=null;draw()});
  if(document.activeElement!==$('#q'))$('#q').value=sel?name:'';
- $('#fb').querySelectorAll('[data-c]').forEach(d=>d.addEventListener('click',()=>{const c=D.clubsG[+d.dataset.c];map.setView([c[0],c[1]],16);L.popup().setLatLng([c[0],c[1]]).setContent(clPop(c)).openOn(map)}));
+ $('#fb').querySelectorAll('[data-c]').forEach(d=>d.addEventListener('click',()=>{const c=D.clubsC[+d.dataset.c];map.setView([c[0],c[1]],16);L.popup().setLatLng([c[0],c[1]]).setContent(clPop(c)).openOn(map)}));
+ $('#fb').querySelectorAll('[data-g]').forEach(d=>d.addEventListener('click',()=>{const c=D.clubsG[+d.dataset.g];map.setView([c[0],c[1]],16);L.popup().setLatLng([c[0],c[1]]).setContent(gPop(c)).openOn(map)}));
  $('#fb').querySelectorAll('[data-e]').forEach(d=>d.addEventListener('click',()=>{const e=D.eq[+d.dataset.e];map.setView([e[0],e[1]],15);L.popup().setLatLng([e[0],e[1]]).setContent(eqPop(e)).openOn(map)}));
  if(sel){const g=L.geoJSON(o.g).getBounds();map.fitBounds(g,{padding:[30,30],maxZoom:13})}
 }
@@ -356,7 +361,7 @@ function bind(){
  ['#ind','#fed'].forEach(s=>$(s).addEventListener('change',draw));
  $('#bm').addEventListener('change',()=>{Object.values(BM).forEach(l=>map.removeLayer(l));const v=$('#bm').value;if(v)BM[v].addTo(map).bringToBack();draw()});
  $('#fam').addEventListener('change',()=>{fillTypes();draw()});
- ['#typ','#prop','#fLib','#fHan','#fQpv','#fEcl','#showEq','#showCl'].forEach(s=>$(s).addEventListener('change',draw));
+ ['#typ','#prop','#fLib','#fHan','#fQpv','#fEcl','#showEq','#showCl','#showG'].forEach(s=>$(s).addEventListener('change',draw));
  $('#disc').addEventListener('change',()=>{if($('#disc').value)$('#showCl').checked=true;draw()});let tc;$('#cq').addEventListener('input',()=>{clearTimeout(tc);tc=setTimeout(()=>{if($('#cq').value)$('#showCl').checked=true;draw()},300)});
  let tm;$('#act').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draw,300)});
  $('#grps').querySelectorAll('input').forEach(c=>c.addEventListener('change',()=>{const g=+c.dataset.g;c.checked?S.grp.add(g):S.grp.delete(g);draw()}));
