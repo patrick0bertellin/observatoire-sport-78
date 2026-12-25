@@ -228,7 +228,9 @@ const GROUPS=[['Salles et forme',['Salle multisports','Salle non spécialisée',
 ['Boules et tir',['Boulodrome','Pas de tir']],
 ['Mécanique et divers',[]]];
 const RAMP=['#cce3fd','#84b9f3','#338ced','#1b64be','#0e3d7e'];
-const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+// Le canvas de Leaflet ne comprend pas light-dark() : on passe par un élément pour obtenir la couleur calculée.
+const sonde=document.body.appendChild(document.createElement('i'));sonde.hidden=true;
+const css=n=>{sonde.style.color=`var(${n})`;return getComputedStyle(sonde).color};
 let BM={},D,map,polyLayer,eqLayer,clLayer,famGroup=[],scale='c',sel=null,sortK='v',sortD=-1;
 const S={grp:new Set([0,1,2,3,4,5,6,7])};
 
