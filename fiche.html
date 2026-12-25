@@ -32,11 +32,13 @@ svg{display:block;width:100%}svg text{fill:var(--mut);font:500 11px Montserrat,s
 [hidden]{display:none!important}
 @media screen and (max-width:900px){.two.tb{grid-template-columns:minmax(0,1fr);gap:0}}
 @media screen and (max-width:700px){.k{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr);gap:0}.wid{display:none}.nar{display:block}table{font-size:14px}.ep:has(th:nth-child(6)) :is(td,th):nth-child(6){display:none}.g{font-size:14px}.r{grid-template-columns:8.6em minmax(0,1fr) 3.4em;font-size:15px}.btn{flex:1 1 100%}}
-@page{size:A4;margin:0}
-@media print{:root{color-scheme:light}.g{margin-bottom:.22em}nav,.ctl,#av{display:none!important}body{font-size:9.4pt;line-height:1.4;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pg,.pg+.pg{max-width:none;width:210mm;min-height:296mm;margin:0;padding:0;border:0;break-after:page}.pg:last-child{break-after:auto}
-.pg>header,.pg+.pg>header{display:flex;background:var(--head);color:#fff;padding:4mm 14mm;gap:5mm}.pg>header .tile{display:grid;width:20mm;height:20mm}.pg>header .tile img{height:18mm}.pg>header u{display:block;margin-left:auto;text-decoration:none}.pg>header p{color:#fff}.pg>header h1,.pg>header .h1{font-size:19pt}
-.pg>main{padding:5.5mm 14mm 4mm}section{margin-bottom:5mm;break-inside:avoid}.k{gap:5mm;margin-bottom:5.5mm}.two{gap:8mm}.tw{overflow:visible}.a{padding:3.5mm 5mm}}
+/* Largeur en % et vraies marges : la fiche reste cadrée même si le navigateur impose ses propres marges. */
+@page{size:A4 portrait;margin:12mm}
+@media print{:root{color-scheme:light}html,body{width:100%;margin:0;padding:0}.g{margin-bottom:.15em}nav,.ctl,#av{display:none!important}body{font-size:9.6pt;line-height:1.4;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg,.pg+.pg{max-width:none;width:100%;margin:0;padding:0;border:0;break-after:page}.pg:last-child{break-after:auto}
+.pg>header,.pg+.pg>header{display:flex;background:var(--head);color:#fff;padding:2mm 4mm;gap:4mm}.pg>header .tile{display:grid;width:14mm;height:14mm}.pg>header .tile img{height:12.5mm}.pg>header u{display:block;margin-left:auto;text-decoration:none}.pg>header p{color:#fff;margin-top:.1em}.pg>header h1,.pg>header .h1{font-size:16pt}
+.pg:has(.tb)>main{font-size:.93em}.pg:has(.tb) section{margin-bottom:3.5mm}
+.pg>main{padding:4mm 0 0}section{margin-bottom:5mm;break-inside:avoid}main>:last-child{margin-bottom:0}.k{gap:4mm;margin-bottom:4mm}.two{gap:7mm}.tw{overflow:visible}.a{padding:3mm 4mm}li{margin-bottom:.35em}td,th{padding:.28em .3em}h2.big{margin-bottom:.45em}}
 </style></head><body>
 <nav><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b>Observatoire du sport des Yvelines</b><a href="evolution.html">Évolution des licences</a><a href="./">Retour à la carte</a></nav>
 <div class="ctl"><label for="fed">Choisir une fédération<select id="fed"></select></label><button class="btn" id="imp">Imprimer la fiche</button></div>
