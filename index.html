@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Observatoire du sport des Yvelines</title>
-<meta name="claude:search" content="Observatoire cartographique du sport d'un comité départemental olympique et sportif, aux couleurs bleu marine et framboise avec son logo : carte interactive des équipements sportifs, licences et clubs par commune et intercommunalité. On filtre les équipements par famille, type ou accessibilité, on choisit un indicateur à cartographier et on ouvre la fiche d'un territoire avec ses chiffres clés et graphiques. Interface de type SIG, carte choroplèthe avec points, panneau latéral et tableau de classement.">
+<meta name="claude:search" content="Observatoire cartographique du sport d'un comité départemental olympique et sportif, aux couleurs bleu marine et framboise avec son logo : carte interactive des équipements sportifs, licences et clubs par commune et intercommunalité. On filtre les équipements par famille, type ou accessibilité, on choisit un indicateur à cartographier et on ouvre la fiche d'un territoire avec ses chiffres clés et graphiques. Interface de type SIG, carte choroplèthe avec points et panneau latéral.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,7 +16,6 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Montserrat,sans-serif;font-weight:800;line-height:1.1;margin:0;color:var(--ink)}header h1{color:#fff}h2{color:var(--blue)}
 h1{font-size:clamp(26px,3.4vw,40px)}h2{font-size:24px}h3{font-size:16px;font-weight:700;margin:18px 0 8px}
-.scroll{overflow-x:auto}
 header{background:var(--hdr);color:#fff;padding:12px clamp(16px,3vw,32px);display:flex;align-items:center;gap:20px}header h1{font-weight:700;font-size:clamp(22px,3vw,34px);flex:1}header .tile{background:#fff;width:84px;height:84px;display:grid;place-items:center;flex:none;border-radius:2px}header .hbtn{margin:0}a.hbtn{display:inline-flex;align-items:center;text-decoration:none}header .hbtn:hover{background:rgba(255,255,255,.15)}@media(max-width:700px){header{flex-wrap:wrap;gap:12px}header h1{flex:1 1 calc(100% - 90px)}}
 header .logo{height:74px;width:auto}header .logo .shape{fill:#fff}header .id{display:flex;gap:18px;align-items:center}header .top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
 header p{margin:6px 0 0;max-width:62ch;font-size:15px;opacity:.95}
@@ -51,10 +50,6 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
 .bar .k{height:12px;border-radius:0 4px 4px 0;background:var(--blue);min-width:2px}
 .sx{display:flex;height:16px;gap:2px;border-radius:4px;overflow:hidden;margin:6px 0 4px}
 .muted{color:var(--mut);font-size:13px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mut);cursor:pointer;white-space:nowrap}
-td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
-tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
 .band{padding:24px clamp(16px,3vw,32px);border-top:1px solid var(--line)}
 .wrap{max-width:1240px;margin:0 auto}
 .btn{border:1px solid var(--acc);background:var(--bg);color:var(--acc);font:600 14px Montserrat,sans-serif;padding:8px 14px;border-radius:6px;min-height:40px;cursor:pointer}
@@ -120,7 +115,6 @@ details.plus{margin-top:14px;border:1px solid var(--line);border-radius:6px;padd
 details.plus>summary{cursor:pointer;font-weight:600;font-size:14px;padding:11px 0}
 @media(max-width:1100px){main{grid-template-columns:280px minmax(0,1fr);height:auto}#map{height:70vh}#fiche{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}aside{max-height:70vh}#fiche{max-height:none}}
 @media(max-width:700px){header .tile{width:64px;height:64px}header .logo{height:56px}main{grid-template-columns:1fr}#map{height:62vh;order:-1}aside{max-height:none;border-right:0}}
-@media(max-width:600px){table{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="bandeau.css?v=2">
@@ -143,7 +137,7 @@ details.plus>summary{cursor:pointer;font-weight:600;font-size:14px;padding:11px 
   <option value="fem">Part de femmes parmi les licences (%)</option>
   <option value="jeu">Part des moins de 20 ans parmi les licences (%)</option>
   <option value="eq10k">Équipements pour 10 000 habitants</option>
-  <option value="eq">Nombre d'équipements (filtre appliqué)</option>
+  <option value="eq">Nombre d'équipements</option>
   <option value="clu10k">Clubs pour 10 000 habitants</option>
   <option value="pop">Population</option>
   <option value="none">Aucun (contours seuls)</option>
@@ -196,11 +190,6 @@ details.plus>summary{cursor:pointer;font-weight:600;font-size:14px;padding:11px 
 <div style="position:relative;min-height:0"><div id="map"></div><div id="load">Chargement des données…</div></div>
 <aside id="fiche"><div class="search"><label for="q">Rechercher une commune ou un EPCI</label><div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input type="search" id="q" list="ql" placeholder="Commune ou EPCI" autocomplete="off"></div><datalist id="ql"></datalist><p class="muted" id="qmsg">Tapez quelques lettres puis choisissez dans la liste : la fiche du territoire s'affiche ci-dessous. Vous pouvez aussi cliquer sur la carte.</p></div><div id="fb"></div></aside>
 </main>
-<section class="band"><div class="wrap">
- <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 id="tt">Classement des territoires</h2><button class="btn" id="copy">Copier le tableau</button></div>
- <p class="muted" id="tsub"></p>
- <div class="scroll" style="max-height:520px;overflow:auto"><table id="tab"></table></div>
-</div></section>
 <section class="band methode"><div class="wrap">
  <h2>Sources et méthode</h2><p class="muted">Une réalisation du Comité départemental olympique et sportif des Yvelines (CDOS 78), à partir de données publiques ouvertes.</p>
  <div class="src" style="margin-top:12px">
@@ -261,7 +250,7 @@ const RAMP=['#cce3fd','#84b9f3','#338ced','#1b64be','#0e3d7e'];
 // couleur calculée : la carte (canvas) ne comprend pas « light-dark() » dans tous les navigateurs
 const sonde=document.body.appendChild(document.createElement('i'));sonde.hidden=true;
 const css=n=>{sonde.style.color=`var(${n})`;return getComputedStyle(sonde).color};
-let BM={},D,map,polyLayer,eqLayer,clLayer,famGroup=[],scale='c',sel=null,sortK='v',sortD=-1;
+let BM={},D,map,polyLayer,eqLayer,clLayer,famGroup=[],scale='c',sel=null;
 const S={grp:new Set([0,1,2,3,4,5,6,7])};
 let mode='ind';const PAS=6,nb={eq:PAS,cl:PAS}; // rubrique ouverte ; nombre de résultats listés
 // Recherche en mots simples : sans accents ni pluriels, « basket-ball » = « basketball ».
@@ -339,10 +328,13 @@ function draw(){
   lay.bindTooltip(cherche?`<b>${esc(o.n)}</b><br>${mode==='eq'?pl(o.eq,'équipement'):pl(nc[i]||0,'club')}`:`<b>${esc(o.n)}</b><br>${esc(I.l)} : ${ind==='none'?'':(['lic','eq','pop'].includes(ind)?nf.format(v??0):f1(v))}`,{sticky:true});
   lay.on('click',()=>{sel={t:scale,i};draw();fiche()});polyLayer.addLayer(lay)});
  const fn=fedSel();
- $('#legend').innerHTML=ind==='none'?'':`<div style="margin-top:12px;font-weight:600">${esc(I.l)}${fn!=null&&['lic100','lic','fem','clu10k'].includes(ind)?' – '+esc(D.feds[fn][1]):''}</div><div class="ramp">${RAMP.map(c=>`<div style="background:${c}"></div>`).join('')}</div><div class="ramp-l"><span>${f1(Math.min(...vals.filter(x=>x!=null)))}</span>${br.map(b=>`<span>${f1(b)}</span>`).join('')}<span>${f1(Math.max(...vals.filter(x=>x!=null)))}</span></div>`;
- drawEq();drawCl();table();if(!sel)fiche();else fiche();
+ $('#legend').innerHTML=ind==='none'?'':`<div style="margin-top:12px;font-weight:600">${esc(I.l)}${fn!=null&&['lic100','lic','fem','clu10k'].includes(ind)?' – '+esc(D.feds[fn][1]):''}${['eq','eq10k'].includes(ind)&&choix('eq')?' – '+esc(choix('eq')):''}</div><div class="ramp">${RAMP.map(c=>`<div style="background:${c}"></div>`).join('')}</div><div class="ramp-l"><span>${f1(Math.min(...vals.filter(x=>x!=null)))}</span>${br.map(b=>`<span>${f1(b)}</span>`).join('')}<span>${f1(Math.max(...vals.filter(x=>x!=null)))}</span></div>`;
+ drawEq();drawCl();if(!sel)fiche();else fiche();
 }
 const pl=(n,m)=>nf.format(n)+' '+m+(n>1?'s':'');
+// rappel en clair de ce qui est choisi dans une rubrique ('' si rien)
+const choix=k=>{const q=$('#'+k+'Q').value.trim(),l=q?['« '+q+' »']:[];if(k==='eq'){['#fam','#typ','#prop'].forEach(x=>{if($(x).value!=='')l.push($(x).selectedOptions[0].text)});['#fLib','#fHan','#fEcl','#fQpv'].forEach(x=>{if($(x).checked)l.push($(x).parentNode.textContent.trim())});if(S.grp.size<8)l.push(pl(S.grp.size,'catégorie')+' sur 8')}return l.join(', ')};
+const titreListe=(nom,k,n,t)=>{const c=choix(k);return `<h3>${nom} (${c?nf.format(n)+' sur '+nf.format(t):nf.format(n)})</h3>${c?`<p class="astuce">Seulement ceux qui correspondent à votre recherche : ${esc(c)}.</p>`:''}`};
 const dansSel=i=>!sel||(sel.t==='c'?sel.i===i:D.communes[i]?.e===sel.i);
 const ouSel=()=>sel?' · '+(sel.t==='c'?D.communes:D.epci)[sel.i].n:' dans les Yvelines';
 function clFilter(){const t=cle($('#clQ').value),ws=mots($('#clQ').value),ex=t&&D.clubsC.some(c=>c.ex.has(t));return [c=>!t||(ex?c.ex.has(t):contient(c.h,ws)),c=>!t||contient(c.h,ws)]}
@@ -388,7 +380,7 @@ function fiche(){
  const T=tot();let o,idx,name,sub,ci;
  if(sel){const t=sel.t==='c'?D.communes[sel.i]:D.epci[sel.i];name=t.n;ci=sel.t==='c'?[sel.i]:t.m;sub=sel.t==='c'?('Commune · '+(t.e>=0?D.epci[t.e].n:'')):('Intercommunalité · '+t.m.length+' communes yvelinoises'+(t.part?' (EPCI à cheval sur un autre département)':''));o=t}
  else{name='Yvelines';sub='Département · 259 communes';ci=D.communes.map((_,i)=>i);o=T}
- const set=new Set(ci);const eqs=D.eq.filter(e=>set.has(e[4]));const cls=D.clubsC.filter(c=>set.has(c[3]));const clsF=cls.filter(clFilter()[0]);const gF=$('#showG').checked?D.clubsG.filter(c=>set.has(c[3])).filter(clFilter()[1]):[];const ok=eqFilter();
+ const set=new Set(ci);const eqs=D.eq.filter(e=>set.has(e[4]));const cls=D.clubsC.filter(c=>set.has(c[3]));const clsF=cls.filter(clFilter()[0]);const gA=$('#showG').checked?D.clubsG.filter(c=>set.has(c[3])):[],gT=gA.length,gF=gA.filter(clFilter()[1]);const ok=eqFilter();
  const fl={};const cl={};for(const i of ci){for(const x of D.lic[i])fl[x[0]]=(fl[x[0]]||0)+x[1]+x[2];for(const x of D.clubs[i])cl[x[0]]=(cl[x[0]]||0)+x[1]}
  const topF=Object.entries(fl).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>[D.feds[k][1].replace(/^(FF|F) (de la |de l'|des |du |de |d')?/,''),v,null,D.feds[k][1]]);
  const gcount=new Array(8).fill(0);eqs.forEach(e=>gcount[famGroup[e[2]]]++);
@@ -406,25 +398,14 @@ function fiche(){
  <h3>10 premières fédérations <span class="u">(nombre de licences)</span></h3>${bars(topF,0,null,'licences')}
  <h3>Équipements par grande famille <span class="u">(nombre d'équipements)</span></h3>${bars(GROUPS.map((g,i)=>[g[0],gcount[i],`var(--s${i+1})`]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),0,null,'équipements')}
  <h3>Clubs par discipline <span class="u">(nombre de clubs, annuaire CNOSF)</span></h3>${bars(Object.entries(cls.reduce((a,c)=>(c[2].forEach(k=>a[k]=(a[k]||0)+1),a),{})).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>[D.sp[k],v]),0,'var(--acc)','clubs')}
- <h3>Clubs (${nf.format(clsF.length+gF.length)} avec les filtres)</h3><div class="eqlist">${clsF.slice(0,80).map(c=>`<div data-c="${D.clubsC.indexOf(c)}"><b>${esc(c[4])}</b> · ${esc(c[2].map(k=>D.sp[k]).join(', '))}<br><span class="muted">${esc(c[5])}</span></div>`).join('')}${gF.slice(0,40).map(c=>`<div data-g="${D.clubsG.indexOf(c)}"><b>${esc(c[4])}</b> · <span class="muted">SIRENE</span><br><span class="muted">${esc(c[6])}</span></div>`).join('')}</div>${clsF.length>80||gF.length>40?'<p class="muted">Liste limitée : affinez les filtres.</p>':''}
- <h3>Équipements (${nf.format(shown.length)} avec les filtres)</h3><div class="eqlist">${shown.slice(0,80).map(e=>`<div data-e="${D.eq.indexOf(e)}"><b>${esc(e[6])}</b> · ${esc(D.typ[e[3]])}<br><span class="muted">${esc(e[5])} · ${esc(D.communes[e[4]].n)}</span></div>`).join('')}</div>${shown.length>80?'<p class="muted">Liste limitée aux 80 premiers : affinez les filtres.</p>':''}`;
+ ${titreListe('Liste des clubs','cl',clsF.length+gF.length,cls.length+gT)}<div class="eqlist">${clsF.slice(0,80).map(c=>`<div data-c="${D.clubsC.indexOf(c)}"><b>${esc(c[4])}</b> · ${esc(c[2].map(k=>D.sp[k]).join(', '))}<br><span class="muted">${esc(c[5])}</span></div>`).join('')}${gF.slice(0,40).map(c=>`<div data-g="${D.clubsG.indexOf(c)}"><b>${esc(c[4])}</b> · <span class="muted">SIRENE</span><br><span class="muted">${esc(c[6])}</span></div>`).join('')}</div>${clsF.length>80||gF.length>40?'<p class="muted">Liste limitée aux premiers résultats : précisez votre recherche dans le panneau de gauche.</p>':''}
+ ${titreListe('Liste des équipements','eq',shown.length,eqs.length)}<div class="eqlist">${shown.slice(0,80).map(e=>`<div data-e="${D.eq.indexOf(e)}"><b>${esc(e[6])}</b> · ${esc(D.typ[e[3]])}<br><span class="muted">${esc(e[5])} · ${esc(D.communes[e[4]].n)}</span></div>`).join('')}</div>${shown.length>80?'<p class="muted">Liste limitée aux 80 premiers : précisez votre recherche dans le panneau de gauche.</p>':''}`;
  $('#back')?.addEventListener('click',()=>{sel=null;draw();vue()});
  for(const x of ['#q','#eqW','#clW'])if(document.activeElement!==$(x))$(x).value=sel?name:'';
  $('#fb').querySelectorAll('[data-c]').forEach(d=>d.addEventListener('click',()=>{const c=D.clubsC[+d.dataset.c];map.setView([c[0],c[1]],16);L.popup().setLatLng([c[0],c[1]]).setContent(clPop(c)).openOn(map)}));
  $('#fb').querySelectorAll('[data-g]').forEach(d=>d.addEventListener('click',()=>{const c=D.clubsG[+d.dataset.g];map.setView([c[0],c[1]],16);L.popup().setLatLng([c[0],c[1]]).setContent(gPop(c)).openOn(map)}));
  $('#fb').querySelectorAll('[data-e]').forEach(d=>d.addEventListener('click',()=>{const e=D.eq[+d.dataset.e];map.setView([e[0],e[1]],15);L.popup().setLatLng([e[0],e[1]]).setContent(eqPop(e)).openOn(map)}));
  if(sel){const g=L.geoJSON(o.g).getBounds();map.fitBounds(g,{padding:[30,30],maxZoom:13})}
-}
-function table(){
- const cols=[['n','Territoire'],['p','Population',1],['L','Licences',1],['lic100','Lic. / 100 hab.',1],['fem','% femmes',1],['eq','Équipements',1],['eq10k','Équip. / 10 000 hab.',1],['K','Clubs',1]];
- const val=(o,k)=>k==='n'?o.n:IND[k]?IND[k].v(o):o[k];
- const rows=ST.map((o,i)=>({o,i})).sort((a,b)=>{const x=val(a.o,sortK==='v'?'lic100':sortK),y=val(b.o,sortK==='v'?'lic100':sortK);return typeof x==='string'?x.localeCompare(y)*sortD:((x??-1)-(y??-1))*sortD});
- const fn=fedSel();
- $('#tt').textContent='Classement des '+(scale==='c'?'communes':'intercommunalités');
- $('#tsub').textContent=(fn!=null?'Licences et clubs : '+D.feds[fn][1]+'. ':'')+'Équipements comptés avec les filtres actifs. Cliquez un en-tête pour trier, une ligne pour ouvrir la fiche.';
- $('#tab').innerHTML=`<thead><tr><th class="r">#</th>${cols.map(c=>`<th data-k="${c[0]}" class="${c[2]?'r':''}">${c[1]}${(sortK===c[0]||(sortK==='v'&&c[0]==='lic100'))?(sortD<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${rows.map((r,k)=>`<tr data-i="${r.i}"><td class="r">${k+1}</td>${cols.map(c=>{const v=val(r.o,c[0]);return `<td class="${c[2]?'r':''}">${c[0]==='n'?esc(v):(['lic100','fem','eq10k'].includes(c[0])?f1(v):nf.format(v??0))}</td>`}).join('')}</tr>`).join('')}</tbody>`;
- $('#tab').querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;if(sortK===k||(sortK==='v'&&k==='lic100'))sortD*=-1;else{sortK=k;sortD=k==='n'?1:-1}table()}));
- $('#tab').querySelectorAll('tbody tr').forEach(tr=>tr.addEventListener('click',()=>{sel={t:scale,i:+tr.dataset.i};draw();$('#map').scrollIntoView({behavior:'smooth',block:'center'})}));
 }
 function bind(){
  $('#scale').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{scale=b.dataset.v;$('#scale').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));sel=null;draw()}));
@@ -451,7 +432,6 @@ function bind(){
    scale=f.t;$('#scale').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===scale));sel=f;nb.eq=nb.cl=PAS;q.value=(f.t==='c'?D.communes:D.epci)[f.i].n;msg.textContent=id==='#q'?'Fiche affichée ci-dessous. Effacez la recherche pour revenir au département.':'';draw();$('#fiche').scrollTop=0};
   q.addEventListener('change',go);q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
   q.addEventListener('input',()=>{const v=cle(q.value);if(!v){msg.textContent=aide;if(sel){sel=null;draw()}}else if([...D.communes,...D.epci].some(x=>cle(x.n)===v))go()})}
- $('#copy').addEventListener('click',async()=>{const t=[...$('#tab').rows].map(r=>[...r.cells].map(c=>c.textContent.replace(/ [↓↑]$/,'')).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('#copy').textContent='Tableau copié'}catch(e){$('#copy').textContent='Copie refusée par le navigateur'}setTimeout(()=>$('#copy').textContent='Copier le tableau',2500)});
  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }
