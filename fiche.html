@@ -39,7 +39,7 @@ svg{display:block;width:100%}svg text{fill:var(--mut);font:500 11px Montserrat,s
 .pg>header,.pg+.pg>header{display:flex;background:var(--head);color:#fff;padding:2mm 4mm;gap:4mm}.pg>header .tile{display:grid;width:14mm;height:14mm}.pg>header .tile img{height:12.5mm}.pg>header u{display:block;margin-left:auto;text-decoration:none}.pg>header p{color:#fff;margin-top:.1em}.pg>header h1,.pg>header .h1{font-size:16pt}
 .pg:has(.tb)>main{font-size:.93em}.pg:has(.tb) section{margin-bottom:3.5mm}
 .pg>main{padding:4mm 0 0}section{margin-bottom:5mm;break-inside:avoid}main>:last-child{margin-bottom:0}.k{gap:4mm;margin-bottom:4mm}.two{gap:7mm}.tw{overflow:visible}.a{padding:3mm 4mm}li{margin-bottom:.35em}td,th{padding:.28em .3em}h2.big{margin-bottom:.45em}}
-</style><link rel="stylesheet" href="bandeau.css">
+</style><link rel="stylesheet" href="bandeau.css?v=2">
 </head><body>
 <nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Observatoire du sport des Yvelines</b><div class="liens"><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a></div></nav>
 <div class="ctl"><label for="fed">Choisir une fédération<select id="fed"></select></label><button class="btn" id="imp">Imprimer la fiche</button></div>
@@ -134,7 +134,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
   p2+=`<div class="two tb">${te}<section>${d}</section></div>`}
  const h=q.h,H0=h&&!sum(h[0]);
  if(H0)p2+=`<section><h2>Haut niveau</h2><p>Aucun sportif des Yvelines ne figure sur les listes ministérielles de cette fédération de 2016 à 2026. La France en compte ${n(sum(h[3]))} en 2026.</p></section>`;
- const src=`<p class="note"><b>Sources :</b> INJEP – MEDES, recensement des licences et des clubs, via Data.Sports (2025, consulté en direct) et fichiers communaux 2023 ; INSEE pour la population ; annuaire « Mon club près de chez moi » du CNOSF${eq?' ; recensement des équipements sportifs (Data ES), décembre 2026':''}${h?' ; listes ministérielles des sportifs de haut niveau, relevées le 25 décembre 2026':''}. <b>Lecture :</b> une licence est comptée au lieu de résidence, ou à défaut à l’adresse du club ; un club est compté à l’adresse de son siège. Les années 2016 à 2018 sont en partie estimées. Document de travail du CDOS 78.</p>`;
+ const src=`<p class="note"><b>Sources :</b> INJEP – MEDES, recensement des licences et des clubs, via Data.Sports (2025, consulté en direct) et fichiers communaux 2023 ; INSEE pour la population ; annuaire « Mon club près de chez moi » du CNOSF${eq?' ; recensement des équipements sportifs (Data ES), décembre 2026':''}${h?' ; listes ministérielles des sportifs de haut niveau, relevées le 25 décembre 2026':''}. <b>Lecture :</b> une licence est comptée au lieu de résidence, ou à défaut à l’adresse du club ; un club est compté à l’adresse de son siège. Les années 2016 à 2021 sont en partie estimées. Document de travail du CDOS 78.</p>`;
  P.push(p2);
  // Page 3 : équipements
  if(eq){const nQ=eq.k.length,av=sum(eq.k.map(x=>x[2])),inc=sum(eq.k.map(x=>x[3])),co=sum(eq.k.map(x=>x[4])),fr=eq.r[0],lp=lic/nE,partage=eq.t.some(t=>/arts martiaux|gymnase|Bassin|musculation|aérodrome|rugby|escalade|boxe|patin|glace|danse|boules/i.test(t));

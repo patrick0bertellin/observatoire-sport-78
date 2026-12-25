@@ -43,7 +43,7 @@ td.e{font-style:italic;color:var(--mut)}tr.t th,tr.t td{font-weight:700}
 [hidden]{display:none!important}
 .cmp.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 36px}.cmp.on .pan{display:grid;grid-row:span 2;grid-template-rows:subgrid}.cmp.on h3{margin:8px 0 0;align-self:end;font-size:18px}.cmp.on .fig{grid-template-columns:minmax(0,1fr)}.cmp.on dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cmp.on dd{font-size:22px}.cmp.on svg{height:clamp(280px,30vw,360px)}.cmp.on .py{grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr);font-size:13px}.py .no{grid-column:1/-1;height:auto;margin:0}
 @media(max-width:760px){.cmp.on{grid-template-columns:minmax(0,1fr)}.cmp.on .pan+.pan{margin-top:22px}.py{grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr);font-size:13px}.fig,.two{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}dd{font-size:21px}dt{font-size:13px}th.name{min-width:130px}}
-</style><link rel="stylesheet" href="bandeau.css">
+</style><link rel="stylesheet" href="bandeau.css?v=2">
 </head><body>
 <nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Observatoire du sport des Yvelines</b><div class="liens"><a href="./">Retour à la carte</a><a href="fiche.html">Fiche par fédération</a></div></nav>
 <header><h1>Les Yvelines ont dépassé leur niveau de licences d’avant-Covid</h1>
@@ -64,7 +64,7 @@ td.e{font-style:italic;color:var(--mut)}tr.t th,tr.t td{font-weight:700}
 <section id="li"><h2 class="fold"><button type="button" id="lo" aria-expanded="false" aria-controls="tb">Liste des fédérations</button></h2>
 <div class="ctl" style="margin-top:18px"><label for="lf">Fédération<select id="lf"></select></label><label for="ly" style="max-width:200px">Année<select id="ly"></select></label></div>
 <p class="mut">Cliquez sur un titre de colonne pour classer la liste, une seconde fois pour inverser l’ordre. <span id="ln"></span> En italique : valeurs estimées (voir plus bas).</p><div class="scroll" tabindex="0" role="region" aria-label="Tableau des licences"><table id="tb"></table></div><button type="button" class="more" id="lm"></button></section>
-<section id="me" style="padding-top:0"><h2>Comment lire ces chiffres</h2>
+<section id="me" class="methode" style="padding-top:0"><h2>Comment lire ces chiffres</h2>
 <p><b>Des licences, pas des personnes.</b> Une personne inscrite dans deux fédérations compte deux fois. L’année 2025 correspond à la saison 2024-2025 ou à l’année civile, selon la fédération.</p>
 <p><b>Les licenciés qui habitent les Yvelines, pas ceux des clubs yvelinois.</b> Pour toutes les fédérations, l’INJEP retient l’adresse du licencié, où que soit son club. Un Yvelinois inscrit dans un club parisien est compté ici ; un Parisien inscrit dans un club yvelinois ne l’est pas. Un total établi à partir des clubs du département, comme peut le faire un comité ou une fédération, sera donc souvent différent : il mesure l’activité des clubs, alors que cette page mesure la pratique des habitants. Mieux vaut ne pas mélanger les deux dans une même courbe.</p>
 <p><b>Quelques exceptions.</b> Quand l’adresse du licencié manque, l’INJEP utilise celle du club. Au niveau national, c’était le cas en 2025 pour près de 10 % des licences, et pour la plupart de celles de la Police nationale, des clubs omnisports, de l’UNSS et des échecs, ainsi que pour un tiers de celles de l’UGSEL.</p>
