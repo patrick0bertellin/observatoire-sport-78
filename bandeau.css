@@ -1,3 +1,4 @@
+/* Styles communs aux pages du site. */
 /* Bandeau commun à toutes les pages : même hauteur, même logo, même titre. */
 .bandeau.bandeau{box-sizing:border-box;height:108px;margin:0;padding:12px 32px;display:flex;flex-wrap:nowrap;align-items:center;gap:12px 20px;border:0;background:#2e5597;color:#fff}
 .bandeau.bandeau .tile{flex:none;display:grid;place-items:center;width:84px;height:84px;background:#fff;border-radius:2px}
@@ -11,3 +12,6 @@
 .bandeau.bandeau .tile{width:64px;height:64px}.bandeau.bandeau .tile :is(img,svg){height:56px}
 .bandeau.bandeau .titre{flex:1 1 calc(100% - 90px);font-size:22px}
 .bandeau.bandeau .liens{flex:1 1 100%;gap:8px}.bandeau.bandeau .liens>*{flex:1 1 0;min-width:0;padding:4px 6px;font-size:13px}}
+/* Notes de méthode (« Sources et méthode », « Comment lire ces chiffres ») : même taille de titre et de texte. */
+.methode.methode h2{font-size:24px;line-height:1.15}
+.methode.methode :is(p,.src){font-size:15px;line-height:1.55}
