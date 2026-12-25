@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Évolution des licences sportives dans les Yvelines</title>
-<meta name="claude:search" content="Graphique de l'évolution des licences sportives annuelles dans les Yvelines de 2016 à 2025, toutes fédérations ou fédération par fédération. On choisit une fédération, on bascule entre nombre et taux pour 100 habitants, on lit la pyramide des âges 2025 par sexe, on compare les plus fortes hausses et baisses et on déplie une liste filtrable et classable par fédération et par année. Courbe bleue, charte du CDOS 78, données INJEP.">
+<meta name="claude:search" content="Graphique de l'évolution des licences sportives annuelles dans les Yvelines de 2016 à 2025, toutes fédérations ou fédération par fédération. On choisit une fédération, on bascule entre nombre et taux pour 100 habitants, on lit la pyramide des âges 2025 par sexe, on compare deux fédérations côte à côte, on compare les plus fortes hausses et baisses et on déplie une liste filtrable et classable par fédération et par année. Courbe bleue, charte du CDOS 78, données INJEP.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111a33);--ink:light-dark(#1c274c,#eef2fa);--mut:light-dark(#5b6470,#aab4c8);--line:light-dark(#dfe3e8,#2c3859);--zone:light-dark(#f4f4f4,#18233f);--blue:light-dark(#00509f,#6aa9ee);--acc:light-dark(#cc3366,#ee6f97);--head:#2e5597}
@@ -40,19 +40,23 @@ thead th{padding:0}thead button{all:unset;box-sizing:border-box;cursor:pointer;w
 td.e{font-style:italic;color:var(--mut)}tr.t th,tr.t td{font-weight:700}
 .py{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);gap:3px 0;font-size:14px;font-variant-numeric:tabular-nums}
 .py>*{display:flex;align-items:center;gap:7px;height:22px}.py .g{justify-content:center;color:var(--mut);white-space:nowrap}.py .f{justify-content:flex-end}.py i{height:18px;flex:none;border-radius:0 4px 4px 0;background:var(--blue)}.py .f i{border-radius:4px 0 0 4px;background:var(--acc)}.py .hd{font-weight:700;font-size:16px;height:32px}
-@media(max-width:760px){.py{grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr);font-size:13px}.fig,.two{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}dd{font-size:21px}dt{font-size:13px}th.name{min-width:130px}}
+[hidden]{display:none!important}
+.cmp.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 36px}.cmp.on .pan{display:grid;grid-row:span 2;grid-template-rows:subgrid}.cmp.on h3{margin:8px 0 0;align-self:end;font-size:18px}.cmp.on .fig{grid-template-columns:minmax(0,1fr)}.cmp.on dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cmp.on dd{font-size:22px}.cmp.on svg{height:clamp(280px,30vw,360px)}.cmp.on .py{grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr);font-size:13px}.py .no{grid-column:1/-1;height:auto;margin:0}
+@media(max-width:760px){.cmp.on{grid-template-columns:minmax(0,1fr)}.cmp.on .pan+.pan{margin-top:22px}.py{grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr);font-size:13px}.fig,.two{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}dd{font-size:21px}dt{font-size:13px}th.name{min-width:130px}}
 </style></head><body>
 <nav><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b>Observatoire du sport des Yvelines</b><a href="./">Retour à la carte</a></nav>
 <header><h1>Les Yvelines ont dépassé leur niveau de licences d’avant-Covid</h1>
 <p>428 969 licences sportives en 2025, soit environ 5 % de plus qu’en 2016. La population a progressé au même rythme&nbsp;: on compte toujours près de 28,5 licences pour 100 habitants.</p></header>
-<section id="ev"><div class="ctl"><label for="fed">Fédération<select id="fed"></select></label>
-<div class="seg" role="group" aria-label="Mesure"><button id="mn" aria-pressed="true">Nombre</button><button id="mt" aria-pressed="false">Pour 100 habitants</button></div></div>
+<section id="ev"><div class="ctl"><label for="fed">Fédération<select id="fed"></select></label><label for="fedb">Comparer avec<select id="fedb"></select></label>
+<div class="seg" role="group" aria-label="Mesure"><button id="mn" aria-pressed="true">Nombre</button><button id="mt" aria-pressed="false">Pour 100 habitants</button></div><div class="seg" role="group" aria-label="Échelle des graphiques" id="eg" hidden><button id="ec" aria-pressed="true">Même échelle</button><button id="es" aria-pressed="false">Échelles séparées</button></div></div>
 <h2 id="tt"></h2><p class="mut" id="st"></p>
-<div class="fig"><div class="plot"><svg id="ch" role="img" tabindex="0"></svg><div class="tip" id="tip"></div></div><dl id="kp"></dl></div></section>
-<section id="pa" style="border-top:1px solid var(--line)"><div class="ctl"><label for="fed2">Fédération<select id="fed2"></select></label>
-<div class="seg" role="group" aria-label="Mesure de la pyramide"><button id="pn" aria-pressed="true">Nombre</button><button id="pt" aria-pressed="false">Pour 100 habitants</button></div></div>
+<div class="cmp" id="ce"><div class="pan"><h3 id="eh" hidden></h3><div class="fig"><div class="plot"><svg id="ch" role="img" tabindex="0"></svg><div class="tip" id="tip"></div></div><dl id="kp"></dl></div></div>
+<div class="pan" id="ceb" hidden><h3 id="ehb"></h3><div class="fig"><div class="plot"><svg id="chb" role="img" tabindex="0"></svg><div class="tip" id="tipb"></div></div><dl id="kpb"></dl></div></div></div></section>
+<section id="pa" style="border-top:1px solid var(--line)"><div class="ctl"><label for="fed2">Fédération<select id="fed2"></select></label><label for="fed2b">Comparer avec<select id="fed2b"></select></label>
+<div class="seg" role="group" aria-label="Mesure de la pyramide"><button id="pn" aria-pressed="true">Nombre</button><button id="pt" aria-pressed="false">Pour 100 habitants</button></div><div class="seg" role="group" aria-label="Échelle des graphiques" id="pg" hidden><button id="pc" aria-pressed="true">Même échelle</button><button id="ps" aria-pressed="false">Échelles séparées</button></div></div>
 <h2 id="ptt"></h2><p class="mut" id="pst"></p>
-<div class="fig"><div class="py" id="py"></div><dl id="pk"></dl></div></section>
+<div class="cmp" id="cp"><div class="pan"><h3 id="ph" hidden></h3><div class="fig"><div class="py" id="py"></div><dl id="pk"></dl></div></div>
+<div class="pan" id="cpb" hidden><h3 id="phb"></h3><div class="fig"><div class="py" id="pyb"></div><dl id="pkb"></dl></div></div></div></section>
 <section id="mv"><h2>Le football gagne le plus, la gym volontaire perd le plus</h2>
 <p class="mut">Écart du nombre de licences entre 2016 et 2025 dans les Yvelines. Cliquez sur une fédération pour voir sa courbe.</p>
 <div class="two"><div><h3>Plus fortes hausses</h3><div id="up"></div></div><div class="dn"><h3>Plus fortes baisses</h3><div id="dn"></div></div></div></section>
@@ -74,18 +78,25 @@ const $=i=>document.getElementById(i),Y=D.y,nf=new Intl.NumberFormat('fr-FR'),es
 const sum=(k,f)=>Y.map((_,i)=>D.f.filter(f).reduce((s,q)=>s+(q[k][i]||0),0));
 const A={'T':{n:'Toutes les fédérations',p:sum('p',()=>1),e:sum('e',()=>1)},'H':{n:'Hors sport scolaire et universitaire',p:sum('p',q=>q.g!='Scolaire'),e:sum('e',q=>q.g!='Scolaire')}};
 D.f.forEach(q=>A[q.c]=q);
-let cur='T',rate=false;
+let cur='T',cmp='',rate=false,same=true;
+const P=()=>cmp?[['',A[cur]],['b',A[cmp]]]:[['',A[cur]]];
 const G=[['Olympique','Fédérations olympiques'],['Délégataire non-olympique','Autres fédérations de discipline'],['Affinitaire','Fédérations affinitaires et multisports'],['Scolaire','Scolaire et universitaire'],['Para-sport','Para-sport']];
 const op=c=>`<option value="${c}">${esc(A[c].n)}</option>`;
 $('fed').innerHTML=$('fed2').innerHTML=op('T')+op('H')+G.map(([g,l])=>`<optgroup label="${l}">${D.f.filter(q=>q.g==g).sort((a,b)=>a.n.localeCompare(b.n,'fr')).map(q=>op(q.c)).join('')}</optgroup>`).join('');
+$('fedb').innerHTML=$('fed2b').innerHTML='<option value="">Aucune</option>'+$('fed').innerHTML;
 const est=(q,i)=>q.e[i]!=null&&Math.abs(q.e[i]-q.p[i])>Math.max(1,q.p[i]*.01);
 const val=(q,i)=>q.e[i]==null?null:rate?q.e[i]/D.pop[i]*100:q.e[i];
 const fm=v=>rate?v.toLocaleString('fr-FR',{minimumFractionDigits:v<1?2:1,maximumFractionDigits:v<1?2:1}):nf.format(v);
 const pc=(a,b)=>{const r=Math.round((b/a-1)*100);return(r>0?'+':r<0?'−':'')+Math.abs(r)+' %'};
 const nice=m=>{const p=10**Math.floor(Math.log10(m/4||1)),s=[1,2,2.5,5,10].map(k=>k*p).find(s=>m/s<=5)||p;return s};
-let geo=null;
-function draw(){const q=A[cur],V=Y.map((_,i)=>val(q,i)),ok=V.map((v,i)=>v==null?-1:i).filter(i=>i>=0),W=$('ch').clientWidth,H=$('ch').clientHeight;if(!W)return;
- const max=Math.max(...ok.map(i=>V[i]))||1,st=rate?nice(max*1.08):Math.max(1,nice(max*1.08)),top=Math.ceil(max*1.08/st)*st,L=rate?44:Math.max(40,nf.format(top).length*8+10),R=30,T=26,B=30;
+const geo={};
+const peak=q=>Math.max(...Y.map((_,i)=>val(q,i)||0));
+function draw(){const L=P(),m=Math.max(...L.map(([,q])=>peak(q)));L.forEach(([b,q])=>curve(b,q,same?m:peak(q)));
+ $('tt').textContent=cmp?A[cur].n+' et '+A[cmp].n+' : licences annuelles dans les Yvelines':cur=='T'?'Licences sportives annuelles dans les Yvelines':A[cur].n+' : licences annuelles dans les Yvelines';
+ const ys=L.flatMap(([,q])=>Y.filter((_,i)=>q.e[i]!=null)),any=L.some(([,q])=>Y.some((_,i)=>est(q,i)));
+ $('st').textContent=(rate?'Licences pour 100 habitants':'Nombre de licences')+`, ${Math.min(...ys)} à ${Math.max(...ys)}.`+(any?' En pointillé, années en partie estimées.':'')+(cmp&&!same?' Attention, les deux graphiques n’ont pas la même échelle.':'')}
+function curve(b,q,peakV){const ch=$('ch'+b),V=Y.map((_,i)=>val(q,i)),ok=V.map((v,i)=>v==null?-1:i).filter(i=>i>=0),W=ch.clientWidth,H=ch.clientHeight;if(!W)return;
+ const max=peakV||1,st=rate?nice(max*1.08):Math.max(1,nice(max*1.08)),top=Math.ceil(max*1.08/st)*st,L=rate?44:Math.max(40,nf.format(top).length*8+10),R=30,T=26,B=30;
  const x=i=>L+(W-L-R)*i/(Y.length-1),y=v=>T+(H-T-B)*(1-v/top);let s='';
  for(let v=0;v<=top+st/2;v+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${rate?v.toLocaleString('fr-FR',{maximumFractionDigits:3}):nf.format(v)}</text>`;
  Y.forEach((a,i)=>{if(W>480||i%3==0)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${a}</text>`});
@@ -94,32 +105,42 @@ function draw(){const q=A[cur],V=Y.map((_,i)=>val(q,i)),ok=V.map((v,i)=>v==null?
  for(let k=1;k<ok.length;k++){const a=ok[k-1],b=ok[k];s+=`<line x1="${x(a)}" y1="${y(V[a])}" x2="${x(b)}" y2="${y(V[b])}" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" ${est(q,a)||est(q,b)?'stroke-dasharray="2 6"':''}/>`}
  const f=ok[0],l=ok.at(-1),mn=ok.reduce((m,i)=>V[i]<V[m]?i:m,f),lab=new Set([f,l,mn]);
  lab.forEach(i=>{const lo=i==mn&&i!=f&&i!=l,yy=y(V[i]),below=lo&&yy+24<y(0);s+=`<circle cx="${x(i)}" cy="${yy}" r="5" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/><text class="v" x="${i==f&&f==0?x(i)-4:i==l?x(i)+R-2:x(i)}" y="${below?yy+24:yy-12}" text-anchor="${i==f&&f==0?'start':i==l?'end':'middle'}">${fm(V[i])}</text>`});
- s+=`<g id="cx" opacity="0"><line id="cl" y1="${T}" y2="${H-B}" stroke="var(--mut)"/><circle id="cc" r="6" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/></g>`;
- $('ch').innerHTML=s;geo={x,y,V,ok,q,W,H};
- $('tt').textContent=cur=='T'?'Licences sportives annuelles dans les Yvelines':q.n+' : licences annuelles dans les Yvelines';
- const any=ok.some(i=>est(q,i));$('st').textContent=(rate?'Licences pour 100 habitants':'Nombre de licences')+`, ${Y[f]} à ${Y[l]}.`+(any?' En pointillé, années en partie estimées.':'');
- $('ch').setAttribute('aria-label',`${$('tt').textContent}. ${ok.map(i=>Y[i]+' : '+fm(V[i])).join(', ')}`);
+ s+=`<g id="cx${b}" opacity="0"><line id="cl${b}" y1="${T}" y2="${H-B}" stroke="var(--mut)"/><circle id="cc${b}" r="6" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/></g>`;
+ ch.innerHTML=s;geo[b]={x,y,V,ok,q,W,H};
+ ch.setAttribute('aria-label',`${q.n}, ${rate?'licences pour 100 habitants':'licences annuelles'} dans les Yvelines. ${ok.map(i=>Y[i]+' : '+fm(V[i])).join(', ')}`);
  const K=[['Depuis 2016',0,9],['Depuis 2019',3,9],['Sur un an',8,9]];
- $('kp').innerHTML=K.map(([t,a,b])=>`<div><dt>${t}</dt><dd>${V[a]&&V[b]!=null?(est(q,a)?'≈ ':'')+pc(V[a],V[b]):'n. d.'}</dd></div>`).join('');$('tip').style.opacity=0}
+ $('kp'+b).innerHTML=K.map(([t,a,b])=>`<div><dt>${t}</dt><dd>${V[a]&&V[b]!=null?(est(q,a)?'≈ ':'')+pc(V[a],V[b]):'n. d.'}</dd></div>`).join('');$('tip'+b).style.opacity=0}
 const AG=['1 à 4',...Array.from({length:15},(_,i)=>`${i*5+5} à ${i*5+9}`),'80 et plus'];
 const zero=()=>AG.map(()=>0);
 for(const k of ['T','H'])A[k].a=D.f.filter(q=>q.a&&(k=='T'||q.g!='Scolaire')).reduce((s,q)=>[s[0].map((v,i)=>v+q.a[0][i]),s[1].map((v,i)=>v+q.a[1][i]),s[2]+q.a[2]],[zero(),zero(),0]);
-function pyr(){const q=A[cur],a=q.a||[zero(),zero(),0],tot=[...a[0],...a[1]].reduce((s,v)=>s+v,0),S=[0,1].map(j=>a[j].map((v,i)=>rate?v/D.pa['FH'[j]][i]*100:v)),mx=Math.max(...S[0],...S[1])||1;
- $('ptt').textContent=(cur=='T'?'':q.n+' : ')+(cur=='T'?'P':'p')+'yramide des âges des licences en 2025';
- $('pst').textContent=!tot?(a[2]?'L’âge des licenciés n’est pas transmis par cette fédération.':'Aucune licence en 2025 dans les Yvelines pour cette fédération.'):(rate?'Licences pour 100 habitants du même âge et du même sexe':'Nombre de licences')+', selon l’âge au 1er janvier.';
+const ages=q=>[0,1].map(j=>(q.a||[zero(),zero()])[j].map((v,i)=>rate?v/D.pa['FH'[j]][i]*100:v)),apk=q=>Math.max(...ages(q).flat());
+const none=q=>q.a&&q.a[2]?'L’âge des licenciés n’est pas transmis par cette fédération.':'Aucune licence en 2025 dans les Yvelines pour cette fédération.';
+function pyr(){const L=P(),m=Math.max(...L.map(([,q])=>apk(q)));const T=L.map(([b,q])=>pyramid(b,q,(same?m:apk(q))||1));
+ $('ptt').textContent=cmp?A[cur].n+' et '+A[cmp].n+' : pyramides des âges des licences en 2025':(cur=='T'?'P':A[cur].n+' : p')+'yramide des âges des licences en 2025';
+ $('pst').textContent=!cmp&&!T[0]?none(A[cur]):(rate?'Licences pour 100 habitants du même âge et du même sexe':'Nombre de licences')+', selon l’âge au 1er janvier.'+(cmp&&!same?' Attention, les deux graphiques n’ont pas la même échelle.':'')}
+function pyramid(sf,q,mx){const a=q.a||[zero(),zero(),0],tot=[...a[0],...a[1]].reduce((s,v)=>s+v,0),S=ages(q);
  const n=v=>v?(rate&&v<.005?'<\u202f0,01':fm(rate?v:Math.round(v))):'0',b=v=>`<i style="width:calc((100% - 58px)*${v/mx})"></i>`;
- $('py').innerHTML=!tot?'':'<div class="hd f">Femmes</div><div class="hd g">Âge</div><div class="hd">Hommes</div>'+AG.map((g,i)=>`<div class="f"><span>${esc(n(S[0][i]))}</span>${b(S[0][i])}</div><div class="g">${g}</div><div>${b(S[1][i])}<span>${esc(n(S[1][i]))}</span></div>`).reverse().join('');
+ $('py'+sf).innerHTML=!tot?(cmp?`<p class="no mut">${none(q)}</p>`:''):'<div class="hd f">Femmes</div><div class="hd g">Âge</div><div class="hd">Hommes</div>'+AG.map((g,i)=>`<div class="f"><span>${esc(n(S[0][i]))}</span>${b(S[0][i])}</div><div class="g">${g}</div><div>${b(S[1][i])}<span>${esc(n(S[1][i]))}</span></div>`).reverse().join('');
  const part=(j,f,t)=>j.reduce((s,k)=>s+a[k].slice(f,t).reduce((x,v)=>x+v,0),0),p=v=>Math.round(v/tot*100)+' %';
- $('pk').innerHTML=!tot?'':[['Femmes',part([0],0,17)],['Moins de 20 ans',part([0,1],0,4)],['60 ans et plus',part([0,1],12,17)]].map(([t,v])=>`<div><dt>${t}</dt><dd>${p(v)}</dd></div>`).join('')}
+ $('pk'+sf).innerHTML=!tot?'':[['Femmes',part([0],0,17)],['Moins de 20 ans',part([0,1],0,4)],['60 ans et plus',part([0,1],12,17)]].map(([t,v])=>`<div><dt>${t}</dt><dd>${p(v)}</dd></div>`).join('');return tot}
 let hi=9;
-function show(i){const g=geo;if(!g||g.V[i]==null)return;hi=i;const X=g.x(i),Q=g.y(g.V[i]);$('cx').setAttribute('opacity',1);$('cl').setAttribute('x1',X);$('cl').setAttribute('x2',X);$('cc').setAttribute('cx',X);$('cc').setAttribute('cy',Q);
- const t=$('tip');t.innerHTML=`${Y[i]}<b>${fm(g.V[i])}</b>${rate?'pour 100 habitants':'licences'}${est(g.q,i)?`<br>estimation, publié : ${nf.format(g.q.p[i])}`:''}`;t.style.opacity=1;const w=t.offsetWidth;t.style.left=Math.max(0,Math.min(g.W-w,X>g.W/2?X-w-14:X+14))+'px';t.style.top=Math.max(0,Math.min(g.H-t.offsetHeight-30,Q+16))+'px'}
-const hide=()=>{$('tip').style.opacity=0;$('cx')?.setAttribute('opacity',0)};
-$('ch').addEventListener('pointermove',e=>{const r=$('ch').getBoundingClientRect(),px=e.clientX-r.left;show(geo.ok.reduce((m,i)=>Math.abs(geo.x(i)-px)<Math.abs(geo.x(m)-px)?i:m,geo.ok[0]))});
-$('ch').addEventListener('pointerleave',hide);$('ch').addEventListener('blur',hide);
-$('ch').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();show(Math.max(0,Math.min(9,hi+d)))}});
-const pick=c=>{cur=c;$('fed').value=$('fed2').value=c;draw();pyr()};
+const hide1=b=>{$('tip'+b).style.opacity=0;$('cx'+b)?.setAttribute('opacity',0)},hide=()=>['','b'].forEach(hide1);
+function show(i){hi=i;P().forEach(([b])=>mark(b,i))}
+function mark(b,i){const g=geo[b];if(!g)return;if(g.V[i]==null)return hide1(b);const X=g.x(i),Q=g.y(g.V[i]);$('cx'+b).setAttribute('opacity',1);$('cl'+b).setAttribute('x1',X);$('cl'+b).setAttribute('x2',X);$('cc'+b).setAttribute('cx',X);$('cc'+b).setAttribute('cy',Q);
+ const t=$('tip'+b);t.innerHTML=`${Y[i]}<b>${fm(g.V[i])}</b>${rate?'pour 100 habitants':'licences'}${est(g.q,i)?`<br>estimation, publié : ${nf.format(g.q.p[i])}`:''}`;t.style.opacity=1;const w=t.offsetWidth;t.style.left=Math.max(0,Math.min(g.W-w,X>g.W/2?X-w-14:X+14))+'px';t.style.top=Math.max(0,Math.min(g.H-t.offsetHeight-30,Q+16))+'px'}
+for(const b of ['','b']){const ch=$('ch'+b);
+ ch.addEventListener('pointermove',e=>{const g=geo[b],px=e.clientX-ch.getBoundingClientRect().left;show(g.ok.reduce((m,i)=>Math.abs(g.x(i)-px)<Math.abs(g.x(m)-px)?i:m,g.ok[0]))});
+ ch.addEventListener('pointerleave',hide);ch.addEventListener('blur',hide);
+ ch.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();show(Math.max(0,Math.min(9,hi+d)))}})}
+function pick(c,d=cmp){cur=c;cmp=d==c?'':d;$('fed').value=$('fed2').value=cur;$('fedb').value=$('fed2b').value=cmp;
+ for(const i of ['fedb','fed2b'])for(const o of $(i).options)o.disabled=o.value==cur;
+ for(const i of ['ceb','cpb','eh','ph','eg','pg'])$(i).hidden=!cmp;for(const i of ['ce','cp'])$(i).classList.toggle('on',!!cmp);
+ if(cmp){$('eh').textContent=$('ph').textContent=A[cur].n;$('ehb').textContent=$('phb').textContent=A[cmp].n}
+ draw();pyr()}
 for(const i of ['fed','fed2'])$(i).addEventListener('change',e=>pick(e.target.value));
+for(const i of ['fedb','fed2b'])$(i).addEventListener('change',e=>pick(cur,e.target.value));
+const sca=v=>{same=v;for(const k of 'ep'){$(k+'c').setAttribute('aria-pressed',v);$(k+'s').setAttribute('aria-pressed',!v)}draw();pyr()};
+for(const k of 'ep'){$(k+'c').addEventListener('click',()=>sca(true));$(k+'s').addEventListener('click',()=>sca(false))}
 const ms=r=>{rate=r;for(const [i,v] of [['mn',!r],['mt',r],['pn',!r],['pt',r]])$(i).setAttribute('aria-pressed',v);draw();pyr()};
 $('pn').addEventListener('click',()=>ms(false));$('pt').addEventListener('click',()=>ms(true));
 $('mn').addEventListener('click',()=>ms(false));$('mt').addEventListener('click',()=>ms(true));
@@ -154,5 +175,5 @@ $('lf').addEventListener('change',list);
 $('ly').addEventListener('change',()=>{if(/^v/.test(sk)){sk='v'+($('ly').value||9);sd=-1}list()});
 $('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==sk)sd=-sd;else{sk=k;sd=k=='n'||k=='r'?1:-1}unf=true;list();$('tb').querySelector(`button[data-k="${k}"]`).focus()});
 list();
-draw();pyr();const ro=new ResizeObserver(draw);ro.observe($('ch'));
+pick(cur);const ro=new ResizeObserver(draw);ro.observe($('ch'));ro.observe($('chb'));
 }</script></body></html>
