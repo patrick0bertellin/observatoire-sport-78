@@ -8,6 +8,8 @@ Application web statique (HTML + Leaflet) qui cartographie, pour les 259 commune
 - les licences et clubs 2023 (INJEP – MEDES), par commune, EPCI et fédération ;
 - des indicateurs (licences pour 100 habitants, part de femmes, équipements et clubs pour 10 000 habitants…).
 
+La page `evolution.html` retrace les licences annuelles du département de 2016 à 2025, par fédération (INJEP – MEDES ; années 2016 à 2021 en partie estimées, méthode en bas de page).
+
 Fichiers : `index.html` (l'application) et `data.json` (les données préparées). Aucune base ni serveur : hébergement possible sur GitHub Pages.
 
 ## Sources
