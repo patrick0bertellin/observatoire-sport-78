@@ -44,7 +44,7 @@ svg{display:block;width:100%}svg text{fill:var(--mut);font:500 11px Montserrat,s
 <div id="out" aria-live="polite"></div>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const n=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}),n1=x=>n(x,x<.1?2:1);
+const n=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}),n1=x=>n(x,x<.095?2:1);
 const sum=a=>a.reduce((s,x)=>s+x,0),pl=(k,s,p)=>n(k)+' '+(k>1?p:s),rg=k=>k==1?'1<sup>re</sup>':k+'<sup>e</sup>';
 const API='https://data.sports.gouv.fr/api/explore/v2.1/catalog/datasets/',VOIS=[['77','Seine-et-Marne'],['91','Essonne'],['92','Hauts-de-Seine'],['95','Val-d’Oise']];
 // Tranches d'âge affichées, et regroupement des 17 tranches de cinq ans du recensement.
@@ -87,34 +87,34 @@ function colonnes(V,W){const m=Math.max(...V)||1,p=W/11,w=Math.min(36,p-8);retur
 
 function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,petit=lic<100,sco=q.g=='Scolaire',C=D.communes;
  const A=[grp(q.a[0]),grp(q.a[1])],nA=sum(A[0])+sum(A[1]),PY=[grp(D.pa.F),grp(D.pa.H)],hasA=nA>=lic*.5;
- const F=N&&N.f78!=null?N.f78:hasA?sum(A[0])/nA:null,rang=Object.values(D.f).filter(x=>x.p[9]>lic).length+1,total=Object.keys(D.f).length;
+ const F=N&&N.f78!=null?N.f78:hasA?sum(A[0])/nA:null,rang=Object.values(D.f).filter(x=>x.p[9]>lic&&(sco||x.g!='Scolaire')).length+1;
  const txF=N?N.fr/N.pop*1000:0,met=N?Object.entries(N.dep).filter(([d,v])=>/^(\d\d|2[AB])$/.test(d)&&v[1]):[],rk=N?met.filter(([,v])=>v[0]/v[1]>lic/pop*1.000001).length+1:0;
  const cl=N?N.cl[3]:0,L=q.l.map(x=>({k:x[0],f:x[1],t:x[1]+x[2]})),lk=Object.fromEntries(L.map(x=>[x.k,x.t])),ck=Object.fromEntries(q.c),t23=sum(L.map(x=>x.t));
  const eq=q.q,ek=eq?Object.fromEntries(eq.k.map(x=>[x[0],x])):{},nE=eq?sum(eq.k.map(x=>x[1])):0,cn=new Set(q.cn||[]);
  // Page 1
- let K=[[n(lic),lic>1?'licences en 2025':'licence en 2025',`${rg(rang)} fédération sur ${total}`],[n1(tx),'pour 1 000 habitants',N?`France : ${n1(txF)}`:'']];
+ let K=[[n(lic),lic>1?'licences en 2025':'licence en 2025',`${rg(rang)} fédération ${sco?'du département':'hors sport scolaire'}`],[n1(tx),'pour 1 000 habitants',N?`France : ${n1(txF)}`:'']];
  if(F!=null)K.push([n(F*100)+' %','de licences féminines',N&&N.f?`France : ${n(N.f*100)} %`:'']);
- if(N)K.push([n(cl),cl>1?'clubs en 2025':'club en 2025',cl&&N.clfr?`${pl(Math.round(lic/cl),'licence','licences')} par club<br>France : ${n(N.fr/N.clfr)}`:'affiliés dans les Yvelines']);
+ if(N)K.push([n(cl),cl>1?'clubs en 2025':'club en 2025',cl&&N.clfr?`${pl(Math.round(lic/cl),'licence','licences')} par club<br>France : ${n(N.fr/N.clfr)}`:'d’après le recensement INJEP']);
  const R=[],Q=[];
  if(petit)R.push(['De très petits effectifs.',`Avec ${pl(lic,'licence','licences')}, les pourcentages et les comparaisons sont fragiles.`]);
  if(N&&!petit){const t=rk<=met.length/4?'Un département fort.':rk>met.length*3/4?'Une pratique moins répandue qu’ailleurs.':'Une pratique dans la moyenne.';R.push([t,`Les Yvelines sont au ${rk==1?'1<sup>er</sup>':rg(rk)} rang des ${met.length} départements de métropole pour les licences rapportées à la population.`])}
  const i0=q.e.findIndex(v=>v!=null&&v>0),V0=q.e[i0];
  if(!petit&&i0>=0&&i0<9){const r=Math.round((lic/V0-1)*100),est=Math.abs(V0-q.p[i0])>Math.max(1,q.p[i0]*.01),nat=N&&N.h16&&i0==0?Math.round((N.h25/N.h16-1)*100):null,mx=Math.max(...q.e.filter(v=>v!=null));
-  R.push([lic>=mx&&r>0?`Le plus haut niveau depuis ${D.y[i0]}.`:r>=5?'Des licences en hausse.':r<=-5?'Des licences en baisse.':'Des licences stables.',`${r>300?`Elles sont passées ${est?'d’environ':'de'} ${n(V0)} à ${n(lic)} depuis ${D.y[i0]}`:`Elles ont ${Math.abs(r)<1?'peu varié':(r>0?'progressé':'reculé')+(est?' d’environ ':' de ')+n(Math.abs(r))+' %'} depuis ${D.y[i0]}`}${nat!=null?`, contre ${nat>0?'+':nat<0?'−':''}${n(Math.abs(nat))} % en France`:''}.`])}
+  R.push([lic>=mx&&r>0?`Le plus haut niveau depuis ${D.y[i0]}.`:r>=5?'Des licences en hausse.':r<=-5?'Des licences en baisse.':'Des licences stables.',`${r>300?`Les licences sont passées ${est?'d’environ':'de'} ${n(V0)} à ${n(lic)} depuis ${D.y[i0]}`:`Les licences ont ${Math.abs(r)<1?'peu varié':(r>0?'progressé':'reculé')+(est?' d’environ ':' de ')+n(Math.abs(r))+' %'} depuis ${D.y[i0]}`}${nat!=null?`, contre ${nat>0?'+':nat<0?'−':''}${n(Math.abs(nat))} % en France`:''}.`])}
  const T=GN.map((_,i)=>A[0][i]+A[1][i]);
  if(hasA&&!petit){const y=(T[0]+T[1]+T[2])/nA,o=(T[6]+T[7])/nA,m=T.indexOf(Math.max(...T)),pc=x=>n(x*100)+' %';
-  R.push(sco?['Une pratique scolaire.',`${pc(y)} des licenciés ont moins de 15 ans et ${pc(T[3]/nA)} ont de 15 à 19 ans.`]:y>=.5?['Une pratique très jeune.',`${pc(y)} des licenciés ont moins de 15 ans.`]:o>=.5?['Une majorité de plus de 50 ans.',`${pc(o)} des licenciés ont 50 ans ou plus, dont ${pc(T[7]/nA)} qui ont 65 ans ou plus.`]:['Des licenciés de tous âges.',`${pc(y)} ont moins de 15 ans et ${pc(o)} ont 50 ans ou plus. La tranche la plus nombreuse est celle des ${GN[m].toLowerCase()} (${pc(T[m]/nA)}).`])}
+  R.push(sco&&y<.05?['Une pratique étudiante.',`${pc(T[3]/nA)} des licenciés ont de 15 à 19 ans et ${pc(T[4]/nA)} de 20 à 24 ans.`]:sco?['Une pratique scolaire.',`${pc(y)} des licenciés ont moins de 15 ans et ${pc(T[3]/nA)} ont de 15 à 19 ans.`]:y>=.5?['Une pratique très jeune.',`${pc(y)} des licenciés ont moins de 15 ans.`]:o>=.5?['Une majorité de plus de 50 ans.',`${pc(o)} des licenciés ont 50 ans ou plus, dont ${pc(T[7]/nA)} qui ont 65 ans ou plus.`]:['Des licenciés de tous âges.',`${pc(y)} ont moins de 15 ans et ${pc(o)} ont 50 ans ou plus. La tranche la plus nombreuse est celle des ${GN[m].toLowerCase()} (${pc(T[m]/nA)}).`])}
  // Écart au taux national, par sexe et par âge
  let ec=null;if(N&&hasA&&!petit)[0,1].forEach(s=>GN.forEach((_,i)=>{const att=N.age[s][i]/PF[s][i]*PY[s][i],d=att-A[s][i];if(d>=30&&d>=att*.15&&(!ec||d>ec.d))ec={d,s,i,a:A[s][i],att}}));
  const qui=x=>x.i<3?(x.s?'garçons ':'filles ')+GA[x.i]:x.i==3?(x.s?'garçons et jeunes hommes ':'filles et jeunes femmes ')+GA[3]:(x.s?'hommes ':'femmes ')+GA[x.i];
  if(ec)R.push([`Un écart à regarder : les ${qui(ec)}.`,`${n(ec.a)} ${ec.s?(ec.a>1?'licenciés':'licencié'):(ec.a>1?'licenciées':'licenciée')} en 2025. Au taux national, le département en compterait environ ${n(+ec.att.toPrecision(2))}.`]);
  // Pistes
  if(hasA&&!petit&&!sco){if(T[2]>=80&&T[3]<T[2]*.5)Q.push(['Garder les adolescents :',`${n(T[2])} licenciés de 10 à 14 ans, mais ${n(T[3])} de 15 à 19 ans.${N&&(N.age[0][3]+N.age[1][3])<(N.age[0][2]+N.age[1][2])*.6?' La même chute s’observe au niveau national.':''}`]);
-  if(T[7]/nA>=.4)Q.push(['Préparer le renouvellement :',`${n(T[7]/nA*100)} % des licenciés ont 65 ans ou plus.`])}
- if(ec)Q.push([`Proposer une offre pour les ${qui(ec)},`,'le groupe où l’écart avec le taux national est le plus grand.']);
+  if(T[7]/nA>=.4&&c!='404')Q.push(['Préparer le renouvellement :',`${n(T[7]/nA*100)} % des licenciés ont 65 ans ou plus.`])}
+ if(ec&&!sco)Q.push([`Proposer une offre pour les ${qui(ec)},`,'le groupe où l’écart avec le taux national est le plus grand.']);
  else if(N&&F!=null&&!petit&&N.f-F>=.03)Q.push(['Développer la pratique féminine :',`${n(F*100)} % de femmes dans les Yvelines, contre ${n(N.f*100)} % en France.`]);
  const sans=q.c.length?L.filter(x=>!ck[x.k]&&x.t>=5).sort((a,b)=>b.t-a.t):[],et=sans.filter(x=>ek[x.k]&&!cn.has(x.k)).slice(0,3);
- if(et.length&&!sco){const nm=et.map(x=>esc(C[x.k].n)),li=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm.at(-1):nm[0];Q.push([`Étudier ${li} :`,`${et.length>1?'ces communes ont':'cette commune a'} un équipement et des licenciés, mais aucun club affilié n’y est recensé (page 2).`])}
+ if(et.length&&!sco&&c!='245'){const nm=et.map(x=>esc(C[x.k].n)),li=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm.at(-1):nm[0];Q.push([`Étudier ${li} :`,`${et.length>1?'ces communes ont':'cette commune a'} un équipement et des licenciés, mais aucun club affilié n’y est recensé (page 2).`])}
  if(!Q.length)Q.push(['Vérifier ces chiffres avec le fichier de la fédération,','surtout le nombre de clubs et leur commune.']);
  const LV=N?[['Yvelines',tx],['France',txF],...VOIS.map(([d,l])=>[l,N.dep[d]?N.dep[d][0]/N.dep[d][1]*1000:0])]:[];
  P.push(tuiles(K)+puces('À retenir',R)+`<section><h2>Évolution des licences dans les Yvelines</h2>${i0<0||i0==9?'<p>Une seule année est disponible.</p>':deux(W=>courbe(q,W))}</section>`+(N?`<section><h2>Licences pour 1 000 habitants en 2025</h2>${barres(LV,n1)}</section>`:'')+puces('Pistes à évaluer...',Q));
