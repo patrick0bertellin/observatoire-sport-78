@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Évolution des licences sportives dans les Yvelines</title>
-<meta name="claude:search" content="Graphique de l'évolution des licences sportives annuelles dans les Yvelines de 2016 à 2025, toutes fédérations ou fédération par fédération. On choisit une fédération, on bascule entre nombre et taux pour 100 habitants, on lit la pyramide des âges 2025 par sexe, on compare les plus fortes hausses et baisses et on lit le tableau complet. Courbe bleue, charte du CDOS 78, données INJEP.">
+<meta name="claude:search" content="Graphique de l'évolution des licences sportives annuelles dans les Yvelines de 2016 à 2025, toutes fédérations ou fédération par fédération. On choisit une fédération, on bascule entre nombre et taux pour 100 habitants, on lit la pyramide des âges 2025 par sexe, on compare les plus fortes hausses et baisses et on déplie une liste filtrable et classable par fédération et par année. Courbe bleue, charte du CDOS 78, données INJEP.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111a33);--ink:light-dark(#1c274c,#eef2fa);--mut:light-dark(#5b6470,#aab4c8);--line:light-dark(#dfe3e8,#2c3859);--zone:light-dark(#f4f4f4,#18233f);--blue:light-dark(#00509f,#6aa9ee);--acc:light-dark(#cc3366,#ee6f97);--head:#2e5597}
@@ -34,6 +34,8 @@ dl{margin:0;display:grid;gap:18px}dt{font-size:14px;color:var(--mut)}dd{margin:0
 .row i{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0;background:var(--blue)}.dn .row i{background:var(--acc)}
 .scroll{overflow-x:auto;border-top:2px solid var(--ink)}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th.name{position:sticky;left:0;background:var(--bg);text-align:left;font-weight:500;white-space:normal;min-width:180px}thead th{font-weight:700}
+details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-bottom:2px solid var(--blue)}summary::-webkit-details-marker{display:none}summary h2{margin:0}summary::after{content:"";flex:none;width:10px;height:10px;margin:0 8px 4px;border:solid var(--blue);border-width:0 3px 3px 0;transform:rotate(-45deg)}details[open] summary::after{transform:rotate(45deg)}
+thead th{padding:0}thead button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:44px;padding:7px 9px;display:flex;align-items:center;justify-content:flex-end;gap:5px}thead .name button{justify-content:flex-start}thead button:hover{text-decoration:underline}thead button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}thead button::after{content:"↕";color:var(--mut);font-weight:400}th[aria-sort=descending] button::after{content:"↓";color:var(--acc);font-weight:800}th[aria-sort=ascending] button::after{content:"↑";color:var(--acc);font-weight:800}
 td.e{font-style:italic;color:var(--mut)}tr.t th,tr.t td{font-weight:700}
 .py{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);gap:3px 0;font-size:14px;font-variant-numeric:tabular-nums}
 .py>*{display:flex;align-items:center;gap:7px;height:22px}.py .g{justify-content:center;color:var(--mut);white-space:nowrap}.py .f{justify-content:flex-end}.py i{height:18px;flex:none;border-radius:0 4px 4px 0;background:var(--blue)}.py .f i{border-radius:4px 0 0 4px;background:var(--acc)}.py .hd{font-weight:700;font-size:16px;height:32px}
@@ -53,7 +55,9 @@ td.e{font-style:italic;color:var(--mut)}tr.t th,tr.t td{font-weight:700}
 <section id="mv"><h2>Le football gagne le plus, la gym volontaire perd le plus</h2>
 <p class="mut">Écart du nombre de licences entre 2016 et 2025 dans les Yvelines. Cliquez sur une fédération pour voir sa courbe.</p>
 <div class="two"><div><h3>Plus fortes hausses</h3><div id="up"></div></div><div class="dn"><h3>Plus fortes baisses</h3><div id="dn"></div></div></div></section>
-<section><h2>Toutes les fédérations, année par année</h2><p class="mut">En italique : valeurs estimées (voir plus bas).</p><div class="scroll" tabindex="0" role="region" aria-label="Tableau des licences"><table id="tb"></table></div></section>
+<section><details id="li"><summary><h2>Liste des fédérations</h2></summary>
+<div class="ctl" style="margin-top:18px"><label for="lf">Fédération<select id="lf"></select></label><label for="ly" style="max-width:200px">Année<select id="ly"></select></label></div>
+<p class="mut">Cliquez sur un titre de colonne pour classer la liste, une seconde fois pour inverser l’ordre. <span id="ln"></span> En italique : valeurs estimées (voir plus bas).</p><div class="scroll" tabindex="0" role="region" aria-label="Tableau des licences"><table id="tb"></table></div></details></section>
 <section id="me" style="padding-top:0"><h2>Comment lire ces chiffres</h2>
 <p><b>Des licences, pas des personnes.</b> Une personne inscrite dans deux fédérations compte deux fois. L’année 2025 correspond à la saison 2024-2025 ou à l’année civile, selon la fédération.</p>
 <p><b>Les licenciés qui habitent les Yvelines, pas ceux des clubs yvelinois.</b> Pour toutes les fédérations, l’INJEP retient l’adresse du licencié, où que soit son club. Un Yvelinois inscrit dans un club parisien est compté ici ; un Parisien inscrit dans un club yvelinois ne l’est pas. Un total établi à partir des clubs du département, comme peut le faire un comité ou une fédération, sera donc souvent différent : il mesure l’activité des clubs, alors que cette page mesure la pratique des habitants. Mieux vaut ne pas mélanger les deux dans une même courbe.</p>
@@ -122,7 +126,28 @@ const M=D.f.filter(q=>q.e[0]!=null&&q.e[9]!=null&&q.s<.15).map(q=>({q,d:q.e[9]-q
 const bar=({q,d})=>`<button class="row" data-c="${q.c}" title="${nf.format(q.e[0])} en 2016, ${nf.format(q.e[9])} en 2025"><span>${esc(q.n)}</span><b>${d>0?'+':'−'}${nf.format(Math.abs(d))}</b><i style="width:${Math.abs(d)/mx*100}%"></i></button>`;
 $('up').innerHTML=M.slice(0,8).map(bar).join('');$('dn').innerHTML=M.slice(-8).reverse().map(bar).join('');
 $('mv').addEventListener('click',e=>{const b=e.target.closest('.row');if(b){pick(b.dataset.c);$('ev').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
-const tr=(q,c='')=>`<tr class="${c}"><th class="name" scope="row">${esc(q.n)}</th>${Y.map((_,i)=>`<td class="${est(q,i)?'e':''}">${q.e[i]==null?'–':nf.format(q.e[i])}</td>`).join('')}</tr>`;
-$('tb').innerHTML=`<thead><tr><th class="name" scope="col">Fédération</th>${Y.map(a=>`<th scope="col">${a}</th>`).join('')}</tr></thead><tbody>${tr(A.T,'t')+tr(A.H,'t')+D.f.map(q=>tr(q)).join('')}</tbody>`;
+$('lf').innerHTML='<option value="">Toutes</option>'+$('fed').innerHTML.slice($('fed').innerHTML.indexOf('<optgroup'));
+$('ly').innerHTML='<option value="">Toutes</option>'+Y.map((a,i)=>`<option value="${i}">${a}</option>`).reverse().join('');
+let sk='v9',sd=-1;
+const evo=(q,a,b)=>q.e[a]&&q.e[b]!=null?(q.e[b]/q.e[a]-1)*100:null;
+const pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
+function cols(){const y=$('ly').value,num=(k,t,i)=>({k,t,v:q=>q.e[i],f:nf.format,e:q=>est(q,i)});
+ if(y==='')return Y.map((a,i)=>num('v'+i,a,i));
+ const i=+y,c=[num('v'+i,'Licences '+Y[i],i),{k:'part',t:'Part du total',v:q=>q.e[i]==null?null:q.e[i]/A.T.e[i]*100,f:v=>v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %',e:q=>est(q,i)}];
+ if(i>0)c.push({k:'an',t:'Depuis '+Y[i-1],v:q=>evo(q,i-1,i),f:pct,e:q=>est(q,i)||est(q,i-1)});
+ if(i>1)c.push({k:'dec',t:'Depuis 2016',v:q=>evo(q,0,i),f:pct,e:q=>est(q,i)||est(q,0)});
+ return c}
+function list(){const C=cols(),y=$('ly').value,ri=y===''?9:+y,one=$('lf').value;
+ if(sk!='n'&&sk!='r'&&!C.some(c=>c.k==sk)){sk='v'+ri;sd=-1}
+ const rk=q=>q.e[ri]==null?null:1+D.f.filter(o=>o.e[ri]>q.e[ri]).length,get=sk=='n'?q=>q.n:sk=='r'?rk:C.find(c=>c.k==sk).v;
+ const R=D.f.filter(q=>one?q.c==one:y===''||q.e[ri]!=null).map(q=>[q,get(q)]).sort(([a,u],[b,v])=>u==null||v==null?(u==null)-(v==null):((sk=='n'?u.localeCompare(v,'fr'):u-v)*sd||a.n.localeCompare(b.n,'fr'))).map(x=>x[0]);
+ const th=(k,t,c='')=>`<th scope="col" class="${c}" aria-sort="${k==sk?(sd<0?'descending':'ascending'):'none'}"><button type="button" data-k="${k}">${t}</button></th>`;
+ const tr=(q,c='')=>`<tr class="${c}"><th class="name" scope="row">${esc(q.n)}</th><td>${c||q.e[ri]==null?'':rk(q)}</td>${C.map(o=>{const v=o.v(q);return`<td class="${v!=null&&o.e(q)?'e':''}">${v==null?'–':o.f(v)}</td>`}).join('')}</tr>`;
+ $('tb').innerHTML=`<thead><tr>${th('n','Fédération','name')}${th('r','Rang '+Y[ri])}${C.map(c=>th(c.k,c.t)).join('')}</tr></thead><tbody>${one?'':tr(A.T,'t')+tr(A.H,'t')}${R.map(q=>tr(q)).join('')}</tbody>`;
+ $('ln').textContent=one?'':R.length+' fédérations.'}
+$('lf').addEventListener('change',list);
+$('ly').addEventListener('change',()=>{if(/^v/.test(sk)){sk='v'+($('ly').value||9);sd=-1}list()});
+$('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==sk)sd=-sd;else{sk=k;sd=k=='n'||k=='r'?1:-1}list();$('tb').querySelector(`button[data-k="${k}"]`).focus()});
+list();
 draw();pyr();const ro=new ResizeObserver(draw);ro.observe($('ch'));
 }</script></body></html>
