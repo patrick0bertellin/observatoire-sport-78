@@ -9,7 +9,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
 header,section{padding:clamp(24px,4vw,48px) max(16px,calc((100vw - 1160px)/2))}
-header{background:var(--head);color:#fff;padding-block:clamp(24px,3.5vw,40px)}
+header{background:var(--zone);color:var(--ink);padding-block:clamp(24px,3.5vw,40px)}
 nav{background:var(--head);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px max(16px,calc((100vw - 1160px)/2));border-bottom:1px solid rgba(255,255,255,.35)}nav b{flex:1 1 180px;font-size:clamp(17px,2vw,22px);line-height:1.2}.tile{background:#fff;width:64px;height:64px;display:grid;place-items:center;flex:none;border-radius:2px}.tile img{height:56px;width:auto}nav a{color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:6px;font-weight:600;font-size:14px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}nav a:hover{background:rgba(255,255,255,.15)}
 h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;font-weight:800;margin:0 0 12px;max-width:30ch;text-wrap:balance}
 header p{margin:0;max-width:66ch;font-size:17px}
@@ -43,8 +43,9 @@ td.e{font-style:italic;color:var(--mut)}tr.t th,tr.t td{font-weight:700}
 [hidden]{display:none!important}
 .cmp.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 36px}.cmp.on .pan{display:grid;grid-row:span 2;grid-template-rows:subgrid}.cmp.on h3{margin:8px 0 0;align-self:end;font-size:18px}.cmp.on .fig{grid-template-columns:minmax(0,1fr)}.cmp.on dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cmp.on dd{font-size:22px}.cmp.on svg{height:clamp(280px,30vw,360px)}.cmp.on .py{grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr);font-size:13px}.py .no{grid-column:1/-1;height:auto;margin:0}
 @media(max-width:760px){.cmp.on{grid-template-columns:minmax(0,1fr)}.cmp.on .pan+.pan{margin-top:22px}.py{grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr);font-size:13px}.fig,.two{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}dd{font-size:21px}dt{font-size:13px}th.name{min-width:130px}}
-</style></head><body>
-<nav><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b>Observatoire du sport des Yvelines</b><a href="./">Retour à la carte</a></nav>
+</style><link rel="stylesheet" href="bandeau.css">
+</head><body>
+<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Observatoire du sport des Yvelines</b><div class="liens"><a href="./">Retour à la carte</a><a href="fiche.html">Fiche par fédération</a></div></nav>
 <header><h1>Les Yvelines ont dépassé leur niveau de licences d’avant-Covid</h1>
 <p>428 969 licences sportives en 2025, soit environ 5 % de plus qu’en 2016. La population a progressé au même rythme&nbsp;: on compte toujours près de 28,5 licences pour 100 habitants.</p></header>
 <section id="ev"><div class="ctl"><label for="fed">Fédération<select id="fed"></select></label><label for="fedb">Comparer avec<select id="fedb"></select></label>
