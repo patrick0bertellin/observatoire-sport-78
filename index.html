@@ -88,7 +88,7 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
 .sbox{position:relative}.sbox svg{position:absolute;left:12px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:var(--blue);pointer-events:none}
 .sbox input{font-size:17px;min-height:52px;padding-left:44px;border:2px solid var(--blue);border-radius:8px}
 #qmsg{margin:6px 0 0;font-size:12.5px}
-.barb{width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:5px 0;cursor:pointer}.barb:hover,.barb[aria-expanded=true]{background:var(--soft)}.barb .t::before{content:"";display:inline-block;width:6px;height:6px;margin:0 8px 2px 2px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}.barb[aria-expanded=true] .t{font-weight:700}.barb[aria-expanded=true] .t::before{transform:rotate(45deg)}
+.barb{width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:5px 0;cursor:pointer}.barb:hover,.barb[aria-expanded=true]{background:var(--soft)}.barb .t{white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-left:18px;text-indent:-18px}.barb .t::before{content:"";display:inline-block;width:6px;height:6px;margin:0 8px 2px 2px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}.barb[aria-expanded=true] .t{font-weight:700}.barb[aria-expanded=true] .t::before{transform:rotate(45deg)}
 .sous{max-height:340px;overflow:auto;margin:0 0 8px;padding-left:10px;border-left:3px solid var(--acc)}
 .clm{background:#cc3366;border:2px solid #fff;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .aide{font-size:14px;margin:10px 0 0}
@@ -177,19 +177,16 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('fr-FR');const f1=v=>v==null||!isFinite(v)?'–':v.toLocaleString('fr-FR',{maximumFractionDigits:1,minimumFractionDigits:v<100?1:0});
-const GROUPS=[['Salles et forme',['Salle multisports','Salle non spécialisée','Salle ou terrain spécialisé','Salle de combat','Bowling',"Equipement d'activités de forme et de santé"]],
-['Terrains extérieurs',['Terrain de grands jeux','Terrain extérieur de petits jeux collectifs','Multisports/City-stades',"Equipement d'athlétisme"]],
-['Aquatique et glace',['Bassin de natation',"Site d'activités aquatiques et nautiques",'Aire de sports de glaces']],
-['Tennis et raquettes',['Court de tennis','Mur et fronton']],
-['Équestre',['Equipement équestre']],
-['Nature et glisse',['Parcours de golf','Parcours sportif/santé','Divers équipements Sports de nature',"Structure Artificielle d'Escalade","Site d'activités aériennes",'Equipement de cyclisme','Skatepark & vélo Freestyle']],
-['Boules et tir',['Boulodrome','Pas de tir']],
-['Mécanique et divers',[]]];
+// libellés de disciplines : version courte et lisible des intitulés des sources
+const LIB={'outdoor and nature sports':'Sports de plein air et de nature','cross country skiing':'Ski de fond','rescue and first aid':'Secourisme','sliding sports or ice sports':'Sports de glisse ou de glace','powerchair soccer':'Foot-fauteuil','vtt':'VTT','teamgym':'TeamGym',
+'deriveur':'Voile','formule racer':'Vol à moteur','planche a roulettes':'Skateboard','carabine':'Tir à la carabine','cible mobile':'Tir sur cible mobile','arbalete':'Arbalète et armes anciennes','saut':'Saut (athlétisme)','lancer':'Lancer (athlétisme)','course sur piste':'Course sur piste (athlétisme)','course en ligne':'Course en ligne (canoë-kayak)','slalom':'Slalom (canoë-kayak)','dressage':'Dressage (équitation)','course sur le plat':'Course sur le plat (chevaux)','rugby a 15':'Rugby','judo jujitsu':'Judo','lutte traditionnelle':'Lutte','hockey en salle':'Hockey en salle ou sur gazon','hockey sur patins en ligne':'Hockey sur patins','ski nautique classique':'Ski nautique','kendo':'Kendo et sabre japonais','escalade sur pah':'Parcours acrobatique en hauteur','horse ball':'Horse-ball','equitation':'Équitation','equitation western':'Équitation western'};
+const NR='Discipline non renseignée',court=x=>x.split(/ ?[(\/]/)[0].trim(),LIBS=new Map();
+const libelle=x=>{const k=cle(x);if(!LIBS.has(k))LIBS.set(k,LIB[k]||x);return LIBS.get(k)};
 const RAMP=['#cce3fd','#84b9f3','#338ced','#1b64be','#0e3d7e'];
 // couleur calculée : la carte (canvas) ne comprend pas « light-dark() » dans tous les navigateurs
 const sonde=document.body.appendChild(document.createElement('i'));sonde.hidden=true;
 const css=n=>{sonde.style.color=`var(${n})`;return getComputedStyle(sonde).color};
-let BM={},D,map,polyLayer,clLayer,famGroup=[],scale='c',sel=null;
+let BM={},D,map,polyLayer,clLayer,scale='c',sel=null;
 // nom sans accents, tirets ni majuscules, pour la recherche d'un territoire
 const cle=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const PAS=20;let nb={cl:PAS,eq:PAS}; // lignes affichées dans les listes de la fiche
@@ -204,7 +201,6 @@ const load=async()=>{
 const vue=()=>map.fitBounds(L.geoJSON({type:'FeatureCollection',features:D.communes.map(c=>({type:'Feature',geometry:c.g}))}).getBounds(),{padding:[10,10]});
 function init(){
  const C=D.communes;
- famGroup=D.fam.map(f=>{const i=GROUPS.findIndex(g=>g[1].includes(f));return i<0?7:i});
  // per-commune aggregates
  C.forEach((c,i)=>{const l=D.lic[i];c.F=l.reduce((a,x)=>a+x[1],0);c.H=l.reduce((a,x)=>a+x[2],0);c.L=c.F+c.H;c.A=D.ages[i];c.K=D.clubs[i].reduce((a,x)=>a+x[1],0);c.i=i});
  D.epci.forEach((e,j)=>{e.p=0;e.L=0;e.F=0;e.H=0;e.K=0;e.A=[0,0,0,0,0,0,0,0];e.j=j;for(const i of e.m){const c=C[i];e.p+=c.p;e.L+=c.L;e.F+=c.F;e.H+=c.H;e.K+=c.K;c.A.forEach((v,k)=>e.A[k]+=v)}});
@@ -249,11 +245,11 @@ function draw(){
  fiche();
 }
 const pl=(n,m)=>nf.format(n)+' '+m+(n>1?'s':'');
-function clPop(c){return `<b>${esc(c[4])}</b><br>${c[2].map(k=>esc(D.sp[k])).join(', ')}<br>${esc(c[5])}<br><span class="muted">Source : Mon club près de chez moi (CNOSF)</span><br><a href="https://www.monclubpresdechezmoi.com/" target="_blank" rel="noopener">Ouvrir l'annuaire du CNOSF</a>`}
+function clPop(c){return `<b>${esc(c[4])}</b><br>${c[2].map(k=>esc(D.sp[k])).join(', ')}<br>${esc(c[5])}<br><span class="muted">Source : Mon club près de chez moi (CNOSF)</span>`}
 function eqPop(e){const fl=e[10];const tags=[fl&1?'Accès libre':'',fl&2?'Accessible handicap':'',fl&4?'En QPV':'',fl&8?'Éclairé':'',fl&16?'Hors service':''].filter(Boolean);
  return `<b>${esc(e[6])}</b><br><span class="muted">${esc(e[5])}</span><br>${esc(D.typ[e[3]])} · ${esc(D.nat[e[8]])}<br>${esc(e[11])} ${esc(D.communes[e[4]].n)}<br>Propriétaire : ${esc(D.prop[e[7]])}<br>Mise en service : ${esc(D.per[e[9]])}${tags.length?'<br>'+esc(tags.join(' · ')):''}${e[12]?'<br><span class="muted">Activités : '+esc(e[12].split('|').slice(0,6).join(', '))+'</span>':''}<br><span class="muted">N° ${esc(e[13])}</span>`}
 function bars(rows,max,color,unit){unit=unit||'';max=max||Math.max(1,...rows.map(r=>r[1]));return `<div class="bars">${rows.map(r=>`<div class="bar" title="${esc((r[3]||r[0])+' : '+nf.format(r[1])+' '+unit)}"><span class="t">${esc(r[0])}</span><div><div class="k" style="width:${(r[1]/max*100).toFixed(1)}%;background:${r[2]||color||'var(--blue)'}"></div></div><span class="v">${nf.format(r[1])}</span></div>`).join('')}</div>`}
-let vuFiche='',discO=null; // discO : discipline dépliée dans la fiche
+let vuFiche='',discO=null; // discO : ligne dépliée dans la fiche, [liste, discipline]
 function fiche(){
  const T=tot();let o,idx,name,sub,ci;
  if(sel){const t=sel.t==='c'?D.communes[sel.i]:D.epci[sel.i];name=t.n;ci=sel.t==='c'?[sel.i]:t.m;sub=sel.t==='c'?('Commune · '+(t.e>=0?D.epci[t.e].n:'')):('Intercommunalité · '+t.m.length+' communes yvelinoises'+(t.part?' (EPCI à cheval sur un autre département)':''));o=t}
@@ -262,7 +258,6 @@ function fiche(){
  const tri=k=>(a,b)=>a[k].localeCompare(b[k],'fr'),lC=[...cls].sort(tri(4)),lE=[...eqs].sort(tri(5));
  const fl={};const cl={};for(const i of ci){for(const x of D.lic[i])fl[x[0]]=(fl[x[0]]||0)+x[1]+x[2];for(const x of D.clubs[i])cl[x[0]]=(cl[x[0]]||0)+x[1]}
  const topF=Object.entries(fl).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>[D.feds[k][1].replace(/^(FF|F) (de la |de l'|des |du |de |d')?/,''),v,null,D.feds[k][1]]);
- const gcount=new Array(8).fill(0);eqs.forEach(e=>gcount[famGroup[e[2]]]++);
  const r=o.L/o.p*100,rd=T.L/T.p*100,e10=eqs.length/o.p*1e4,ed=T.eq/T.p*1e4,k10=o.K/o.p*1e4,kd=T.K/T.p*1e4;
  const cmp=(v,d)=>sel?`<em>${v>=d?'+':''}${f1(v-d)} vs 78</em>`:'';
  const A=o.A,amax=Math.max(1,...A.slice(0,7));
@@ -274,8 +269,8 @@ function fiche(){
  <h3>Licences femmes / hommes</h3><div class="sx"><div style="flex:${o.F};background:var(--s5)"></div><div style="flex:${o.H};background:var(--s1)"></div></div><div class="muted"><span class="dot" style="display:inline-block;background:var(--s5)"></span> Femmes ${nf.format(o.F)} &nbsp; <span class="dot" style="display:inline-block;background:var(--s1)"></span> Hommes ${nf.format(o.H)}</div>
  <h3>Licences par âge <span class="u">(nombre de licences)</span></h3>${bars(D.ageLab.slice(0,7).map((l,k)=>[l+' ans',A[k]]),amax,null,'licences')}
  <h3>10 premières fédérations <span class="u">(nombre de licences)</span></h3>${bars(topF,0,null,'licences')}
- <h3>Équipements par grande famille <span class="u">(nombre d'équipements)</span></h3>${bars(GROUPS.map((g,i)=>[g[0],gcount[i],`var(--s${i+1})`]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),0,null,'équipements')}
- <h3>Clubs par discipline <span class="u">(nombre de clubs, annuaire CNOSF)</span></h3><p class="muted" style="margin:0 0 6px">Cliquez une discipline pour voir ses clubs, ici et sur la carte.</p><div class="bars" id="disc" style="gap:0"></div>
+ <h3>Clubs par discipline <span class="u">(nombre de clubs, annuaire CNOSF)</span></h3><p class="muted" style="margin:0 0 6px">Cliquez une discipline pour voir ses clubs, ici et sur la carte. Un club qui propose plusieurs disciplines figure dans chacune.</p><div class="bars" id="dcl" style="gap:0"></div>
+ <h3>Équipements par discipline <span class="u">(nombre d'équipements)</span></h3><p class="muted" style="margin:0 0 6px">Cliquez une discipline pour voir ses équipements. Un gymnase qui accueille le basket et le handball figure dans les deux : ne pas additionner les lignes.</p><div class="bars" id="deq" style="gap:0"></div>
  <p class="muted" style="margin:18px 0 0">Cliquez un club ou un équipement ci-dessous pour le situer sur la carte.</p>
  <h3>Liste des clubs (${nf.format(lC.length)})</h3><div class="eqlist" id="lcl"></div><button class="lien" id="mcl">Voir plus de clubs</button>
  <h3>Liste des équipements (${nf.format(lE.length)})</h3><div class="eqlist" id="leq"></div><button class="lien" id="meq">Voir plus d'équipements</button>`;
@@ -285,15 +280,20 @@ function fiche(){
   const maj=()=>{d.innerHTML=l.slice(0,nb[k]).map((x,i)=>`<button data-i="${i}">${ligne(x)}</button>`).join('')||'<p class="muted">Aucun dans ce territoire.</p>';m.hidden=nb[k]>=l.length;
    d.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>situer(l[+b.dataset.i],pop,zoom)))};
   m.addEventListener('click',()=>{nb[k]+=40;maj()});maj()};
- // clubs par discipline : un clic sur une ligne déplie ses clubs et les place sur la carte
- const parDisc={};lC.forEach(c=>new Set(c[2]).forEach(k=>(parDisc[k]=parDisc[k]||[]).push(c)));
- const top=Object.entries(parDisc).sort((a,b)=>b[1].length-a[1].length).slice(0,10),dmax=top.length?top[0][1].length:1;
- const majDisc=()=>{clLayer.clearLayers();
-  $('#disc').innerHTML=top.map(([k,l])=>`<button class="bar barb" data-k="${k}" aria-expanded="${discO===k}"><span class="t">${esc(D.sp[k])}</span><span><span class="k" style="display:block;width:${(l.length/dmax*100).toFixed(1)}%;background:var(--acc)"></span></span><span class="v">${nf.format(l.length)}</span></button>${discO===k?`<div class="eqlist sous">${l.map((c,i)=>`<button data-i="${i}"><b>${esc(c[4])}</b><br><span class="muted">${esc(c[5])}</span></button>`).join('')}</div>`:''}`).join('')||'<p class="muted">Aucun club dans ce territoire.</p>';
-  $('#disc').querySelectorAll('.barb').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;discO=discO===k?null:k;map.closePopup();majDisc();$(`#disc [data-k="${k}"]`).focus({preventScroll:true});if(discO)map.fitBounds(parDisc[k].map(c=>[c[0],c[1]]),{padding:[40,40],maxZoom:14})}));
-  if(!discO)return;const l=parDisc[discO];
-  $('#disc').querySelectorAll('.sous button').forEach(b=>b.addEventListener('click',()=>situer(l[+b.dataset.i],clPop,16)));
-  l.forEach(c=>clLayer.addLayer(L.marker([c[0],c[1]],{icon:L.divIcon({className:'clm',iconSize:[14,14]}),title:c[4]}).bindPopup(()=>clPop(c))))};
+ // clubs et équipements par discipline : un clic sur une ligne la déplie et place son contenu sur la carte
+ const grouper=(l,noms)=>{const m=new Map();l.forEach(x=>new Set(noms(x)).forEach(n=>{if(!m.has(n))m.set(n,[]);m.get(n).push(x)}));return [...m].sort((a,b)=>(a[0]===NR)-(b[0]===NR)||b[1].length-a[1].length||a[0].localeCompare(b[0],'fr'))};
+ const G={cl:{g:grouper(lC,c=>c[2].map(k=>libelle(D.sp[k]))),coul:'var(--acc)',pop:clPop,ligne:c=>`<b>${esc(c[4])}</b><br><span class="muted">${esc(c[5])}</span>`,
+   point:c=>L.marker([c[0],c[1]],{icon:L.divIcon({className:'clm',iconSize:[14,14]}),title:c[4]})},
+  eq:{g:grouper(lE,e=>e[12]?e[12].split('|').map(a=>libelle(court(a))):[NR]),coul:'var(--blue)',pop:eqPop,ligne:e=>`<b>${esc(e[5])}</b><br>${esc(D.typ[e[3]])}<br><span class="muted">${e[6]&&e[6]!==e[5]?esc(e[6])+' · ':''}${esc(D.communes[e[4]].n)}</span>`,
+   point:e=>L.circleMarker([e[0],e[1]],{radius:6.5,color:'#fff',weight:1.5,fillColor:'#00509f',fillOpacity:1})}};
+ const majDisc=()=>{clLayer.clearLayers();for(const t in G){const {g,coul,pop,ligne,point}=G[t],d=$('#d'+t),max=g.length?g[0][1].length:1,o=discO&&discO[0]===t?discO[1]:null;
+  d.innerHTML=g.map(([n,l])=>`<button class="bar barb" title="${esc(n)}" aria-expanded="${o===n}"><span class="t">${esc(n)}</span><span><span class="k" style="display:block;width:${(l.length/max*100).toFixed(1)}%;background:${coul}"></span></span><span class="v">${nf.format(l.length)}</span></button>${o===n?`<div class="eqlist sous">${l.map((x,i)=>`<button data-i="${i}">${ligne(x)}</button>`).join('')}</div>`:''}`).join('')||'<p class="muted">Aucun dans ce territoire.</p>';
+  d.querySelectorAll('.barb').forEach((b,i)=>b.addEventListener('click',()=>{const f=$('#fiche'),y=b.getBoundingClientRect().top;discO=o===g[i][0]?null:[t,g[i][0]];map.closePopup();majDisc();
+   const ici=d.querySelectorAll('.barb')[i],dy=ici.getBoundingClientRect().top-y;ici.focus({preventScroll:true});(f.scrollHeight>f.clientHeight+1?f:document.scrollingElement).scrollTop+=dy; // la ligne cliquée reste sous la souris
+   if(discO)map.fitBounds(g[i][1].map(x=>[x[0],x[1]]),{padding:[40,40],maxZoom:14})}));
+  const l=o&&g.find(x=>x[0]===o)?.[1];if(!l)continue;
+  d.querySelectorAll('.sous button').forEach(b=>b.addEventListener('click',()=>situer(l[+b.dataset.i],pop,16)));
+  l.forEach(x=>clLayer.addLayer(point(x).bindPopup(()=>pop(x))))}};
  majDisc();
  liste('cl',lC,c=>`<b>${esc(c[4])}</b> · ${esc(c[2].map(k=>D.sp[k]).join(', '))}<br><span class="muted">${esc(c[5])}</span>`,clPop,16);
  liste('eq',lE,e=>`<b>${esc(e[5])}</b> · ${esc(D.typ[e[3]])}<br><span class="muted">${e[6]&&e[6]!==e[5]?esc(e[6])+' · ':''}${esc(D.communes[e[4]].n)}</span>`,eqPop,15);
