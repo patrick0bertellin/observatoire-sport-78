@@ -10,7 +10,7 @@ Application web statique (HTML + Leaflet) qui cartographie, pour les 259 commune
 
 La page `evolution.html` retrace les licences annuelles du département de 2016 à 2025, par fédération, et la pyramide des âges 2025 (INJEP – MEDES, Data.Sports ; années 2016 à 2021 en partie estimées, méthode en bas de page).
 
-La page `fiche.html` donne une fiche imprimable par fédération (`fiche.html?f=117` pour le judo) : licences, âges, clubs, communes, équipements et haut niveau. Elle lit `fiches.json`, construit à partir de `data.json` et `evolution.html` par `python3 outils/construire-fiches.py`, et interroge en direct l'API publique data.sports.gouv.fr pour les comparaisons nationales et les clubs. Relancer le script après toute mise à jour de ces deux fichiers. Les relevés du haut niveau et des équipements hors Yvelines sont dans le script.
+La page `fiche.html` donne une fiche imprimable par fédération (`fiche.html?f=117` pour le judo) : licences, âges, clubs, communes, équipements et haut niveau. La page « Les clubs » donne des moyennes et le détail par commune (aucune source publique ne donne l’effectif de chaque club) ; la liste des clubs vient de l’annuaire du CNOSF, classé par discipline. Elle lit `fiches.json`, construit à partir de `data.json` et `evolution.html` par `python3 outils/construire-fiches.py`, et interroge en direct l'API publique data.sports.gouv.fr pour les comparaisons nationales et les clubs. Relancer le script après toute mise à jour de ces deux fichiers. Les relevés du haut niveau et des équipements hors Yvelines sont dans le script.
 
 Le bandeau des trois pages est défini dans `bandeau.css`. `version.js` recharge une page restée ouverte quand une version plus récente est en ligne.
 
