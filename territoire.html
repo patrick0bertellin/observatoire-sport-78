@@ -28,6 +28,13 @@
 <p>Une commune est comparée à son EPCI, aux 20 communes des Yvelines dont la population est la plus proche, et au département. En dessous de 100 licences, la fiche signale que les pourcentages sont fragiles.</p>
 <h3>Ce que les chiffres font ressortir</h3>
 <p>Cet encadré relève les fédérations nettement plus ou moins présentes qu'au taux moyen des Yvelines, et celles qui ont des licenciés mais aucun club affilié sur place. Le sport scolaire n'y figure pas. Ce sont des constats, sans recommandation.</p>
+<h3>Tableau des fédérations</h3>
+<p>Tous les chiffres sont ceux de la commune ou de l'EPCI choisi, sauf la colonne «&nbsp;Moyenne Yvelines&nbsp;», qui donne le taux du département pour comparer.</p>
+<ul>
+<li><b>Licences et taux&nbsp;:</b> licences des habitants, même si leur club est dans une autre commune.</li>
+<li><b>Clubs&nbsp;:</b> clubs affiliés qui ont leur siège sur place. Une fédération peut donc avoir des licences et aucun club.</li>
+<li><b>Femmes&nbsp;:</b> part des femmes parmi ces licences, à partir de 10 licences.</li>
+</ul>
 <h3>Clubs&nbsp;: deux sources</h3>
 <p>Le recensement INJEP compte les affiliations&nbsp;: un club affilié à deux fédérations peut y compter deux fois. L'annuaire du CNOSF donne le nom et les disciplines des clubs, mais tous n'y sont pas inscrits. Les deux nombres ne coïncident donc pas. Le nombre de licenciés de chaque club n'est pas public.</p>
 <p>Cliquez sur le nom d'un club pour ouvrir sa fiche. Les listes dépliées s'impriment avec la fiche.</p>
@@ -83,9 +90,9 @@ function fiche(ter){const com=ter.t=='c',o=com?T.communes[ter.i]:T.epci[ter.i],M
  if(!petit){const pa=x=>{const t=sum(x.A)-x.A[7];return x.A.slice(0,7).map(v=>v/t)},a=pa(S),y=pa(Y),mx=Math.max(...a,...y),b=(v,k)=>`<i><b class="${k}" style="width:${v/mx*78}%"></b><em${k=='gr'?' class="m"':''}>${pc(v)}</em></i>`;
   p2+=`<section><h2>Répartition des licences selon l’âge, en 2023</h2><p class="key"><i class="bl"></i>${com?'Commune':'EPCI'} <i class="gr"></i>Yvelines</p>${T.ageLab.slice(0,7).map((l,i)=>`<div class="g"><span>${l=='70 et +'?'70 ans et plus':l.replace('-',' à ')+' ans'}</span><div>${b(a[i],'bl')}${b(y[i],'gr')}</div></div>`).join('')}</section>`}
  P.push(p2);
- const lg=x=>{const k=T.F.indexOf(x[0]);return [lienF(x[0]),`<b>${n(x[1])}</b>`,n1(x[1]/S.p*1000),n1(Y.f[k][0]/Y.p*1000),n(x[3]),x[1]>=10?pc(x[2]/x[1]):'–']},H=['Fédération','Licences','Pour 1 000 hab.','Yvelines','Clubs','Femmes'];
+ const lg=x=>{const k=T.F.indexOf(x[0]);return [lienF(x[0]),`<b>${n(x[1])}</b>`,n1(x[1]/S.p*1000),n1(Y.f[k][0]/Y.p*1000),n(x[3]),x[1]>=10?pc(x[2]/x[1]):'–']},H=['Fédération','Licences','Pour<br>1&nbsp;000 hab.','Moyenne Yvelines<br>(pour 1&nbsp;000 hab.)','Clubs','Femmes'];
  let p3=`<h2 class="big">Les fédérations</h2>`;
- p3+=top.length?`<section><h2>${top.length>20?'Les 20 premières fédérations':'Licences par fédération'}, en 2023</h2>${tab('e ep',H,top.slice(0,20).map(lg))}${top.length>20?`<details><summary>Afficher les ${n(top.length-20)} autres</summary>${tab('e ep',H,top.slice(20).map(lg))}</details>`:''}<p class="note" style="margin-top:.5em">Clubs : affiliations recensées en 2023, sans les établissements professionnels, nombreux en équitation. Les licences sont celles des habitants, qui peuvent pratiquer dans un club d’une autre commune.</p></section>`:'<p>Aucune licence recensée.</p>';
+ p3+=top.length?`<section><h2>${esc(nom)} : ${top.length>20?'les 20 premières fédérations':'licences par fédération'}, en 2023</h2>${tab('e ep',H,top.slice(0,20).map(lg))}${top.length>20?`<details><summary>Afficher les ${n(top.length-20)} autres</summary>${tab('e ep',H,top.slice(20).map(lg))}</details>`:''}<p class="note" style="margin-top:.5em">Clubs : affiliations recensées en 2023, sans les établissements professionnels, nombreux en équitation. Les licences sont celles des habitants, qui peuvent pratiquer dans un club d’une autre commune.</p></section>`:'<p>Aucune licence recensée.</p>';
  P.push(p3);
  // Clubs
  const dc={};K.forEach(([k,i])=>D.cl[i][2].forEach(s=>dc[s]=(dc[s]||0)+1));const ds=Object.entries(dc).map(([s,v])=>[esc(D.sp[s]),v]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'fr'));
