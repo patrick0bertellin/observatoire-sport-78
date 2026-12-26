@@ -13,5 +13,5 @@
 .bandeau.bandeau .titre{flex:1 1 calc(100% - 90px);font-size:22px}
 .bandeau.bandeau .liens{flex:1 1 100%;gap:8px}.bandeau.bandeau .liens>*{flex:1 1 0;min-width:0;padding:4px 6px;font-size:13px}}
 /* Notes de méthode (« Sources et méthode », « Comment lire ces chiffres ») : même taille de titre et de texte. */
-.methode.methode h2{font-size:24px;line-height:1.15}
-.methode.methode :is(p,.src){font-size:15px;line-height:1.55}
+.methode.methode h2{font-size:18px;line-height:1.2}
+.methode.methode :is(p,.src){font-size:13px;line-height:1.5}
