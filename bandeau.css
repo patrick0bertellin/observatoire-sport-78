@@ -7,11 +7,15 @@
 .bandeau.bandeau .liens{flex:none;display:flex;gap:12px}
 .bandeau.bandeau .liens>*{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:4px 14px;border:1px solid rgba(255,255,255,.7);border-radius:6px;background:none;color:#fff;font:600 14px/1.2 Montserrat,system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
 .bandeau.bandeau .liens>:hover{background:rgba(255,255,255,.15)}
+.bandeau.bandeau .liens>[aria-current]{background:#fff;color:#1c274c}
+/* Six boutons : une ligne sur grand écran, deux lignes de trois en dessous, sans changer la hauteur du bandeau. */
+@media(max-width:1500px){.bandeau.bandeau .liens{display:grid;grid-template-columns:repeat(3,auto);gap:6px 8px}.bandeau.bandeau .liens>*{min-height:39px;padding:2px 12px}}
 @media(max-width:900px){
-.bandeau.bandeau{height:144px;padding:12px 16px;flex-wrap:wrap;align-content:space-between;gap:0 12px}
+.bandeau.bandeau{height:192px;padding:12px 16px;flex-wrap:wrap;align-content:space-between;gap:0 12px}
 .bandeau.bandeau .tile{width:64px;height:64px}.bandeau.bandeau .tile :is(img,svg){height:56px}
 .bandeau.bandeau .titre{flex:1 1 calc(100% - 90px);font-size:22px}
-.bandeau.bandeau .liens{flex:1 1 100%;gap:8px}.bandeau.bandeau .liens>*{flex:1 1 0;min-width:0;padding:4px 6px;font-size:13px}}
+.bandeau.bandeau .liens{flex:1 1 100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bandeau.bandeau .liens>*{min-width:0;min-height:44px;padding:4px 6px;font-size:13px}}
+@media(max-width:480px){.bandeau.bandeau{height:206px}}
 /* Notes de méthode (« Sources et méthode », « Comment lire ces chiffres ») : même taille de titre et de texte. */
 .methode.methode h2{font-size:18px;line-height:1.2}
 .methode.methode :is(p,.src){font-size:13px;line-height:1.5}

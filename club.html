@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiche club, Yvelines</title>
+<meta name="description" content="Pour chaque club sportif des Yvelines inscrit à l'annuaire du CNOSF, une fiche imprimable : disciplines, fédérations, équipements et clubs à proximité, commune.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fiche.css?v=1">
+<link rel="stylesheet" href="bandeau.css?v=5">
+<script src="version.js" defer></script>
+</head><body>
+<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="./">Retour à la carte</a><a href="territoire.html">Fiche commune ou EPCI</a><a href="club.html" aria-current="page">Fiche club</a><a href="fiche.html">Fiche par fédération</a><a href="evolution.html">Évolution des licences</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
+<div class="ctl"><div class="cher"><label for="q">Chercher un club</label><input type="search" id="q" placeholder="Nom, commune ou discipline" autocomplete="off" aria-controls="res"><div id="res" hidden></div></div><button class="btn" id="imp" disabled>Imprimer la fiche</button></div>
+<div id="av" role="status">Chargement des données…</div>
+<div id="out" aria-live="polite"></div>
+<dialog id="aide" aria-labelledby="at">
+<div class="haut"><h2 id="at">Aide&nbsp;: lire la fiche</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
+<div class="corps" tabindex="-1">
+<h3>Trouver un club</h3>
+<p>Tapez une partie de son nom, une commune ou une discipline, par exemple «&nbsp;judo poissy&nbsp;», puis choisissez dans la liste. «&nbsp;Imprimer la fiche&nbsp;» permet aussi de l'enregistrer en PDF.</p>
+<p>Les clubs viennent de l'annuaire «&nbsp;Mon club près de chez moi&nbsp;» du CNOSF, relevé en décembre 2026. Tous les clubs n'y sont pas inscrits, et un club omnisports peut y figurer plusieurs fois, une par section.</p>
+<h3>Ce que la fiche ne dit pas</h3>
+<p>Le nombre de licenciés de chaque club n'est pas public. La fiche ne l'estime pas&nbsp;: les licences indiquées sont celles de tous les habitants de la commune.</p>
+<h3>Adresse et site web</h3>
+<p>L'adresse est celle de l'annuaire du CNOSF, souvent le siège du club. L'annuaire ne donne pas les sites web&nbsp;: ceux qui sont affichés viennent du Journal officiel des associations, du répertoire national des associations ou d'OpenStreetMap, et ont été contrôlés en décembre 2026. Sans site retrouvé, la ligne n'apparaît pas&nbsp;; le club peut quand même en avoir un.</p>
+<h3>Fédérations</h3>
+<p>L'annuaire donne des disciplines, pas des affiliations. Le tableau montre les fédérations qui organisent ces disciplines&nbsp;: le club peut être affilié à une autre, par exemple une fédération affinitaire.</p>
+<h3>À proximité</h3>
+<ul>
+<li><b>Équipements&nbsp;:</b> équipements recensés à moins de 5&nbsp;km qui conviennent aux disciplines du club. Rien n'indique que le club les utilise.</li>
+<li><b>Clubs&nbsp;:</b> clubs des Yvelines qui proposent au moins une même discipline.</li>
+<li><b>Distances&nbsp;:</b> elles sont à vol d'oiseau, depuis l'adresse de l'annuaire. C'est souvent celle du siège, pas du lieu de pratique.</li>
+</ul>
+<p>Les équipements et les clubs des départements voisins ne sont pas comptés.</p>
+</div></dialog>
+<script src="aide.js"></script>
+<script src="commun.js?v=1"></script>
+<script>
+const cle=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),RAYON=5;
+let I=[],cur=-1; // I : textes de recherche, dans l'ordre de clubsC
+const disc=i=>D.cl[i][2].map(s=>D.sp[s]);
+function fiche(i){const k=T.clubsC[i],c=T.communes[k[3]],E=T.epci[c.e],ds=disc(i),own=new Set(D.cl[i][2]),pos=[k[0],k[1]],site=D.cl[i][4];
+ // fédérations qui organisent les disciplines du club, de la plus à la moins nombreuse dans le département
+ const F=Object.entries(D.f).filter(([,f])=>(f.cs||[]).includes(i)).sort((a,b)=>b[1].p[9]-a[1].p[9]);
+ const loc=(f,j)=>{const x=f.l.find(x=>x[0]==c.i);return x?x[1]+x[2]:0},aff=f=>(f.c.find(x=>x[0]==c.i)||[0,0])[1];
+ const ty=new Set(F.flatMap(([,f])=>f.q?f.q.t:[])),Q=T.eq.filter(e=>ty.has(T.typ[e[3]])).map(e=>[dist(pos,e),e]).filter(x=>x[0]<=RAYON).sort((a,b)=>a[0]-b[0]);
+ const W=T.clubsC.map((x,j)=>[dist(pos,x),j]).filter(([d,j])=>j!=i&&d<=RAYON&&D.cl[j][2].some(s=>own.has(s))).sort((a,b)=>a[0]-b[0]);
+ const M=T.clubsC.map((x,j)=>j).filter(j=>j!=i&&T.clubsC[j][3]==k[3]&&(dist(pos,T.clubsC[j])<.01||cle(T.clubsC[j][4])==cle(k[4])));
+ const P=[],LH=sum(F.map(([,f])=>loc(f)));
+ let p=tuiles([[n(ds.length),ds.length>1?'disciplines':'discipline','d’après l’annuaire du CNOSF'],[F.length?n(LH):'–',LH>1?'licences dans la commune':'licence dans la commune',F.length?`habitants de ${esc(c.n)}, tous clubs confondus, en 2023`:'pas de fédération identifiée'],[ds.length?n(W.length):'–',W.length>1?'clubs proches':'club proche',`même discipline, à moins de ${RAYON} km`],[ty.size?n(Q.length):'–',Q.length>1?'équipements proches':'équipement proche',ty.size?`adaptés, à moins de ${RAYON} km`:'pas de type d’équipement identifié']]);
+ p+=`<section class="a"><h2>Le club</h2><ul><li><b>Disciplines :</b> ${ds.length?esc(ds.join(', ')):'non précisées dans l’annuaire'}.</li><li><b>Adresse :</b> ${esc(k[5])}</li>${site?`<li><b>Site web :</b> <a href="${esc(site)}" target="_blank" rel="noopener">${esc(site.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a></li>`:''}<li><b>Territoire :</b> ${lienT(c)}, ${lienE(E)}.</li>${M.length?`<li><b>Même nom ou même adresse :</b> ${M.slice(0,6).map(j=>lienC(T.clubsC[j])).join(', ')}${M.length>6?` et ${pl(M.length-6,'autre','autres')}`:''}.</li>`:''}</ul></section>`;
+ const X=k[1]*KX,Yk=-k[0]*KY,r=RAYON*.8;
+ p+=`<section><h2>Autour du club</h2>${deux(w=>carte({b:[X-r*1.6,Yk-r,X+r*1.6,Yk+r],W:w,H:w>400?320:260,style:x=>x==c?['ici','']:['',''],noms:[...T.communes].sort((a,b)=>b.p-a.p),points:[...Q.map(([,e])=>[e[0],e[1],'pe',3.4]),...W.map(([,j])=>[T.clubsC[j][0],T.clubsC[j][1],'pv',3.4]),[...pos,'pc',7]],titre:`Carte des environs du club, ${c.n}`}))}<p class="leg"><span><i style="background:#cc3366"></i>${esc(k[4])}</span>${W.length?'<span><i style="background:#f2a600;border-radius:50%"></i>Clubs de même discipline</span>':''}${Q.length?'<span><i style="background:#00509f;border-radius:50%"></i>Équipements adaptés</span>':''}</p></section>`;
+ if(F.length)p+=`<section><h2>Fédérations de ces disciplines</h2>${tab('e ep',['Fédération','Licences, commune 2023','Clubs affiliés, commune 2023','Licences, Yvelines 2025','Depuis 2016'],F.map(([f,q])=>{const a=q.e[0],v=a>=100?Math.round((q.p[9]/a-1)*100):null;return [lienF([f,q.n]),`<b>${n(loc(q))}</b>`,n(aff(q)),n(q.p[9]),v==null?'–':`${v>0?'+':v<0?'−':''}${n(Math.abs(v))} %`]}))}<p class="note" style="margin-top:.5em">L’affiliation du club n’est pas indiquée dans l’annuaire. L’évolution est estimée, car les années 2016 à 2021 le sont en partie.</p></section>`;
+ P.push(p);
+ let s=`<h2 class="big">À proximité</h2><section><h2>Clubs de même discipline à moins de ${RAYON} km</h2>`;
+ s+=W.length?tab('',['Club','Disciplines communes','Commune','Distance'],W.slice(0,12).map(([d,j])=>[lienC(T.clubsC[j]),esc(D.cl[j][2].filter(x=>own.has(x)).slice(0,3).map(x=>D.sp[x]).join(', ')),esc(T.communes[T.clubsC[j][3]].n),km(d)]))+(W.length>12?`<p class="note" style="margin-top:.5em">Les 12 plus proches, sur ${n(W.length)}.</p>`:''):`<p>${ds.length?'L’annuaire n’en indique aucun dans les Yvelines.':'Les disciplines du club ne sont pas précisées dans l’annuaire.'}</p>`;
+ s+=`</section><section><h2>Équipements adaptés à moins de ${RAYON} km</h2>`;
+ // un lieu avec plusieurs équipements du même type tient sur une ligne
+ const G=new Map();Q.forEach(([d,e])=>{const g=e[5]+'|'+e[3]+'|'+e[4];if(!G.has(g))G.set(g,[d,e,0]);G.get(g)[2]++});const L=[...G.values()];
+ s+=L.length?tab('',['Lieu','Type','Commune','Distance'],L.slice(0,12).map(([d,e,m])=>[`<b>${esc(e[5])}</b>`,esc(T.typ[e[3]])+(m>1?` (${m})`:''),esc(T.communes[e[4]].n),km(d)]))+(L.length>12?`<p class="note" style="margin-top:.5em">Les 12 lieux les plus proches, sur ${n(L.length)}.</p>`:''):`<p>${ty.size?'Le recensement n’en indique aucun dans les Yvelines.':'Aucun type d’équipement n’est rattaché aux disciplines de ce club.'}</p>`;
+ s+=`</section><p class="note"><b>À savoir :</b> le nombre de licenciés de ce club n’est pas public, cette fiche ne l’estime pas. Les distances sont à vol d’oiseau depuis l’adresse de l’annuaire, qui peut être celle du siège et non du lieu de pratique. Rien n’indique que le club utilise les équipements listés. Les départements voisins ne sont pas comptés.</p><p class="note"><b>Sources :</b> annuaire « Mon club près de chez moi » du CNOSF et recensement des équipements sportifs (Data ES), décembre 2026 ; ${site?'site web : Journal officiel des associations, répertoire national des associations ou contributeurs OpenStreetMap ; ':''}INJEP – MEDES, licences et clubs par commune (2023) et licences du département (2025). Document de travail du CDOS 78.</p>`;
+ P.push(s);return pages(P,esc(k[4]),`Club, ${esc(c.n)}, ${edition()}`)}
+function show(i){cur=i;const k=T.clubsC[i];$('q').value=k[4];$('res').hidden=true;$('imp').disabled=false;$('av').textContent='';document.title=`${k[4]}, fiche club`;$('out').innerHTML=fiche(i)}
+function chercher(){const m=cle($('q').value).split(' ').filter(Boolean),r=$('res');if(!m.length||!T){r.hidden=true;return[]}
+ const nomC=i=>cle(T.clubsC[i][4]),q=m.join(' '),L=I.map((_,i)=>i).filter(i=>m.every(x=>I[i].includes(' '+x))).sort((a,b)=>nomC(b).startsWith(q)-nomC(a).startsWith(q)||T.clubsC[a][4].localeCompare(T.clubsC[b][4],'fr'));
+ r.innerHTML=L.slice(0,40).map(i=>`<button type="button" data-i="${i}">${esc(T.clubsC[i][4])}<small>${esc(T.communes[T.clubsC[i][3]].n)}${disc(i).length?' · '+esc(disc(i).slice(0,3).join(', ')):''}</small></button>`).join('')+(L.length>40?`<p>${n(L.length-40)} autres résultats : précisez la recherche.</p>`:L.length?'':'<p>Aucun club ne correspond. Tous les clubs ne sont pas inscrits à l’annuaire du CNOSF.</p>');
+ r.hidden=false;r.scrollTop=0;return L}
+const choisir=i=>{history.replaceState(null,'','?c='+T.clubsC[i][6]);show(i);scrollTo(0,0)};
+const accueil=()=>{$('av').textContent='';$('out').innerHTML=`<div class="pg"><header><div><h1>Fiche club</h1><p>${n(T.clubsC.length)} clubs des Yvelines, d’après l’annuaire du CNOSF</p></div></header><main><p>Tapez ci-dessus le nom d’un club, une commune ou une discipline, puis choisissez dans la liste. Exemples : « judo poissy », « rambouillet », « aviron ».</p></main></div>`};
+$('q').addEventListener('input',chercher);$('q').addEventListener('focus',()=>{$('q').select();if(cur<0)chercher()});
+$('q').addEventListener('keydown',e=>{if(e.key=='Enter'){const L=chercher();if(L.length)choisir(L[0])}if(e.key=='ArrowDown'&&!$('res').hidden){e.preventDefault();$('res').querySelector('button')?.focus()}});
+$('res').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choisir(+b.dataset.i)});
+$('res').addEventListener('keydown',e=>{const b=document.activeElement;if(e.key=='ArrowDown'){e.preventDefault();b.nextElementSibling?.focus()}if(e.key=='ArrowUp'){e.preventDefault();(b.previousElementSibling||$('q')).focus()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('res').hidden=true});document.addEventListener('click',e=>{if(!e.target.closest('.cher'))$('res').hidden=true});
+$('imp').onclick=()=>print();
+charger().then(()=>{I=T.clubsC.map((k,i)=>' '+cle([k[4],T.communes[k[3]].n,...disc(i)].join(' ')));
+ const u=new URLSearchParams(location.search).get('c'),i=u?T.clubsC.findIndex(k=>k[6]==u):-1;if(i>=0)show(i);else accueil()}).catch(e=>{console.error(e);$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
+</script></body></html>
