@@ -46,7 +46,29 @@ td.e{font-style:italic;color:var(--mut)}tr.t th,tr.t td{font-weight:700}
 </style><link rel="stylesheet" href="bandeau.css?v=4">
 <script src="version.js" defer></script>
 </head><body>
-<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="./">Retour à la carte</a><a href="fiche.html">Fiche par fédération</a></div></nav>
+<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="./">Retour à la carte</a><a href="fiche.html">Fiche par fédération</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
+<dialog id="aide" aria-labelledby="at">
+<div class="haut"><h2 id="at">Aide&nbsp;: lire l'évolution des licences</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
+<div class="corps" tabindex="-1">
+<p>Cette page montre les licences des Yvelinois de 2016 à 2025, pour toutes les fédérations ou pour l'une d'elles.</p>
+<h3>Les menus et les boutons</h3>
+<ul>
+<li><b>Fédération&nbsp;:</b> la courbe et la pyramide des âges changent ensemble. «&nbsp;Hors sport scolaire et universitaire&nbsp;» retire les fédérations comme l'UNSS ou l'USEP.</li>
+<li><b>Comparer avec&nbsp;:</b> ce menu affiche une seconde fédération à côté de la première.</li>
+<li><b>Même échelle ou échelles séparées&nbsp;:</b> la même échelle permet de comparer les volumes. Les échelles séparées rendent lisible la courbe d'une petite fédération.</li>
+<li><b>Nombre ou pour 100 habitants&nbsp;:</b> le taux tient compte de l'évolution de la population.</li>
+</ul>
+<h3>La courbe</h3>
+<p>Passez la souris sur la courbe, ou touchez-la, pour lire le chiffre d'une année. Les parties en pointillé et le signe ≈ signalent des valeurs en partie estimées. Les pourcentages affichés avec la courbe donnent l'évolution depuis 2016, depuis 2019 (avant le Covid) et sur un an.</p>
+<h3>La pyramide des âges</h3>
+<p>Elle montre les licences de 2025 par tranche d'âge, les femmes à gauche et les hommes à droite. Plus une barre est longue, plus il y a de licences. Avec «&nbsp;Pour 100 habitants&nbsp;», chaque barre est rapportée aux Yvelinois du même âge et du même sexe.</p>
+<h3>Les hausses et les baisses</h3>
+<p>Ce classement porte sur le nombre de licences gagnées ou perdues entre 2016 et 2025, et non sur un pourcentage&nbsp;: les grandes fédérations y sont donc plus visibles. Un clic sur une fédération affiche sa courbe.</p>
+<h3>La liste des fédérations</h3>
+<p>Elle est repliée à l'ouverture&nbsp;: cliquez sur son titre pour la déplier. Si vous choisissez une année, la liste donne aussi la part de chaque fédération dans le total et son évolution. Un clic sur un titre de colonne trie la liste.</p>
+<p>Ce que compte une licence et les limites des données sont expliqués en bas de page, dans «&nbsp;Comment lire ces chiffres&nbsp;».</p>
+</div></dialog>
+<script src="aide.js"></script>
 <header><h1>Les Yvelines ont dépassé leur niveau de licences d’avant-Covid</h1>
 <p>428 969 licences sportives en 2025, soit environ 5 % de plus qu’en 2016. La population a progressé au même rythme&nbsp;: on compte toujours près de 28,5 licences pour 100 habitants.</p></header>
 <section id="ev"><div class="ctl"><label for="fed">Fédération<select id="fed"></select></label><label for="fedb">Comparer avec<select id="fedb"></select></label>
