@@ -1,4 +1,4 @@
-# Observatoire du sport des Yvelines
+# Atlas du sport en Yvelines
 
 Application en ligne : https://patrick0bertellin.github.io/observatoire-sport-78/
 
