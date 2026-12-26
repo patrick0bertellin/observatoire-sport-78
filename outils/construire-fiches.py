@@ -235,6 +235,14 @@ HN = """114|0 0 0 0 0 0 0 0 0 0 0|0 0 0 0 0 0|2 0 3 0|4 5 24 2 52 11
 271|0 0 0 0 0 0 0 0 0 0 0|0 0 0 0 0 0|0 0 0 0|0 4 3 0 0 1"""
 
 
+# Libellés de l'annuaire du CNOSF à corriger (doublons de casse, anglais).
+LIBELLES = {
+    "Foot À 7": "Foot à 7", "Teamgym": "TeamGym", "Vtt": "VTT", "Cyclo-Cross": "Cyclo-cross", "Kick-boxing": "Kick-Boxing",
+    "Roller De Vitesse": "Roller de vitesse", "Rescue And First Aid": "Secourisme", "Cross-Country Skiing": "Ski de fond",
+    "Sliding Sports Or Ice Sports": "Sports de glace", "Outdoor And Nature Sports": "Sports de plein air et de nature",
+}
+
+
 def main():
     d = json.load(open("data.json", encoding="utf-8"))
     page = open("evolution.html", encoding="utf-8").read()
@@ -251,6 +259,10 @@ def main():
     commune = d["prop"].index("Commune")
 
     communes = [{"n": c["n"], "p": c["p"], "e": c["e"]} for c in d["communes"]]
+    noms = sorted({LIBELLES.get(n, n) for n in d["sp"]})
+    lib = [noms.index(LIBELLES.get(n, n)) for n in d["sp"]]
+    # annuaire du CNOSF : [nom, commune, [disciplines]]
+    annuaire = [[k[4].strip(), k[3], sorted({lib[i] for i in k[2]})] for k in d["clubsC"]]
     feds = {}
     for f in evo["f"]:
         if not f["p"][-1]:
@@ -262,7 +274,9 @@ def main():
         o["c"] = [[k, r[1]] for k, v in enumerate(d["clubs"]) for r in v if code[r[0]] == c and r[1]]
         if c in DISC:
             ids = {sp[x] for x in DISC[c].split("|") if x in sp}
-            o["cn"] = sorted({k[3] for k in d["clubsC"] if ids & set(k[2])})
+            # ds : disciplines de la fédération ; cs : rangs des clubs de l'annuaire qui en proposent une
+            o["ds"] = sorted({lib[i] for i in ids})
+            o["cs"] = [i for i, k in enumerate(d["clubsC"]) if ids & set(k[2])]
         if c in EQUIP:
             nom, types = EQUIP[c]
             ids = {typ[t] for t in types}
@@ -281,7 +295,7 @@ def main():
             o["h"] = hn[c]
         feds[c] = o
     out = {"y": evo["y"], "pop": evo["pop"], "pa": evo["pa"], "communes": communes,
-           "epci": [[e["n"], e["part"]] for e in d["epci"]], "f": feds}
+           "epci": [[e["n"], e["part"]] for e in d["epci"]], "sp": noms, "cl": annuaire, "f": feds}
     with open("fiches.json", "w", encoding="utf-8") as s:
         json.dump(out, s, ensure_ascii=False, separators=(",", ":"))
     print(len(feds), "fédérations")

@@ -39,6 +39,9 @@ svg{display:block;width:100%}svg text{fill:var(--mut);font:500 11px Montserrat,s
 .pg>header,.pg+.pg>header{display:flex;background:var(--head);color:#fff;padding:2mm 4mm;gap:4mm}.pg>header .tile{display:grid;width:14mm;height:14mm}.pg>header .tile img{height:12.5mm}.pg>header u{display:block;margin-left:auto;text-decoration:none}.pg>header p{color:#fff;margin-top:.1em}.pg>header h1,.pg>header .h1{font-size:16pt}
 .pg:has(.tb)>main{font-size:.93em}.pg:has(.tb) section{margin-bottom:3.5mm}
 .pg>main{padding:4mm 0 0}section{margin-bottom:5mm;break-inside:avoid}main>:last-child{margin-bottom:0}.k{gap:4mm;margin-bottom:4mm}.two{gap:7mm}.tw{overflow:visible}.a{padding:3mm 4mm}li{margin-bottom:.35em}td,th{padding:.28em .3em}h2.big{margin-bottom:.45em}}
+details summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px;display:flex;align-items:center;gap:.5em}details summary::before{content:"";width:9px;height:9px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg)}details[open] summary::before{transform:rotate(45deg)}.ann td{vertical-align:top}
+/* La liste des clubs s'imprime, à partir d'une nouvelle page, seulement si elle est dépliée. */
+@media print{details:not([open]),summary{display:none}details{break-before:page}tr{break-inside:avoid}}
 </style><link rel="stylesheet" href="bandeau.css?v=4">
 <script src="version.js" defer></script>
 </head><body>
@@ -54,7 +57,7 @@ svg{display:block;width:100%}svg text{fill:var(--mut);font:500 11px Montserrat,s
 <ul>
 <li><b>Licences&nbsp;:</b> nombre de licences en 2025 et rang de la fédération dans le département. Une personne inscrite dans deux fédérations compte deux fois.</li>
 <li><b>Pour 1 000 habitants&nbsp;:</b> ce taux permet de comparer les Yvelines à la France, malgré des populations différentes.</li>
-<li><b>Licences féminines et clubs&nbsp;:</b> part des femmes, nombre de clubs et nombre moyen de licences par club, avec la valeur nationale.</li>
+<li><b>Licences féminines et clubs&nbsp;:</b> part des femmes, avec la valeur nationale, et nombre de clubs.</li>
 </ul>
 <p>Une licence est comptée là où habite le licencié, ou à défaut à l'adresse du club.</p>
 <h3>À retenir</h3>
@@ -67,7 +70,12 @@ svg{display:block;width:100%}svg text{fill:var(--mut);font:500 11px Montserrat,s
 <ul>
 <li><b>Selon l'âge&nbsp;:</b> licences pour 1 000 habitants de chaque tranche d'âge, en bleu pour les Yvelines et en gris pour la France.</li>
 <li><b>Par intercommunalité&nbsp;:</b> licences, clubs et équipements de chaque territoire. Les licences et les clubs datent de 2023.</li>
-<li><b>Communes sans club affilié&nbsp;:</b> communes d'au moins 5 licences où le recensement de 2023 ne compte aucun club. La colonne «&nbsp;À vérifier&nbsp;» indique si l'annuaire du CNOSF y signale un club, ou s'il existe un équipement.</li>
+</ul>
+<h3>Clubs</h3>
+<ul>
+<li><b>Licences par club&nbsp;:</b> c'est une moyenne. Le nombre de licenciés de chaque club n'est pas public. Le tableau «&nbsp;Taille des clubs en France&nbsp;» montre comment les clubs se répartissent autour de cette moyenne au niveau national.</li>
+<li><b>Communes sans club affilié&nbsp;:</b> communes d'au moins 5 licences où le recensement de 2023 ne compte aucun club. La colonne «&nbsp;Autres sources&nbsp;» indique si l'annuaire du CNOSF y signale un club, ou s'il existe un équipement.</li>
+<li><b>Annuaire du CNOSF&nbsp;:</b> clubs qui proposent la discipline. Il est classé par discipline et non par fédération&nbsp;: la liste peut donc différer des clubs affiliés. Dépliée, elle s'imprime avec la fiche.</li>
 </ul>
 <h3>Équipements</h3>
 <p>Cette partie donne le nombre d'équipements recensés, leur ancienneté, la part qui appartient aux communes et le nombre de licences par équipement. Plus ce dernier nombre est élevé, plus les licenciés sont nombreux pour chaque équipement. Un même équipement peut servir à plusieurs disciplines.</p>
@@ -92,18 +100,19 @@ let D,cur='',cache={};
 
 const lire=(jeu,p)=>fetch(API+jeu+'/records?'+new URLSearchParams(p)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>j.results);
 async function national(c){if(cache[c])return cache[c];const w='code_fede_ref='+c;
- const [d,a,s,k,h]=await Promise.all([
+ const [d,a,s,k,h,z]=await Promise.all([
   lire('lics_dep',{limit:200,select:'dep,sum(lics) as l,max(pop) as p',group_by:'dep',where:w}),
   lire('lics_dep_age_sexe',{limit:200,select:'sexe,trage,sum(lics) as l',group_by:'sexe,trage',where:w}),
   lire('lics_dep_sexe',{limit:200,select:'dep,sum(lics_f) as f,sum(lics_tot) as t',group_by:'dep',where:w}),
-  lire('clubs_dep',{limit:1000,select:'dep,annee,sum(n_actifs) as n',group_by:'dep,annee',where:w}),
-  lire('lics_histo',{limit:100,select:'annee,sum(lics) as l',group_by:'annee',where:w})]);
+  lire('clubs_dep',{limit:1000,select:'dep,annee,sum(n_actifs) as n,sum(n_actifs_epa) as e',group_by:'dep,annee',where:w}),
+  lire('lics_histo',{limit:100,select:'annee,sum(lics) as l',group_by:'annee',where:w}),
+  lire('indicateurs_cles_fede',{limit:1,select:'q1_taille_semidef as q1,med_taille_semidef as m,q3_taille_semidef as q3,d9_taille_semidef as d9',where:`code_fede_ref="${c}"`}).catch(()=>[])]);
  const age=[Array(8).fill(0),Array(8).fill(0)];a.forEach(r=>{const i=TR.findIndex(t=>r.trage.startsWith(t));if(i>=0)age[r.sexe=='F'?0:1][GI[i]]+=r.l});
  const an=(y,f)=>sum(k.filter(r=>r.annee.startsWith(y)&&f(r.dep)).map(r=>r.n||0)),hi=y=>(h.find(r=>r.annee.startsWith(y))||{}).l||0;
  const s78=s.find(r=>r.dep=='78');
  return cache[c]={dep:Object.fromEntries(d.map(r=>[r.dep,[r.l,r.p]])),fr:sum(d.map(r=>r.l)),pop:sum(d.map(r=>r.p||0)),age,
   f:sum(s.map(r=>r.f||0))/sum(s.map(r=>r.t||0)),f78:s78&&s78.t&&s.some(r=>r.f)?s78.f/s78.t:null,
-  cl:['2022','2023','2024','2025'].map(y=>an(y,x=>x=='78')),clfr:an('2025',()=>true),h16:hi('2016'),h25:hi('2025')}}
+  cl:['2022','2023','2024','2025'].map(y=>an(y,x=>x=='78')),clfr:an('2025',()=>true),cld:Object.fromEntries(k.filter(r=>r.annee.startsWith('2025')).map(r=>[r.dep,r.n||0])),epa:sum(k.filter(r=>r.annee.startsWith('2025')&&r.dep=='78').map(r=>r.e||0)),taille:z[0]&&z[0].m!=null?z[0]:null,h16:hi('2016'),h25:hi('2025')}}
 
 const tuiles=K=>`<div class="k">${K.map(([a,b,c])=>`<div><b>${a}</b><span>${b}</span><small>${c}</small></div>`).join('')}</div>`;
 const puces=(t,L)=>L.length?`<section class="a"><h2>${t}</h2><ul>${L.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')}</ul></section>`:'';
@@ -124,11 +133,34 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  const F=N&&N.f78!=null?N.f78:hasA?sum(A[0])/nA:null,rang=Object.values(D.f).filter(x=>x.p[9]>lic&&(sco||x.g!='Scolaire')).length+1;
  const txF=N?N.fr/N.pop*1000:0,met=N?Object.entries(N.dep).filter(([d,v])=>/^(\d\d|2[AB])$/.test(d)&&v[1]):[],rk=N?met.filter(([,v])=>v[0]/v[1]>lic/pop*1.000001).length+1:0;
  const cl=N?N.cl[3]:0,L=q.l.map(x=>({k:x[0],f:x[1],t:x[1]+x[2]})),lk=Object.fromEntries(L.map(x=>[x.k,x.t])),ck=Object.fromEntries(q.c),t23=sum(L.map(x=>x.t));
- const eq=q.q,ek=eq?Object.fromEntries(eq.k.map(x=>[x[0],x])):{},nE=eq?sum(eq.k.map(x=>x[1])):0,cn=new Set(q.cn||[]);
+ const eq=q.q,ek=eq?Object.fromEntries(eq.k.map(x=>[x[0],x])):{},nE=eq?sum(eq.k.map(x=>x[1])):0,cs=(q.cs||[]).map(i=>D.cl[i]),cn=new Set(cs.map(x=>x[1]));
+ const p2ok=(hasA&&!petit)||t23>0||(q.h&&!sum(q.h[0])),aC=(N&&sum(N.cl)>0)||q.c.length>0||cs.length>0,pC=p2ok?3:2;
+ // Les clubs : le recensement ne publie pas d'effectif par club, seulement par commune, par département et la taille des clubs en France
+ function clubs(){const c23=sum(q.c.map(x=>x[1])),nC=q.c.length,V=N?N.cl:[0,0,0,0],K=[],ld=sum(q.c.map(x=>lk[x[0]]||0)),pro=N?N.epa:0;
+  if(N)K.push([n(cl),pro?'clubs et établissements':cl>1?'clubs affiliés en 2025':'club affilié en 2025',(pro?`en 2025, dont ${pl(pro,'établissement professionnel','établissements professionnels')}<br>`:'')+[2022,2023,2024].map((y,i)=>[y,V[i]]).filter(x=>x[1]).map(([y,v])=>`${n(v)} en ${y}`).join(', ')]);
+  if(cl)K.push([n(lic/cl),'licences par club',`en moyenne, en 2025${N.clfr?`<br>France : ${n(N.fr/N.clfr)}`:''}`]);
+  if(nC)K.push([n(nC),nC>1?'communes ont un club':'commune a un club',`sur ${C.length}, en 2023`]);
+  if(nC&&t23&&!sco)K.push([n(ld/t23*100)+' %','des licenciés',`habitent une commune qui a un club, en 2023`]);
+  const LC=cl&&!petit?[['Yvelines',lic/cl],['France',N.fr/N.clfr],...VOIS.map(([d,l])=>[l,N.cld[d]&&N.dep[d]?N.dep[d][0]/N.cld[d]:null]).filter(x=>x[1]!=null)]:[],t=N&&N.taille,G=[];
+  if(LC.length)G.push(`<section><h2>Licences par club en 2025</h2>${barres(LC,x=>n(x))}</section>`);
+  if(t&&N.clfr>=20)G.push(`<section><h2>Taille des clubs en France, en 2025</h2>${tab('e',['Part des clubs','Licences par club'],[['Un quart des clubs',`<b>${n(t.q1)}</b> ou moins`],['La moitié des clubs',`<b>${n(t.m)}</b> ou moins`],['Un quart des clubs',`<b>${n(t.q3)}</b> ou plus`],['Un club sur dix',`<b>${n(t.d9)}</b> ou plus`]])}</section>`);
+  const T2=[];if(nC>1)T2.push(`<section><h2>${Math.max(...q.c.map(x=>x[1]))>1?'Communes avec le plus de clubs':'Communes avec un club'}, en 2023</h2>${tab('e',['Commune','Clubs','Licences des habitants'],[...q.c].sort((a,b)=>b[1]-a[1]||(lk[b[0]]||0)-(lk[a[0]]||0)).slice(0,8).map(x=>[esc(C[x[0]].n),`<b>${n(x[1])}</b>`,n(lk[x[0]]||0)]))}</section>`);
+  const z=sans.slice(0,8),av=x=>cn.has(x.k)?'Annuaire du CNOSF':ek[x.k]?'Équipement sans club':'Aucune trace trouvée';
+  if(!sco&&nC&&t23)T2.push(`<section><h2>Communes sans club affilié, en 2023</h2>${z.length?tab('z',['Commune','Licences','Autres sources'],z.map(x=>[esc(C[x.k].n),`<b>${n(x.t)}</b>`,`<span class="m">${av(x)}</span>`]))+(sans.length>z.length?`<p class="note" style="margin-top:.5em">Les ${z.length} premières, sur ${sans.length} communes d’au moins 5 licences.</p>`:''):'<p>Aucune commune d’au moins 5 licences n’est sans club.</p>'}</section>`);
+  const rangee=L=>L.length>1?`<div class="two">${L.join('')}</div>`:L.join('');
+  // Annuaire du CNOSF, classé par discipline et non par fédération
+  const ref=cl||c23,ds=(q.ds||[]).map(i=>[D.sp[i],cs.filter(x=>x[2].includes(i)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),own=new Set(q.ds||[]);
+  let an='<h2>Clubs dans l’annuaire du CNOSF</h2>';
+  if(!q.ds)an+='<p>Cet annuaire classe les clubs par discipline, pas par fédération. Il ne permet pas d’identifier ceux de cette fédération.</p>';
+  else if(!cs.length)an+='<p>L’annuaire n’indique aucun club des Yvelines pour cette discipline.</p>';
+  else{an+=`<p>${pl(cs.length,'club','clubs')} pour ${ds.length>1?`ces disciplines : ${ds.map(([a,k])=>`${esc(a)} (${k})`).join(', ')}. Un club peut en proposer plusieurs`:`la discipline « ${esc(ds[0][0])} »`}.${ref&&cs.length>ref*1.3&&cs.length-ref>=3?` C’est plus que les ${n(ref)} du recensement : certains ne sont sans doute pas affiliés à cette fédération.`:ref&&cs.length<ref*.77&&ref-cs.length>=3?` C’est moins que les ${n(ref)} du recensement : la liste est incomplète.`:''}</p>`;
+   const li=[...cs].sort((a,b)=>C[a[1]].n.localeCompare(C[b[1]].n,'fr')||a[0].localeCompare(b[0],'fr'));
+   an+=`<details><summary>Afficher ${cs.length>1?`les ${cs.length} clubs`:'le club'}</summary><table><thead><tr><th scope="col">Commune</th><th scope="col">Club</th><th scope="col">Disciplines</th></tr></thead><tbody>${li.map(x=>{const o=[...x[2]].sort((a,b)=>own.has(b)-own.has(a)).map(i=>D.sp[i]);return `<tr><td>${esc(C[x[1]].n)}</td><td><b>${esc(x[0])}</b></td><td>${esc(o.slice(0,4).join(', '))}${o.length>4?` et ${o.length-4} ${o.length>5?'autres':'autre'}`:''}</td></tr>`}).join('')}</tbody></table></details>`}
+  return `<h2 class="big">Les clubs</h2>`+tuiles(K)+rangee(G)+rangee(T2)+`<p class="note"><b>À savoir :</b> le nombre de licenciés de chaque club n’est pas public. Les licences d’une commune sont celles de ses habitants, qui peuvent pratiquer dans un club d’une autre commune.${N&&N.cl[1]&&c23&&Math.abs(c23-N.cl[1])>Math.max(2,N.cl[1]*.05)?` Pour 2023, le détail par commune donne un autre total : ${pl(c23,'club','clubs')}.`:''}</p><div class="ann">${an}</div>`}
  // Page 1
  let K=[[n(lic),lic>1?'licences en 2025':'licence en 2025',`${rg(rang)} fédération ${sco?'du département':'hors sport scolaire'}`],[n1(tx),'pour 1 000 habitants',N?`France : ${n1(txF)}`:'']];
  if(F!=null)K.push([n(F*100)+' %','de licences féminines',N&&N.f?`France : ${n(N.f*100)} %`:'']);
- if(N)K.push([n(cl),cl>1?'clubs en 2025':'club en 2025',cl&&N.clfr?`${pl(Math.round(lic/cl),'licence','licences')} par club<br>France : ${n(N.fr/N.clfr)}`:'d’après le recensement INJEP']);
+ if(N)K.push([n(cl),cl>1?'clubs en 2025':'club en 2025',aC?`détail page ${pC}`:'d’après le recensement INJEP']);
  const R=[],Q=[];
  if(petit)R.push(['De très petits effectifs.',`Avec ${pl(lic,'licence','licences')}, les pourcentages et les comparaisons sont fragiles.`]);
  if(N&&!petit){const t=rk<=met.length/4?'Un département fort.':rk>met.length*3/4?'Une pratique moins répandue qu’ailleurs.':'Une pratique dans la moyenne.';R.push([t,`Les Yvelines sont au ${rk==1?'1<sup>er</sup>':rg(rk)} rang des ${met.length} départements de métropole pour les licences rapportées à la population.`])}
@@ -148,7 +180,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  if(ec&&!sco)Q.push([`${qui(ec)[0].toUpperCase()+qui(ec).slice(1)} :`,'c’est le groupe où l’écart avec le taux national est le plus grand.']);
  else if(N&&F!=null&&!petit&&N.f-F>=.03)Q.push(['Pratique féminine :',`${n(F*100)} % de femmes dans les Yvelines, contre ${n(N.f*100)} % en France.`]);
  const sans=q.c.length?L.filter(x=>!ck[x.k]&&x.t>=5).sort((a,b)=>b.t-a.t):[],et=sans.filter(x=>ek[x.k]&&!cn.has(x.k)).slice(0,3);
- if(et.length&&!sco&&c!='245'){const nm=et.map(x=>esc(C[x.k].n)),li=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm.at(-1):nm[0];Q.push([`${li} :`,'au moins un équipement et des licenciés, mais aucun club affilié recensé (page 2).'])}
+ if(et.length&&!sco&&c!='245'){const nm=et.map(x=>esc(C[x.k].n)),li=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm.at(-1):nm[0];Q.push([`${li} :`,'au moins un équipement et des licenciés, mais aucun club affilié recensé (page '+pC+').'])}
  if(!Q.length&&N&&hasA&&!petit&&!sco)Q.push(['Aucun écart important','avec les moyennes nationales n’apparaît dans ces chiffres.']);
  const LV=N?[['Yvelines',tx],['France',txF],...VOIS.map(([d,l])=>[l,N.dep[d]?N.dep[d][0]/N.dep[d][1]*1000:0])]:[];
  P.push(tuiles(K)+puces('À retenir',R)+`<section><h2>Évolution des licences dans les Yvelines</h2>${i0<0||i0==9?'<p>Une seule année est disponible.</p>':deux(W=>courbe(q,W))}</section>`+(N?`<section><h2>Licences pour 1 000 habitants en 2025</h2>${barres(LV,n1)}</section>`:'')+puces('Ce que les chiffres font ressortir',Q));
@@ -159,14 +191,12 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
   p2+=`<section><h2>Licences pour 1 000 habitants selon l’âge, en 2025</h2><p class="key"><i class="bl"></i>Yvelines${tN?' <i class="gr"></i>France':''}</p><div class="two"><div><h3>Filles et femmes</h3>${col(0)}</div><div><h3>Garçons et hommes</h3>${col(1)}</div></div></section>`}
  if(t23){const E=D.epci.map(([nm,part],i)=>{const m=C.map((_,k)=>k).filter(k=>C[k].e==i),s=L.filter(x=>C[x.k].e==i),t=sum(s.map(x=>x.t));return{nm:esc(nm.replace(/^(CA|CC|CU) (de la |de |du |Les |les )?/,'').replace(/ \((CAVGP|CCPH)\)/,'').replace(/^Coeur/,'Cœur'))+(part?'*':''),t,x:t/sum(m.map(k=>C[k].p))*1000,f:t?sum(s.map(x=>x.f))/t:null,c:sum(m.map(k=>ck[k]||0)),q:sum(m.map(k=>ek[k]?ek[k][1]:0))}}).sort((a,b)=>b.x-a.x);
   const te=`<section><h2>Par intercommunalité, en 2023</h2>${tab('e ep',['Territoire','Licences','Pour 1 000 hab.','Part des femmes','Clubs',...(eq?['Équipe­ments (2026)']:[])],E.map(e=>[e.nm,n(e.t),`<b>${n1(e.x)}</b>`,e.t>=10?n(e.f*100)+' %':'–',n(e.c),...(eq?[n(e.q)]:[])]))}<p class="note" style="margin-top:.5em">* Communes des Yvelines seulement.</p></section>`;
-  const z=sans.slice(0,10),av=x=>cn.has(x.k)?'Annuaire du CNOSF':ek[x.k]?'Équipement sans club':'Aucune trace trouvée';
-  let d='';if(!sco&&q.c.length)d+=`<h2>Communes sans club affilié, en 2023</h2>${z.length?tab('z',['Commune','Licences','Autres sources'],z.map(x=>[esc(C[x.k].n),`<b>${n(x.t)}</b>`,`<span class="m">${av(x)}</span>`]))+(sans.length>z.length?`<p class="note" style="margin-top:.5em">Les ${z.length} premières, sur ${sans.length} communes comptant au moins 5 licences. L’annuaire du CNOSF est une autre source, qui peut différer.</p>`:''):'<p>Aucune commune d’au moins 5 licences n’est sans club.</p>'}`;
-  if(N&&sum(N.cl)){const c23=sum(q.c.map(x=>x[1])),ys=[2022,2023,2024,2025].map((y,i)=>[y,N.cl[i]]).filter(([,v])=>v);d+=`<div style="margin-top:1.6em"><h2>Clubs affiliés dans les Yvelines</h2><p>${ys.map(([y,v])=>`${n(v)} en ${y}`).join(', ')}.${N.cl[1]&&c23&&Math.abs(c23-N.cl[1])>Math.max(2,N.cl[1]*.05)?` Le détail par commune du même recensement donne un autre total, ${pl(c23,'club','clubs')} pour 2023.`:''}</p></div>`}
-  p2+=`<div class="two tb">${te}<section>${d}</section></div>`}
+  p2+=te}
  const h=q.h,H0=h&&!sum(h[0]);
  if(H0)p2+=`<section><h2>Haut niveau</h2><p>Aucun sportif des Yvelines ne figure sur les listes ministérielles de cette fédération de 2016 à 2026. La France en compte ${n(sum(h[3]))} en 2026.</p></section>`;
  const src=`<p class="note"><b>Sources :</b> INJEP – MEDES, recensement des licences et des clubs, via Data.Sports (2025, consulté en direct) et fichiers communaux 2023 ; INSEE pour la population ; annuaire « Mon club près de chez moi » du CNOSF${eq?' ; recensement des équipements sportifs (Data ES), décembre 2026':''}${h?' ; listes ministérielles des sportifs de haut niveau, relevées le 25 décembre 2026':''}. <b>Lecture :</b> une licence est comptée au lieu de résidence, ou à défaut à l’adresse du club ; un club est compté à l’adresse de son siège. Les années 2016 à 2021 sont en partie estimées. Document de travail du CDOS 78.</p>`;
- P.push(p2);
+ if(p2ok)P.push(p2);
+ if(aC)P.push(clubs());
  // Page 3 : équipements
  if(eq){const nQ=eq.k.length,av=sum(eq.k.map(x=>x[2])),inc=sum(eq.k.map(x=>x[3])),co=sum(eq.k.map(x=>x[4])),fr=eq.r[0],lp=lic/nE,partage=eq.t.some(t=>/arts martiaux|gymnase|Bassin|musculation|aérodrome|rugby|escalade|boxe|patin|glace|danse|boules/i.test(t));
   const K3=[[n(nE),nE>1?'équipements recensés':'équipement recensé',nQ>1?`dans ${nQ} communes`:'dans une commune']];
