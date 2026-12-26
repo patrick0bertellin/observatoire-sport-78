@@ -1,0 +1,45 @@
+// Fonctions communes aux fiches (fiche.html, territoire.html, club.html).
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const n=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}),n1=x=>n(x,x<.095?2:1);
+const sum=a=>a.reduce((s,x)=>s+x,0),pl=(k,s,p)=>n(k)+' '+(k>1?p:s),rg=k=>k==1?'1<sup>re</sup>':k+'<sup>e</sup>';
+const tuiles=K=>`<div class="k">${K.map(([a,b,c])=>`<div><b>${a}</b><span>${b}</span><small>${c}</small></div>`).join('')}</div>`;
+const puces=(t,L)=>L.length?`<section class="a"><h2>${t}</h2><ul>${L.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')}</ul></section>`:'';
+// barres triées ; « ici » : libellé mis en avant ; « fixe » : garde l'ordre donné
+const barres=(L,f,ici='Yvelines',fixe)=>{const m=Math.max(...L.map(x=>x[1]))||1;return (fixe?L:[...L].sort((a,b)=>b[1]-a[1])).map(([l,v])=>`<div class="r${l==ici?' on':''}"><span>${l}</span><i><b style="width:${v/m*100}%"></b></i><em>${f(v)}</em></div>`).join('')};
+const tab=(cl,H,R)=>`<div class="tw"><table class="${cl}"><tr>${H.map(h=>`<th scope="col">${h}</th>`).join('')}</tr>${R.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const deux=f=>`<div class="wid">${f(680)}</div><div class="nar">${f(340)}</div>`;
+
+// nom d'intercommunalité : « CA de Saint Quentin en Yvelines » donne « Saint Quentin en Yvelines »
+const propre=x=>x.replace(/ \((CAVGP|CCPH)\)/,'').replace('Coeur','Cœur'),court=x=>propre(x).replace(/^(CA|CC|CU) (de la |de |du |Les |les )?/,'');
+
+// Données des fiches commune, EPCI et club : T = data.json (carte), D = fiches.json (fédérations).
+let T,D;
+async function charger(){[T,D]=await Promise.all(['data.json','fiches.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})));
+ // fédérations de data.json : [code de la fiche, nom]. La danse change de code en 2025.
+ T.F=T.feds.map(([c,x])=>{c=c=='139'?'219':c;return [c,D.f[c]?D.f[c].n:x.replace(/^(FF|F) (de la |de l'|des |du |de |d'|d’)?/,'').replace(/^./,a=>a.toUpperCase()),D.f[c]?D.f[c].g:'']});
+ T.communes.forEach((c,i)=>{c.i=i;c.F=sum(T.lic[i].map(x=>x[1]));c.L=c.F+sum(T.lic[i].map(x=>x[2]));c.K=sum(T.clubs[i].map(x=>x[1]));c.Q=0});
+ T.eq.forEach(e=>T.communes[e[4]].Q++)}
+const lienF=([c,nom])=>D.f[c]?`<a href="fiche.html?f=${c}">${esc(nom)}</a>`:esc(nom);
+const lienC=k=>`<a href="club.html?c=${encodeURIComponent(k[6])}">${esc(k[4])}</a>`,lienT=c=>`<a href="territoire.html?c=${c.c}">${esc(c.n)}</a>`,lienE=e=>`<a href="territoire.html?e=${e.c}">${esc(propre(e.n))}</a>`;
+const ANCIEN=new Set(['Avant 1945','1945-1964','1965-1974','1975-1984']);
+const COMMUNALE=()=>T.prop.indexOf('Commune');
+// Distance en kilomètres entre deux points [latitude, longitude].
+const KX=Math.cos(48.8*Math.PI/180)*111.32,KY=111.2,dist=(a,b)=>Math.hypot((a[0]-b[0])*KY,(a[1]-b[1])*KX);
+const km=d=>d<.05?'même adresse':d<1?n(Math.max(100,Math.round(d*10)*100))+' m':n(d,1)+' km';
+const anneaux=g=>g.type=='Polygon'?[g.coordinates]:g.coordinates;
+function cadre(L){const b=[1e9,1e9,-1e9,-1e9];L.forEach(c=>anneaux(c.g).forEach(p=>p[0].forEach(([x,y])=>{b[0]=Math.min(b[0],x*KX);b[1]=Math.min(b[1],-y*KY);b[2]=Math.max(b[2],x*KX);b[3]=Math.max(b[3],-y*KY)})));return b}
+// Carte en SVG, nette à l'impression : b = cadre en km, W et H en pixels,
+// style(commune) = [classe, couleur], noms = communes à nommer, points = [[lat, lon, classe, rayon]].
+function carte({b,W,H,style,noms,points=[],titre}){
+ const m=18,k=Math.min((W-2*m)/(b[2]-b[0]),(H-2*m)/(b[3]-b[1])),ox=W/2-k*(b[0]+b[2])/2,oy=H/2-k*(b[1]+b[3])/2;
+ const X=x=>+(x*KX*k+ox).toFixed(1),Y=y=>+(-y*KY*k+oy).toFixed(1);let fond='',haut='',txt='';const pris=[];
+ T.communes.forEach(c=>{const q=cadre([c]);if(q[2]*k+ox<0||q[0]*k+ox>W||q[3]*k+oy<0||q[1]*k+oy>H)return;
+  const [cl,co]=style(c),d=anneaux(c.g).map(p=>p.map(r=>'M'+r.map(([x,y])=>X(x)+','+Y(y)).join('L')+'z').join('')).join('');
+  const s=`<a href="territoire.html?c=${c.c}" aria-label="${esc(c.n)}"><path class="com ${cl}" d="${d}"${co?` style="fill:${co}"`:''}><title>${esc(c.n)}</title></path></a>`;if(cl)haut+=s;else fond+=s});
+ // noms, du plus important au moins important, sans chevauchement ni débordement
+ noms.forEach(c=>{const q=cadre([c]),x=(q[0]+q[2])/2*k+ox,y=(q[1]+q[3])/2*k+oy,l=c.n.length*3.3+4;if(x-l<0||x+l>W||y<14||y>H-6||pris.some(p=>Math.abs(p[0]-x)<p[2]+l&&Math.abs(p[1]-y)<14))return;pris.push([x,y,l]);txt+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${esc(c.n)}</text>`});
+ const pts=points.map(([la,lo,cl,r])=>cl=='pc'?`<rect class="pc" x="${(X(lo)-r).toFixed(1)}" y="${(Y(la)-r).toFixed(1)}" width="${2*r}" height="${2*r}"/>`:`<circle class="${cl}" cx="${X(lo)}" cy="${Y(la)}" r="${r}"/>`).join('');
+ return `<svg class="carte" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(titre)}">${fond}${haut}${pts}${txt}</svg>`}
+// Fiche découpée en pages, avec l'en-tête répété à l'impression.
+function pages(P,titre,sous){return P.map((p,i)=>`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div>${i?`<div class="h1">${titre}</div>`:`<h1>${titre}</h1>`}<p>${sous}</p></div><u>${i+1}/${P.length}</u></header><main>${p}</main></div>`).join('')}
+const edition=()=>'édition de '+new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});

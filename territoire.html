@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiche commune ou EPCI, Yvelines</title>
+<meta name="description" content="Pour chaque commune et chaque intercommunalité des Yvelines, une fiche imprimable sur le sport : licences, fédérations, âges, clubs et équipements.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fiche.css?v=1">
+<link rel="stylesheet" href="bandeau.css?v=5">
+<script src="version.js" defer></script>
+</head><body>
+<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="./">Retour à la carte</a><a href="territoire.html" aria-current="page">Fiche commune ou EPCI</a><a href="club.html">Fiche club</a><a href="fiche.html">Fiche par fédération</a><a href="evolution.html">Évolution des licences</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
+<div class="ctl"><label for="ter">Choisir une commune ou un EPCI<select id="ter"></select></label><button class="btn" id="imp">Imprimer la fiche</button></div>
+<div id="av" role="status">Chargement des données…</div>
+<div id="out" aria-live="polite"></div>
+<dialog id="aide" aria-labelledby="at">
+<div class="haut"><h2 id="at">Aide&nbsp;: lire la fiche</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
+<div class="corps" tabindex="-1">
+<p>Choisissez une commune ou une intercommunalité (EPCI) dans le menu&nbsp;: la fiche se met à jour. «&nbsp;Imprimer la fiche&nbsp;» permet aussi de l'enregistrer en PDF. Un clic sur une commune de la carte ouvre sa fiche.</p>
+<h3>Les chiffres du haut</h3>
+<ul>
+<li><b>Licences&nbsp;:</b> licences des habitants en 2023, dernière année publiée par commune. Une personne inscrite dans deux fédérations compte deux fois. Une licence est comptée là où habite le licencié, ou à défaut à l'adresse du club.</li>
+<li><b>Pour 100 habitants&nbsp;:</b> ce taux permet de comparer des territoires de tailles différentes.</li>
+<li><b>Clubs affiliés&nbsp;:</b> clubs recensés par les fédérations en 2023, comptés à l'adresse de leur siège.</li>
+<li><b>Équipements&nbsp;:</b> un même lieu peut en compter plusieurs, par exemple deux bassins.</li>
+</ul>
+<h3>La carte</h3>
+<p>Pour une commune, elle situe les clubs de l'annuaire<span class="rep c"></span> et les équipements<span class="rep e"></span>. Pour un EPCI, plus une commune est foncée, plus elle compte de licences pour 100 habitants.</p>
+<h3>Comparaisons</h3>
+<p>Une commune est comparée à son EPCI, aux 20 communes des Yvelines dont la population est la plus proche, et au département. En dessous de 100 licences, la fiche signale que les pourcentages sont fragiles.</p>
+<h3>Ce que les chiffres font ressortir</h3>
+<p>Cet encadré relève les fédérations nettement plus ou moins présentes qu'au taux moyen des Yvelines, et celles qui ont des licenciés mais aucun club affilié sur place. Le sport scolaire n'y figure pas. Ce sont des constats, sans recommandation.</p>
+<h3>Clubs&nbsp;: deux sources</h3>
+<p>Le recensement INJEP compte les affiliations&nbsp;: un club affilié à deux fédérations peut y compter deux fois. L'annuaire du CNOSF donne le nom et les disciplines des clubs, mais tous n'y sont pas inscrits. Les deux nombres ne coïncident donc pas. Le nombre de licenciés de chaque club n'est pas public.</p>
+<p>Cliquez sur le nom d'un club pour ouvrir sa fiche. Les listes dépliées s'impriment avec la fiche.</p>
+<h3>Équipements</h3>
+<p>L'ancienneté est celle de la mise en service&nbsp;: une rénovation n'y apparaît pas toujours. Les données sont déclaratives, une salle ou des travaux peuvent manquer.</p>
+</div></dialog>
+<script src="aide.js"></script>
+<script src="commun.js?v=1"></script>
+<script>
+const RAMP=['#cce3fd','#84b9f3','#338ced','#1b64be','#0e3d7e'];
+const PER=[['Avant 1945','Avant 1945'],['1945-1964','1945 à 1964'],['1965-1974','1965 à 1974'],['1975-1984','1975 à 1984'],['1985-1994','1985 à 1994'],['1995-2004','1995 à 2004'],['A partir de 2005','Depuis 2005'],['Non renseigné','Date inconnue']];
+const pc=x=>n(x*100)+' %',R=1e4;
+// chiffres d'un ensemble de communes
+function total(M){const o={p:0,L:0,F:0,K:0,Q:0,A:Array(8).fill(0),f:{}};
+ M.forEach(c=>{o.p+=c.p;o.L+=c.L;o.F+=c.F;o.K+=c.K;o.Q+=c.Q;T.ages[c.i].forEach((v,i)=>o.A[i]+=v);
+  T.lic[c.i].forEach(([k,f,h])=>{const x=o.f[k]=o.f[k]||[0,0,0];x[0]+=f+h;x[1]+=f});T.clubs[c.i].forEach(([k,v])=>{(o.f[k]=o.f[k]||[0,0,0])[2]+=v})});return o}
+let Y; // le département
+function fiche(ter){const com=ter.t=='c',o=com?T.communes[ter.i]:T.epci[ter.i],M=com?[o]:o.m.map(i=>T.communes[i]),S=total(M),E=com?T.epci[o.e]:o,SE=total(E.m.map(i=>T.communes[i]));
+ const P=[],petit=S.L<100,set=new Set(M.map(c=>c.i)),nom=com?o.n:propre(o.n),tx=S.L/S.p*100,ty=Y.L/Y.p*100;
+ const K=T.clubsC.map((k,i)=>[k,i]).filter(([k])=>set.has(k[3])).sort((a,b)=>a[0][4].localeCompare(b[0][4],'fr')),Q=T.eq.filter(e=>set.has(e[4]));
+ // territoires comparés : 20 communes les plus proches en population
+ let V=null;if(com){V=total(T.communes.filter(c=>c!=o).sort((a,b)=>Math.abs(a.p-o.p)-Math.abs(b.p-o.p)).slice(0,20))}
+ const rang=(L,f)=>L.filter(x=>f(x)>f(com?o:S)+1e-9).length+1,rC=com?rang(T.communes,c=>c.L/c.p):0,rE=com?rang(E.m.map(i=>T.communes[i]),c=>c.L/c.p):0;
+ // Page 1
+ const p1=tuiles([[n(S.L),S.L>1?'licences en 2023':'licence en 2023',`${n(S.p)} habitants`],[n1(tx),'pour 100 habitants',`Yvelines : ${n1(ty)}`],[n(S.K),S.K>1?'clubs affiliés en 2023':'club affilié en 2023',`${n1(S.K/S.p*R)} pour 10 000 habitants<br>Yvelines : ${n1(Y.K/Y.p*R)}`],[n(S.Q),S.Q>1?'équipements sportifs':'équipement sportif',`${n1(S.Q/S.p*R)} pour 10 000 habitants<br>Yvelines : ${n1(Y.Q/Y.p*R)}`]]);
+ const b=cadre(M);let map;
+ if(com){const pts=[...Q.map(e=>[e[0],e[1],'pe',3.6]),...K.map(([k])=>[k[0],k[1],'pc',3.6])];
+  map=`<section><h2>Clubs et équipements</h2>${deux(W=>carte({b,W,H:W>400?300:260,style:c=>c==o?['ici','']:['',''],noms:T.communes.filter(c=>c!=o).sort((a,b)=>b.p-a.p),points:pts,titre:`Carte des clubs et des équipements, ${nom}`}))}<p class="leg"><span><i style="background:#cc3366"></i>${pl(K.length,'club','clubs')} de l’annuaire du CNOSF</span><span><i style="background:#00509f;border-radius:50%"></i>${pl(Q.length,'équipement','équipements')}</span></p></section>`}
+ else{const v=T.communes.map(c=>c.L/c.p*100).sort((a,b)=>a-b),br=[.2,.4,.6,.8].map(q=>v[Math.floor(q*(v.length-1))]),cl=x=>br.filter(z=>x>z).length;
+  map=`<section><h2>Licences pour 100 habitants en 2023, par commune</h2>${deux(W=>carte({b,W,H:W>400?330:290,style:c=>set.has(c.i)?['dans',RAMP[cl(c.L/c.p*100)]]:['',''],noms:[...M].sort((a,b)=>b.p-a.p),titre:`Carte des licences pour 100 habitants, ${nom}`}))}<p class="leg">${RAMP.map((r,i)=>`<span><i style="background:${r}"></i>${i==0?`jusqu’à ${n1(br[0])}`:i==4?`plus de ${n1(br[3])}`:`${n1(br[i-1])} à ${n1(br[i])}`}</span>`).join('')}</p></section>`}
+ const A=[],top=Object.entries(S.f).map(([k,x])=>[T.F[k],...x]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),hs=top.filter(x=>x[0][2]!='Scolaire');
+ if(petit)A.push(['De petits effectifs.',`Avec ${pl(S.L,'licence','licences')}, les pourcentages et les comparaisons sont fragiles.`]);
+ if(com)A.push([tx>ty*1.1?'Plus de licences que la moyenne.':tx<ty*.9?'Moins de licences que la moyenne.':'Un taux de licences proche de la moyenne.',`La commune est ${rC==1?'1<sup>re</sup>':rg(rC)} sur ${T.communes.length} dans les Yvelines pour les licences rapportées à la population${E.m.length>1?`, et ${rg(rE)} sur ${E.m.length} dans son intercommunalité`:''}.`]);
+ else{const r=T.epci.map(e=>total(e.m.map(i=>T.communes[i]))).filter(x=>x.L/x.p>S.L/S.p+1e-9).length+1;A.push([tx>ty*1.1?'Plus de licences que la moyenne.':tx<ty*.9?'Moins de licences que la moyenne.':'Un taux de licences proche de la moyenne.',`L’intercommunalité est ${rg(r)} sur ${T.epci.length} pour les licences rapportées à la population.`])}
+ if(hs.length>2&&!petit)A.push([`${esc(hs[0][0][1])} en tête.`,`${n(hs[0][1])} licences, soit ${pc(hs[0][1]/S.L)} du total, devant ${esc(hs[1][0][1])} (${n(hs[1][1])}) et ${esc(hs[2][0][1])} (${n(hs[2][1])}), hors sport scolaire.`]);
+ const jeu=x=>(x.A[0]+x.A[1])/(sum(x.A)-x.A[7]);
+ if(!petit){const j=jeu(S),y=jeu(Y);A.push([j>y+.03?'Des licenciés plus jeunes qu’en moyenne.':j<y-.03?'Des licenciés moins jeunes qu’en moyenne.':'Une part de jeunes proche de la moyenne.',`${pc(j)} ont moins de 20 ans, contre ${pc(y)} dans les Yvelines.`]);
+  const f=S.F/S.L,g=Y.F/Y.L;A.push([`${pc(f)} de licences féminines,`,`contre ${pc(g)} dans les Yvelines.`])}
+ const N=[];
+ if(!petit){const ec=T.F.map((x,k)=>{const a=(S.f[k]||[0])[0],t=(Y.f[k]||[0])[0]/Y.p*S.p;return{x,a,t}}).filter(e=>e.x[2]!='Scolaire');
+  const dit=e=>`${esc(e.x[1])} (${n(e.a)} ${e.a>1?'licences':'licence'}, environ ${n(+e.t.toPrecision(2))} au taux des Yvelines)`;
+  const pl3=ec.filter(e=>e.a-e.t>=30&&e.a>e.t*1.3).sort((a,b)=>(b.a-b.t)-(a.a-a.t)).slice(0,3),mo=ec.filter(e=>e.t-e.a>=30&&e.a<e.t*.7).sort((a,b)=>(b.t-b.a)-(a.t-a.a)).slice(0,3);
+  if(pl3.length)N.push(['Plus présentes qu’ailleurs :',pl3.map(dit).join(', ')+'.']);if(mo.length)N.push(['Moins présentes qu’ailleurs :',mo.map(dit).join(', ')+'.']);
+  // équitation : le fichier par commune ne compte pas les établissements professionnels
+  const sc=hs.filter(x=>x[1]>=20&&!x[3]&&x[0][0]!='109');if(sc.length)N.push(['Des licenciés, sans club affilié sur place :',sc.slice(0,5).map(x=>`${esc(x[0][1])} (${n(x[1])})`).join(', ')+(sc.length>5?` et ${pl(sc.length-5,'autre fédération','autres fédérations')} d’au moins 20 licences`:'')+'.']);
+  if(!N.length)N.push(['Aucun écart important','avec le taux moyen des Yvelines n’apparaît dans ces chiffres.'])}
+ P.push(p1+puces('À retenir',A)+map+puces('Ce que les chiffres font ressortir',N));
+ // Page 2 : comparaisons, âges, fédérations
+ const Z=com?[['La commune',S],['Son EPCI',SE],['Taille proche',V],['Yvelines',Y]]:[['L’EPCI',S],['Yvelines',Y]],cmp=(t,f,g)=>`<section><h2>${t}</h2>${barres(Z.map(([l,x])=>[l,f(x)]),g,Z[0][0],1)}</section>`;
+ let p2=`<h2 class="big">Comparaisons</h2><div class="two">${cmp('Licences pour 100 habitants',x=>x.L/x.p*100,n1)}${cmp('Part des licences féminines',x=>x.L?x.F/x.L:0,pc)}${cmp('Clubs pour 10 000 habitants',x=>x.K/x.p*R,n1)}${cmp('Équipements pour 10 000 hab.',x=>x.Q/x.p*R,n1)}</div>`;
+ if(com)p2+=`<p class="note" style="margin-top:-1em">Taille proche : les 20 communes des Yvelines dont la population est la plus voisine.</p>`;
+ else p2+=`<section><h2>Licences pour 100 habitants, par intercommunalité</h2>${barres([...T.epci.map(e=>[esc(court(e.n))+(e.part?'*':''),(x=>x.L/x.p*100)(total(e.m.map(i=>T.communes[i])))]),['Yvelines',ty]],n1,esc(court(o.n))+(o.part?'*':''))}<p class="note" style="margin-top:.5em">* Communes des Yvelines seulement.</p></section>`;
+ if(!petit){const pa=x=>{const t=sum(x.A)-x.A[7];return x.A.slice(0,7).map(v=>v/t)},a=pa(S),y=pa(Y),mx=Math.max(...a,...y),b=(v,k)=>`<i><b class="${k}" style="width:${v/mx*78}%"></b><em${k=='gr'?' class="m"':''}>${pc(v)}</em></i>`;
+  p2+=`<section><h2>Répartition des licences selon l’âge, en 2023</h2><p class="key"><i class="bl"></i>${com?'Commune':'EPCI'} <i class="gr"></i>Yvelines</p>${T.ageLab.slice(0,7).map((l,i)=>`<div class="g"><span>${l=='70 et +'?'70 ans et plus':l.replace('-',' à ')+' ans'}</span><div>${b(a[i],'bl')}${b(y[i],'gr')}</div></div>`).join('')}</section>`}
+ P.push(p2);
+ const lg=x=>{const k=T.F.indexOf(x[0]);return [lienF(x[0]),`<b>${n(x[1])}</b>`,n1(x[1]/S.p*1000),n1(Y.f[k][0]/Y.p*1000),n(x[3]),x[1]>=10?pc(x[2]/x[1]):'–']},H=['Fédération','Licences','Pour 1 000 hab.','Yvelines','Clubs','Femmes'];
+ let p3=`<h2 class="big">Les fédérations</h2>`;
+ p3+=top.length?`<section><h2>${top.length>20?'Les 20 premières fédérations':'Licences par fédération'}, en 2023</h2>${tab('e ep',H,top.slice(0,20).map(lg))}${top.length>20?`<details><summary>Afficher les ${n(top.length-20)} autres</summary>${tab('e ep',H,top.slice(20).map(lg))}</details>`:''}<p class="note" style="margin-top:.5em">Clubs : affiliations recensées en 2023, sans les établissements professionnels, nombreux en équitation. Les licences sont celles des habitants, qui peuvent pratiquer dans un club d’une autre commune.</p></section>`:'<p>Aucune licence recensée.</p>';
+ P.push(p3);
+ // Clubs
+ const dc={};K.forEach(([k,i])=>D.cl[i][2].forEach(s=>dc[s]=(dc[s]||0)+1));const ds=Object.entries(dc).map(([s,v])=>[esc(D.sp[s]),v]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'fr'));
+ let p4='<h2 class="big">Les clubs</h2>'+tuiles([[n(S.K),S.K>1?'clubs affiliés en 2023':'club affilié en 2023','recensement INJEP'],[n(K.length),K.length>1?'clubs dans l’annuaire':'club dans l’annuaire','CNOSF, décembre 2026'],[n(ds.length),ds.length>1?'disciplines proposées':'discipline proposée','d’après l’annuaire'],[n1(S.K/S.p*R),'clubs pour 10 000 hab.',`Yvelines : ${n1(Y.K/Y.p*R)}, recensement`]]);
+ if(ds.length){p4+=`<section><h2>${ds.length>12?'Les 12 disciplines les plus proposées':'Disciplines proposées'}</h2>${barres(ds.slice(0,12),n,'',1)}<p class="note" style="margin-top:.5em">Nombre de clubs de l’annuaire. Un club peut proposer plusieurs disciplines.</p></section>`;
+  const nd=i=>{const l=D.cl[i][2].map(s=>D.sp[s]);return esc(l.slice(0,4).join(', '))+(l.length>4?` et ${l.length-4} ${l.length>5?'autres':'autre'}`:'')||'non précisées'};
+  p4+=`<div class="ann pli"><h2>Clubs dans l’annuaire du CNOSF</h2><details${K.length<=12?' open':''}><summary>Afficher ${K.length>1?`les ${n(K.length)} clubs`:'le club'}</summary>${tab('',[ 'Club','Disciplines',...(com?[]:['Commune'])],K.map(([k,i])=>[lienC(k),nd(i),...(com?[]:[esc(T.communes[k[3]].n)])]))}</details></div>`}
+ else p4+='<p>L’annuaire du CNOSF n’indique aucun club dans ce territoire.</p>';
+ p4+='<p class="note"><b>À savoir :</b> les deux sources ne se recoupent pas exactement. Le recensement compte les affiliations aux fédérations, l’annuaire les clubs qui y sont inscrits. Le nombre de licenciés de chaque club n’est pas public.</p>';
+ P.push(p4);
+ // Communes de l'EPCI
+ const lc=c=>[lienT(c),n(c.p),`<b>${n(c.L)}</b>`,n1(c.L/c.p*100),n(c.K),n(c.Q)];
+ if(!com){const l=[...M].sort((a,b)=>b.p-a.p);P.push(`<h2 class="big">Les communes</h2><section><h2>${l.length>30?'Les 30 communes les plus peuplées':'Toutes les communes'}</h2>${tab('e',['Commune','Habitants','Licences 2023','Pour 100 hab.','Clubs 2023','Équipe­ments'],l.slice(0,30).map(lc))}${l.length>30?`<details><summary>Afficher les ${l.length-30} autres</summary>${tab('e',['Commune','Habitants','Licences 2023','Pour 100 hab.','Clubs 2023','Équipe­ments'],l.slice(30).map(lc))}</details>`:''}</section>`)}
+ // Équipements
+ let p5='<h2 class="big">Les équipements sportifs</h2>';
+ if(!Q.length)p5+='<p>Le recensement n’indique aucun équipement sportif dans ce territoire.</p>';
+ else{const nQ=Q.length,ct=(L,f)=>{const m={};L.forEach(e=>{const k=f(e);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])},anc=e=>ANCIEN.has(T.per[e[9]]),av=Q.filter(anc).length,inc=Q.filter(e=>T.per[e[9]]=='Non renseigné').length,co=Q.filter(e=>e[7]==COMMUNALE()).length,yav=T.eq.filter(anc).length/T.eq.length,yco=T.eq.filter(e=>e[7]==COMMUNALE()).length/T.eq.length,ty=ct(Q,e=>T.typ[e[3]]),ac=Q.filter(e=>e[10]&1).length;
+  p5+=tuiles([[n(nQ),nQ>1?'équipements recensés':'équipement recensé',`${n1(nQ/S.p*R)} pour 10 000 habitants`],[pc(av/nQ),av>1?'datent d’avant 1985':'date d’avant 1985',`Yvelines : ${pc(yav)}${inc?`<br>date inconnue : ${n(inc)}`:''}`],[pc(co/nQ),'appartiennent aux communes',`Yvelines : ${pc(yco)}`],[pc(ac/nQ),'en accès libre',`${n(ac)} sur ${n(nQ)}`]]);
+  p5+=`<section><h2>${ty.length>12?'Les 12 types les plus nombreux':'Types d’équipements'}</h2>${tab('e',['Type','Nombre','Dont avant 1985'],ty.slice(0,12).map(([t,v])=>[esc(t),`<b>${n(v)}</b>`,n(Q.filter(e=>T.typ[e[3]]==t&&anc(e)).length)]))}</section>`;
+  const pe=Object.fromEntries(ct(Q,e=>T.per[e[9]])),pr=ct(Q,e=>T.prop[e[7]]);
+  p5+=`<div class="two"><section><h2>Mise en service</h2>${barres(PER.filter(([k])=>pe[k]).map(([k,l])=>[l,pe[k]]),n,'',1)}</section><section><h2>Propriétaires</h2>${barres(pr.slice(0,7).map(([k,v])=>[esc(k.replace('Etablissement','Établissement').replace('Etat','État')),v]),n,'',1)}</section></div>`;
+  const li=[...Q].sort((a,b)=>T.communes[a[4]].n.localeCompare(T.communes[b[4]].n,'fr')||a[5].localeCompare(b[5],'fr'));
+  p5+=`<div class="ann"><details><summary>Afficher ${nQ>1?`les ${n(nQ)} équipements`:'l’équipement'}</summary>${tab('',[...(com?[]:['Commune']),'Lieu','Type','Mise en service'],li.map(e=>[...(com?[]:[esc(T.communes[e[4]].n)]),esc(e[5]),esc(T.typ[e[3]]),esc(PER.find(p=>p[0]==T.per[e[9]])[1])]))}</details></div>`}
+ P.push(p5+`<p class="note"><b>Sources :</b> INJEP – MEDES, licences et clubs par commune, 2023 ; annuaire « Mon club près de chez moi » du CNOSF et recensement des équipements sportifs (Data ES), décembre 2026 ; population municipale (Insee) et intercommunalités au 1<sup>er</sup> janvier 2026. <b>Lecture :</b> les taux rapportent les licences de 2023 à la population du référentiel 2026. Les équipements sont déclarés par leurs propriétaires : une salle ou des travaux peuvent manquer.${!com&&o.part?' Cette intercommunalité s’étend sur un autre département : seules ses communes des Yvelines sont comptées.':''} Document de travail du CDOS 78.</p>`);
+ return pages(P,esc(nom),(com?`Commune, ${E.m.length>1||E.part?lienE(E):''}`:`Intercommunalité, ${pl(M.length,'commune','communes')}${o.part?' des Yvelines':''}`)+`, ${edition()}`)}
+
+const trouve=(t,c)=>{const i=(t=='c'?T.communes:T.epci).findIndex(x=>x.c==c);return i<0?null:{t,i}};
+function show(ter){const o=(ter.t=='c'?T.communes:T.epci)[ter.i];$('ter').value=ter.t+o.c;document.title=`${propre(o.n)}, fiche sport`;$('out').innerHTML=fiche(ter)}
+const lireAdresse=()=>{const u=new URLSearchParams(location.search);return u.get('c')&&trouve('c',u.get('c'))||u.get('e')&&trouve('e',u.get('e'))||{t:'c',i:T.communes.reduce((m,c,i)=>c.p>T.communes[m].p?i:m,0)}};
+charger().then(()=>{Y=total(T.communes);
+ const opt=(t,L)=>[...L].sort((a,b)=>court(a.n).localeCompare(court(b.n),'fr')).map(x=>`<option value="${t}${x.c}">${esc(propre(x.n))}</option>`).join('');
+ $('ter').innerHTML=`<optgroup label="Intercommunalités (EPCI)">${opt('e',T.epci)}</optgroup><optgroup label="Communes">${opt('c',T.communes)}</optgroup>`;
+ $('av').textContent='';show(lireAdresse())}).catch(e=>{console.error(e);$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
+$('ter').onchange=e=>{const v=e.target.value;history.replaceState(null,'','?'+v[0]+'='+v.slice(1));show(trouve(v[0],v.slice(1)))};
+$('imp').onclick=()=>print();
+</script></body></html>

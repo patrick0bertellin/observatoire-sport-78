@@ -3,6 +3,7 @@
 Lancer depuis la racine du dépôt : python3 outils/construire-fiches.py
 Les tableaux ci-dessous (équipements, disciplines, haut niveau) sont tenus à la main.
 """
+import csv
 import json
 import os
 
@@ -262,8 +263,12 @@ def main():
     communes = [{"n": c["n"], "p": c["p"], "e": c["e"]} for c in d["communes"]]
     noms = sorted({LIBELLES.get(n, n) for n in d["sp"]})
     lib = [noms.index(LIBELLES.get(n, n)) for n in d["sp"]]
-    # annuaire du CNOSF : [nom, commune, [disciplines]]
-    annuaire = [[k[4].strip(), k[3], sorted({lib[i] for i in k[2]})] for k in d["clubsC"]]
+    # sites web vérifiés un par un, tenus à la main dans outils/sites-clubs.csv
+    sites = {r["identifiant"]: r["site"] for r in csv.DictReader(open("outils/sites-clubs.csv", encoding="utf-8"), delimiter=";")}
+    inconnus = set(sites) - {k[6] for k in d["clubsC"]}
+    assert not inconnus, f"sites-clubs.csv : identifiants absents de l'annuaire {inconnus}"
+    # annuaire du CNOSF : [nom, commune, [disciplines], identifiant, site web éventuel], dans l'ordre de clubsC (data.json)
+    annuaire = [[k[4].strip(), k[3], sorted({lib[i] for i in k[2]}), k[6], *([sites[k[6]]] if k[6] in sites else [])] for k in d["clubsC"]]
     feds = {}
     for f in evo["f"]:
         if not f["p"][-1]:
