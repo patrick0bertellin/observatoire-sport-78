@@ -112,7 +112,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  let ec=null;if(N&&hasA&&!petit)[0,1].forEach(s=>GN.forEach((_,i)=>{const att=N.age[s][i]/PF[s][i]*PY[s][i],d=att-A[s][i];if(d>=30&&d>=att*.15&&(!ec||d>ec.d))ec={d,s,i,a:A[s][i],att}}));
  const qui=x=>x.i<3?(x.s?'garçons ':'filles ')+GA[x.i]:x.i==3?(x.s?'garçons et jeunes hommes ':'filles et jeunes femmes ')+GA[3]:(x.s?'hommes ':'femmes ')+GA[x.i];
  if(ec)R.push([`L’écart le plus marqué : les ${qui(ec)}.`,`${n(ec.a)} ${ec.s?(ec.a>1?'licenciés':'licencié'):(ec.a>1?'licenciées':'licenciée')} en 2025. Au taux national, le département en compterait environ ${n(+ec.att.toPrecision(2))}.`]);
- // Marges de progression : des constats chiffrés, jamais de conseil au comité
+ // Ce que les chiffres font ressortir : des constats chiffrés, jamais de conseil au comité
  if(hasA&&!petit&&!sco){if(T[2]>=80&&T[3]<T[2]*.5)Q.push(['Adolescents :',`${n(T[2])} licenciés de 10 à 14 ans, ${n(T[3])} de 15 à 19 ans.${N&&(N.age[0][3]+N.age[1][3])<(N.age[0][2]+N.age[1][2])*.6?' La même baisse s’observe au niveau national.':''}`]);
   if(T[7]/nA>=.4&&c!='404')Q.push(['Renouvellement des générations :',`${n(T[7]/nA*100)} % des licenciés ont 65 ans ou plus.`])}
  if(ec&&!sco)Q.push([`${qui(ec)[0].toUpperCase()+qui(ec).slice(1)} :`,'c’est le groupe où l’écart avec le taux national est le plus grand.']);
@@ -121,7 +121,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  if(et.length&&!sco&&c!='245'){const nm=et.map(x=>esc(C[x.k].n)),li=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm.at(-1):nm[0];Q.push([`${li} :`,'au moins un équipement et des licenciés, mais aucun club affilié recensé (page 2).'])}
  if(!Q.length&&N&&hasA&&!petit&&!sco)Q.push(['Aucun écart important','avec les moyennes nationales n’apparaît dans ces chiffres.']);
  const LV=N?[['Yvelines',tx],['France',txF],...VOIS.map(([d,l])=>[l,N.dep[d]?N.dep[d][0]/N.dep[d][1]*1000:0])]:[];
- P.push(tuiles(K)+puces('À retenir',R)+`<section><h2>Évolution des licences dans les Yvelines</h2>${i0<0||i0==9?'<p>Une seule année est disponible.</p>':deux(W=>courbe(q,W))}</section>`+(N?`<section><h2>Licences pour 1 000 habitants en 2025</h2>${barres(LV,n1)}</section>`:'')+puces('Où sont les marges de progression ?',Q));
+ P.push(tuiles(K)+puces('À retenir',R)+`<section><h2>Évolution des licences dans les Yvelines</h2>${i0<0||i0==9?'<p>Une seule année est disponible.</p>':deux(W=>courbe(q,W))}</section>`+(N?`<section><h2>Licences pour 1 000 habitants en 2025</h2>${barres(LV,n1)}</section>`:'')+puces('Ce que les chiffres font ressortir',Q));
  // Page 2
  let p2='';
  if(hasA&&!petit){const tY=A.map((a,s)=>a.map((v,i)=>v/PY[s][i]*1000)),tN=N&&N.age.map((a,s)=>a.map((v,i)=>v/PF[s][i]*1000)),mx=Math.max(...tY.flat(),...(tN?tN.flat():[]))||1,b=(v,k)=>`<i><b class="${k}" style="width:${v/mx*78}%"></b><em${k=='gr'?' class="m"':''}>${n1(v)}</em></i>`;
