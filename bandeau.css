@@ -28,3 +28,7 @@
 #aide .corps{overflow:auto;padding:18px 28px 20px}#aide .corps>:first-child{margin-top:0}#aide p{max-width:none;margin:0 0 12px}#aide ul{margin:0 0 12px;padding-left:22px}#aide li{margin:0 0 6px}#aide a{color:var(--blue);font-weight:600}
 #aide .rep{display:inline-block;width:12px;height:12px;margin:0 1px 0 5px;vertical-align:-1px;box-shadow:0 0 0 1px var(--line)}#aide .rep.c{background:#cc3366;border-radius:2px}#aide .rep.e{background:#00509f;border-radius:50%}
 @media print{#aide{display:none!important}}
+/* Bas de page commun à toutes les pages, absent à l'impression. */
+.pied{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 28px;padding:8px 16px;border-top:1px solid var(--line);color:var(--ink);font:500 14px/1.4 Montserrat,system-ui,sans-serif}
+.pied a{display:inline-flex;align-items:center;min-height:44px;color:inherit}.pied a:hover{color:var(--blue)}
+@media print{.pied{display:none}}
