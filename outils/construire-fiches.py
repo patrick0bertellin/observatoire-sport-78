@@ -4,6 +4,7 @@ Lancer depuis la racine du dépôt : python3 outils/construire-fiches.py
 Les tableaux ci-dessous (équipements, disciplines, haut niveau) sont tenus à la main.
 """
 import json
+import os
 
 # Équipements retenus par fédération (types du recensement Data ES).
 DOJO = ["Dojo / Salle d'arts martiaux"]
@@ -293,6 +294,9 @@ def main():
                       "k": [[k, *v] for k, v in sorted(par.items())]}
         if c in hn:
             o["h"] = hn[c]
+        # logo fourni dans federations/<code>.webp ; sans fichier, la fiche n'affiche rien
+        if os.path.exists(f"federations/{c}.webp"):
+            o["i"] = 1
         feds[c] = o
     out = {"y": evo["y"], "pop": evo["pop"], "pa": evo["pa"], "communes": communes,
            "epci": [[e["n"], e["part"]] for e in d["epci"]], "sp": noms, "cl": annuaire, "f": feds}
