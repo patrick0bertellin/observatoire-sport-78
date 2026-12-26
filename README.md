@@ -20,6 +20,8 @@ Les sites web des clubs sont tenus à la main dans `outils/sites-clubs.csv` (ide
 
 Les styles et fonctions communs aux trois fiches sont dans `fiche.css` et `commun.js`. Le bandeau de toutes les pages est défini dans `bandeau.css`. `version.js` recharge une page restée ouverte quand une version plus récente est en ligne.
 
+Le bas de page (© CDOS 78, `mentions-legales.html`, `confidentialite.html`) est repris sur toutes les pages, avec son style dans `bandeau.css`. Mettre la politique de confidentialité à jour si le site appelle un nouveau service extérieur, enregistre autre chose dans le navigateur ou ajoute un formulaire.
+
 Fichiers : `index.html` (l'application) et `data.json` (les données préparées). Aucune base ni serveur : hébergement possible sur GitHub Pages.
 
 ## Sources
