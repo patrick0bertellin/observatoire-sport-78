@@ -89,7 +89,7 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
 .sbox{position:relative}.sbox svg{position:absolute;left:12px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:var(--blue);pointer-events:none}
 .sbox input{font-size:17px;min-height:52px;padding-left:44px;border:2px solid var(--blue);border-radius:8px}
 #qmsg{margin:6px 0 0;font-size:12.5px}
-.barb{width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:5px 0;cursor:pointer}.barb:hover,.barb[aria-expanded=true]{background:var(--soft)}.barb .t{white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-left:18px;text-indent:-18px}.barb .t::before{content:"";display:inline-block;width:6px;height:6px;margin:0 8px 2px 2px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}.barb[aria-expanded=true] .t{font-weight:700}.barb[aria-expanded=true] .t::before{transform:rotate(45deg)}
+.suite{margin-top:8px}.barb{width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:5px 0;cursor:pointer}.barb:hover,.barb[aria-expanded=true]{background:var(--soft)}.barb .t{white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-left:18px;text-indent:-18px}.barb .t::before{content:"";display:inline-block;width:6px;height:6px;margin:0 8px 2px 2px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}.barb[aria-expanded=true] .t{font-weight:700}.barb[aria-expanded=true] .t::before{transform:rotate(45deg)}
 .filtre{margin:2px 0 8px;scroll-margin:12px 0 260px}
 .sous{max-height:340px;overflow:auto;margin:0 0 8px;padding-left:10px;border-left:3px solid var(--acc)}
 .clm{background:#cc3366;border:2px solid #fff;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
@@ -109,8 +109,6 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
  <p class="aide">Choisissez un indicateur : plus une commune est foncée, plus sa valeur est élevée. Cliquez une commune pour ouvrir sa fiche.</p>
  <label>Échelle de la carte</label>
  <div class="seg" id="scale"><button aria-pressed="true" data-v="c">Communes</button><button aria-pressed="false" data-v="e">EPCI</button></div>
- <label for="bm">Fond de carte</label>
- <select id="bm"><option value="">Aucun (contours seuls)</option><option value="ign">Plan IGN</option><option value="osm" selected>OpenStreetMap</option><option value="ortho">Photographies aériennes IGN</option></select>
  <label for="ind">Indicateur cartographié</label>
  <select id="ind">
   <option value="lic100">Licences pour 100 habitants</option>
@@ -141,7 +139,7 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
  <p><b>Clubs.</b> INJEP – MEDES, recensement des clubs 2023 (clubs et établissements professionnels agréés), rattachés à la commune du siège.</p>
  <p><b>Population et territoires.</b> Population municipale INSEE et EPCI au 1er janvier 2026 (référentiel Etalab « découpage administratif » 6.1). Contours communaux simplifiés (france-geojson) ; les communes fusionnées (Fourqueux, Rocquencourt, Port-Villez) sont regroupées avec leur commune nouvelle.</p>
  <p><b>Intercommunalités à cheval.</b> Pour les EPCI qui débordent du département (Saint-Germain Boucles de Seine, Versailles Grand Parc, Cergy-Pontoise, Pays Houdanais), seule la partie yvelinoise est comptée.</p>
- <p><b>Classes de la carte.</b> Quintiles calculés sur les territoires affichés. Fonds de carte optionnels : Plan IGN et photographies aériennes (Géoplateforme IGN), OpenStreetMap. Ils ne s'affichent pas dans l'aperçu claude.ai, seulement sur la version hébergée.</p>
+ <p><b>Classes de la carte.</b> Quintiles calculés sur les territoires affichés. Fond de carte : © contributeurs OpenStreetMap.</p>
  </div>
 </div></section>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wt"><div class="wbox">
@@ -214,7 +212,7 @@ const RAMP=['#cce3fd','#84b9f3','#338ced','#1b64be','#0e3d7e'];
 // couleur calculée : la carte (canvas) ne comprend pas « light-dark() » dans tous les navigateurs
 const sonde=document.body.appendChild(document.createElement('i'));sonde.hidden=true;
 const css=n=>{sonde.style.color=`var(${n})`;return getComputedStyle(sonde).color};
-let BM={},D,map,polyLayer,clLayer,scale='c',sel=null;
+let D,map,polyLayer,clLayer,scale='c',sel=null;
 // nom sans accents, tirets ni majuscules, pour la recherche d'un territoire
 const cle=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 
@@ -238,9 +236,7 @@ function init(){
  // map
  map=L.map('map',{preferCanvas:true,zoomSnap:.25,attributionControl:true}).setView([48.82,1.85],9.5);
  map.attributionControl.setPrefix('').addAttribution('RES · INJEP · INSEE · Etalab');
- const W='https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&LAYER=';
- BM={ign:L.tileLayer(W+'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&FORMAT=image/png',{maxZoom:19,attribution:'© IGN Géoplateforme'}),osm:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© contributeurs OpenStreetMap'}),ortho:L.tileLayer(W+'ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image/jpeg',{maxZoom:19,attribution:'© IGN Géoplateforme'})};
- BM.osm.addTo(map);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© contributeurs OpenStreetMap'}).addTo(map);
  polyLayer=L.layerGroup().addTo(map);clLayer=L.layerGroup().addTo(map);
  const kp=[['p','habitants'],['eq','équipements'],['L','licences 2023'],['r','licences / 100 hab.'],['K','clubs']];
  const T=tot();$('#kpis').innerHTML=kp.map(([k,l])=>`<div class="kpi"><b>${k==='r'?f1(T.L/T.p*100):nf.format(T[k])}</b><span>${l}</span></div>`).join('');
@@ -265,7 +261,7 @@ function draw(){
  const cls=v=>{if(v==null||!isFinite(v))return -1;let k=0;while(k<br.length&&v>br[k])k++;return k};
  polyLayer.clearLayers();const line=css('--ink')||'#333';
  ST.forEach((o,i)=>{const v=vals[i],k=cls(v);const isSel=sel&&sel.t===scale&&sel.i===i;
-  const lay=L.geoJSON(o.ref.g,{style:{color:isSel?css('--acc'):line,weight:isSel?3:(scale==='e'?1.4:.5),opacity:isSel?1:.55,fillColor:ind==='none'||k<0?css('--map'):RAMP[k],fillOpacity:ind==='none'?0:($('#bm').value?.5:.78)}});
+  const lay=L.geoJSON(o.ref.g,{style:{color:isSel?css('--acc'):line,weight:isSel?3:(scale==='e'?1.4:.5),opacity:isSel?1:.55,fillColor:ind==='none'||k<0?css('--map'):RAMP[k],fillOpacity:ind==='none'?0:.5}});
   lay.bindTooltip(`<b>${esc(o.n)}</b><br>${esc(I.l)} : ${ind==='none'?'':(['lic','eq','pop'].includes(ind)?nf.format(v??0):f1(v))}`,{sticky:true});
   lay.on('click',()=>{sel={t:scale,i};draw();fiche()});polyLayer.addLayer(lay)});
  const fn=fedSel();
@@ -280,6 +276,7 @@ function bars(rows,max,color,unit){unit=unit||'';max=max||Math.max(1,...rows.map
 const filtre={cl:'',eq:''}; // texte tapé dans les filtres par discipline, gardé d'un territoire à l'autre
 // début de mot, sans accents ; « basket ball » trouve aussi « Basketball »
 const filtrer=(n,q)=>{const a=cle(n),b=cle(q);return !b||(' '+a).includes(' '+b)||a.replace(/ /g,'').startsWith(b.replace(/ /g,''))};
+const DIX=10,suite={cl:false,eq:false}; // dix premières disciplines, le reste à la demande
 let vuFiche='',discO=null; // discO : ligne dépliée dans la fiche, [liste, discipline]
 function fiche(){
  const T=tot();let o,idx,name,sub,ci;
@@ -302,7 +299,7 @@ function fiche(){
  <h3>10 premières fédérations <span class="u">(nombre de licences)</span></h3>${bars(topF,0,null,'licences')}
  <h3>Clubs par discipline <span class="u">(nombre de clubs, annuaire CNOSF)</span></h3><p class="muted" style="margin:0 0 6px">Cliquez une discipline pour voir ses clubs, ici et sur la carte. Un club qui propose plusieurs disciplines figure dans chacune.</p><input type="search" id="fcl" class="filtre" placeholder="Filtrer : judo, tennis…" aria-label="Filtrer les clubs par discipline" autocomplete="off" value="${esc(filtre.cl)}"><div class="bars" id="dcl" style="gap:0" aria-live="polite"></div>
  <h3>Équipements par discipline <span class="u">(nombre d'équipements)</span></h3><p class="muted" style="margin:0 0 6px">Cliquez une discipline pour voir ses équipements. Un gymnase qui accueille le basket et le handball figure dans les deux : ne pas additionner les lignes.</p><input type="search" id="feq" class="filtre" placeholder="Filtrer : judo, tennis…" aria-label="Filtrer les équipements par discipline" autocomplete="off" value="${esc(filtre.eq)}"><div class="bars" id="deq" style="gap:0" aria-live="polite"></div>`;
- const cible=sel?sel.t+sel.i:'';if(cible!==vuFiche){vuFiche=cible;discO=null}
+ const cible=sel?sel.t+sel.i:'';if(cible!==vuFiche){vuFiche=cible;discO=null;suite.cl=suite.eq=false}
  const situer=(x,pop,zoom)=>{map.setView([x[0],x[1]],zoom,{animate:false});L.popup().setLatLng([x[0],x[1]]).setContent(pop(x)).openOn(map);if(innerWidth<=1100)$('#map').scrollIntoView({behavior:'smooth',block:'center'})};
  // clubs et équipements par discipline : un clic sur une ligne la déplie et place son contenu sur la carte
  const grouper=(l,noms)=>{const m=new Map();l.forEach(x=>new Set(noms(x)).forEach(n=>{if(!m.has(n))m.set(n,[]);m.get(n).push(x)}));return [...m].sort((a,b)=>(a[0]===NR)-(b[0]===NR)||b[1].length-a[1].length||a[0].localeCompare(b[0],'fr'))};
@@ -310,8 +307,12 @@ function fiche(){
    point:c=>L.marker([c[0],c[1]],{icon:L.divIcon({className:'clm',iconSize:[14,14]}),title:c[4]})},
   eq:{g:grouper(lE,e=>e[12]?e[12].split('|').map(a=>libelle(court(a))):[NR]),coul:'var(--blue)',pop:eqPop,ligne:e=>`<b>${esc(e[5])}</b><br>${esc(D.typ[e[3]])}<br><span class="muted">${e[6]&&e[6]!==e[5]?esc(e[6])+' · ':''}${esc(D.communes[e[4]].n)}</span>`,
    point:e=>L.circleMarker([e[0],e[1]],{radius:6.5,color:'#fff',weight:1.5,fillColor:'#00509f',fillOpacity:1})}};
- const majDisc=()=>{clLayer.clearLayers();for(const t in G){const {coul,pop,ligne,point}=G[t],g=G[t].g.filter(x=>filtrer(x[0],filtre[t])),d=$('#d'+t),max=Math.max(1,...G[t].g.map(x=>x[1].length)),o=discO&&discO[0]===t?discO[1]:null;
+ const majDisc=()=>{clLayer.clearLayers();for(const t in G){const {coul,pop,ligne,point}=G[t],tout=G[t].g.filter(x=>filtrer(x[0],filtre[t])),g=suite[t]?tout:tout.slice(0,DIX),reste=tout.length-DIX,d=$('#d'+t),max=Math.max(1,...G[t].g.map(x=>x[1].length));
+  if(discO&&discO[0]===t&&!g.some(x=>x[0]===discO[1])){discO=null;map.closePopup()} // ligne dépliée devenue invisible
+  const o=discO&&discO[0]===t?discO[1]:null;
   d.innerHTML=g.map(([n,l])=>`<button class="bar barb" title="${esc(n)}" aria-expanded="${o===n}"><span class="t">${esc(n)}</span><span><span class="k" style="display:block;width:${(l.length/max*100).toFixed(1)}%;background:${coul}"></span></span><span class="v">${nf.format(l.length)}</span></button>${o===n?`<div class="eqlist sous">${l.map((x,i)=>`<button data-i="${i}">${ligne(x)}</button>`).join('')}</div>`:''}`).join('')||`<p class="muted">${G[t].g.length?'Aucune discipline ne correspond à « '+esc(filtre[t])+' » dans ce territoire.':'Aucun dans ce territoire.'}</p>`;
+  if(reste>0){d.insertAdjacentHTML('beforeend',`<button class="btn suite" aria-expanded="${suite[t]}">${suite[t]?'Réduire aux 10 premières':`Voir la suite (${reste} ${reste>1?'autres disciplines':'autre discipline'})`}</button>`);
+   d.querySelector('.suite').addEventListener('click',()=>{suite[t]=!suite[t];majDisc();if(suite[t])d.querySelectorAll('.barb')[DIX].focus({preventScroll:true});else{const b=d.querySelector('.suite');b.focus({preventScroll:true});b.scrollIntoView({block:'center'})}})}
   d.querySelectorAll('.barb').forEach((b,i)=>b.addEventListener('click',()=>{const f=$('#fiche'),y=b.getBoundingClientRect().top;discO=o===g[i][0]?null:[t,g[i][0]];map.closePopup();majDisc();
    const ici=d.querySelectorAll('.barb')[i],dy=ici.getBoundingClientRect().top-y;ici.focus({preventScroll:true});(f.scrollHeight>f.clientHeight+1?f:document.scrollingElement).scrollTop+=dy; // la ligne cliquée reste sous la souris
    if(discO)map.fitBounds(g[i][1].map(x=>[x[0],x[1]]),{padding:[40,40],maxZoom:14})}));
@@ -319,7 +320,7 @@ function fiche(){
   d.querySelectorAll('.sous button').forEach(b=>b.addEventListener('click',()=>situer(l[+b.dataset.i],pop,16)));
   l.forEach(x=>clLayer.addLayer(point(x).bindPopup(()=>pop(x))))}};
  majDisc();
- for(const t in G){const q=$('#f'+t);q.addEventListener('input',()=>{filtre[t]=q.value.trim();if(discO&&discO[0]===t&&!filtrer(discO[1],filtre[t])){discO=null;map.closePopup()}majDisc();q.scrollIntoView({block:'nearest'})})}
+ for(const t in G){const q=$('#f'+t);q.addEventListener('input',()=>{filtre[t]=q.value.trim();majDisc();q.scrollIntoView({block:'nearest'})})}
  $('#back')?.addEventListener('click',()=>{sel=null;draw();vue()});
  if(document.activeElement!==$('#q'))$('#q').value=sel?name:'';
  if(sel){const g=L.geoJSON(o.g).getBounds();map.fitBounds(g,{padding:[30,30],maxZoom:13})}
@@ -327,7 +328,6 @@ function fiche(){
 function bind(){
  $('#scale').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{scale=b.dataset.v;$('#scale').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));sel=null;draw()}));
  ['#ind','#fed'].forEach(s=>$(s).addEventListener('change',draw));
- $('#bm').addEventListener('change',()=>{Object.values(BM).forEach(l=>map.removeLayer(l));const v=$('#bm').value;if(v)BM[v].addTo(map).bringToBack();draw()});
  const lieu=v=>{const nm=x=>cle(x.n),C=D.communes,E=D.epci;for(const [t,l,f] of [['c',C,x=>nm(x)===v],['e',E,x=>nm(x)===v],['c',C,x=>nm(x).startsWith(v)],['e',E,x=>nm(x).includes(v)],['c',C,x=>nm(x).includes(v)]]){const i=l.findIndex(f);if(i>=0)return{t,i}}};
  {const q=$('#q'),msg=$('#qmsg'),aide=msg.textContent;
   const go=()=>{const v=cle(q.value);if(!v)return;const f=lieu(v);if(!f){msg.textContent='Aucune commune ni intercommunalité ne correspond à « '+q.value+' ».';return}
