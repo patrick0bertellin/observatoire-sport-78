@@ -70,11 +70,6 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
 :root[data-theme=dark] .wbrand div{color:#fff}
 .wbody .wh{font-size:17px;margin:22px 0 10px}.pas{margin:0 0 12px;padding-left:22px}.pas li{margin:0 0 6px}
 .docs button{font:inherit;text-align:left;background:none;cursor:pointer}.docs{display:grid;gap:12px}.docs :is(a,button){display:block;padding:12px 14px;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none}.docs :is(a,button):hover{border-color:var(--acc)}.docs b{display:block;color:var(--blue)}.docs span{font-size:13px;color:var(--mut)}
-/* fenêtre d'aide */
-#aide{border:0;padding:0;margin:auto}#aide:not([open]){display:none}#aide::backdrop{background:rgba(15,22,49,.55)}
-.atop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 28px;border-bottom:1px solid var(--line)}.atop h2{font-size:22px;color:var(--ink)}
-#aide .wbody{padding-top:4px}#aide h3{font-size:17px;color:var(--blue);margin:22px 0 8px}#aide .wbody a{color:var(--blue);font-weight:600}
-.rep{display:inline-block;width:12px;height:12px;margin:0 1px 0 5px;vertical-align:-1px;box-shadow:0 0 0 1px var(--line)}.rep.c{background:#cc3366;border-radius:2px}.rep.e{background:#00509f;border-radius:50%}
 .wfoot{border-top:1px solid var(--line);padding:12px 24px}
 .sw{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:15px;min-height:44px}
 .sw input{appearance:none;width:40px;height:22px;border-radius:11px;background:var(--line);position:relative;cursor:pointer;margin:0;flex:none}
@@ -103,7 +98,7 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
 @media(max-width:700px){header .tile{width:64px;height:64px}header .logo{height:56px}main{grid-template-columns:1fr}#map{height:62vh;order:-1}aside{max-height:none;border-right:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="bandeau.css?v=3">
+<link rel="stylesheet" href="bandeau.css?v=4">
 <script src="version.js" defer></script>
 </head>
 <body>
@@ -202,12 +197,12 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
 </div>
 <div class="wfoot"><label class="sw"><input type="checkbox" id="nomore"> Ne plus afficher au démarrage</label></div>
 </div></div>
-<dialog id="aide" class="wbox" aria-labelledby="at">
-<div class="atop"><h2 id="at">Aide</h2><button class="wclose" id="aclose" aria-label="Fermer l'aide">×</button></div>
-<div class="wbody" tabindex="-1">
+<dialog id="aide" aria-labelledby="at">
+<div class="haut"><h2 id="at">Aide</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
+<div class="corps" tabindex="-1">
 <h3>Indicateur cartographié</h3>
 <p>Ce menu choisit ce que la carte compare&nbsp;: licences, part de femmes ou de jeunes, équipements, clubs ou population.</p>
-<ul class="pas">
+<ul>
 <li><b>Couleurs&nbsp;:</b> les territoires sont répartis en cinq groupes de taille proche. Plus la teinte est foncée, plus la valeur est élevée. Les nombres sous la légende sont les limites de ces groupes.</li>
 <li><b>«&nbsp;Pour 100&nbsp;» ou «&nbsp;pour 10 000 habitants&nbsp;»&nbsp;:</b> ces indicateurs permettent de comparer une petite commune et une grande. Les nombres simples donnent le volume.</li>
 <li><b>Communes ou EPCI&nbsp;:</b> ce bouton passe des communes aux intercommunalités.</li>
@@ -216,7 +211,7 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
 <p>Une licence est comptée dans la commune où habite le licencié, pas dans celle de son club.</p>
 <h3>Clubs par discipline</h3>
 <p>Cette liste se trouve dans la fiche du territoire, à droite de la carte ou en dessous sur téléphone. Elle porte sur tout le département, ou sur la commune ou l'EPCI que vous avez choisi.</p>
-<ul class="pas">
+<ul>
 <li><b>Trouver une discipline&nbsp;:</b> tapez son nom dans le filtre, ou cliquez sur «&nbsp;Voir la suite&nbsp;» après les dix premières.</li>
 <li><b>Afficher sur la carte&nbsp;:</b> cliquez sur la discipline. Ses clubs apparaissent en liste et sur la carte, avec un carré rose<span class="rep c"></span>. Un second clic les retire.</li>
 <li><b>Situer un club&nbsp;:</b> cliquez sur son nom dans la liste. La carte se centre sur lui et affiche son adresse et ses disciplines.</li>
@@ -232,6 +227,7 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
 <p>Cette page montre les licences des Yvelinois de 2016 à 2025, au total ou pour une fédération. Vous pouvez comparer deux fédérations, passer du nombre de licences au taux pour 100 habitants, lire la pyramide des âges et trier la liste des fédérations. Les années 2016 à 2021 sont en partie estimées.</p>
 <p><a href="evolution.html">Ouvrir l'évolution des licences</a></p>
 </div></dialog>
+<script src="aide.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -380,9 +376,6 @@ $('#about').addEventListener('click',openW);$('#wclose').addEventListener('click
 W.addEventListener('click',e=>{if(e.target===W)closeW()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeW()});
 $('#nomore').addEventListener('change',e=>{try{localStorage.setItem(KEY,e.target.checked?'1':'0')}catch(x){}});
 W.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()=>{W.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));W.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)}));
-{const A=$('#aide'),corps=A.querySelector('.wbody');
- $('#baide').addEventListener('click',()=>{A.showModal();corps.scrollTop=0});$('#aclose').addEventListener('click',()=>A.close());
- A.addEventListener('click',e=>{if(e.target===A)A.close()})}
 if(!hide)openW();
 load().then(d=>{D=d;init()}).catch(e=>{const l=$('#load');if(l)l.textContent='Impossible de charger les données : '+e.message});
 }

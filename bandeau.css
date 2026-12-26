@@ -15,3 +15,12 @@
 /* Notes de méthode (« Sources et méthode », « Comment lire ces chiffres ») : même taille de titre et de texte. */
 .methode.methode h2{font-size:18px;line-height:1.2}
 .methode.methode :is(p,.src){font-size:13px;line-height:1.5}
+/* Fenêtre « Aide » (ouverte par aide.js). */
+#aide{box-sizing:border-box;width:min(800px,calc(100% - 32px));max-width:none;max-height:calc(100vh - 32px);margin:auto;padding:0;border:0;border-radius:8px;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.55 Montserrat,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#aide[open]{display:flex}#aide::backdrop{background:rgba(15,22,49,.55)}
+#aide .haut{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 28px;border-bottom:1px solid var(--line)}
+#aide h2{margin:0;font-size:22px;font-weight:800;line-height:1.1;color:var(--ink)}#aide h3{margin:22px 0 8px;font-size:17px;font-weight:700;line-height:1.1;color:var(--blue)}
+#aclose{width:44px;height:44px;border:0;border-radius:6px;background:none;color:var(--mut);font-size:28px;line-height:1;cursor:pointer}
+#aide .corps{overflow:auto;padding:18px 28px 20px}#aide .corps>:first-child{margin-top:0}#aide p{margin:0 0 12px}#aide ul{margin:0 0 12px;padding-left:22px}#aide li{margin:0 0 6px}#aide a{color:var(--blue);font-weight:600}
+#aide .rep{display:inline-block;width:12px;height:12px;margin:0 1px 0 5px;vertical-align:-1px;box-shadow:0 0 0 1px var(--line)}#aide .rep.c{background:#cc3366;border-radius:2px}#aide .rep.e{background:#00509f;border-radius:50%}
+@media print{#aide{display:none!important}}

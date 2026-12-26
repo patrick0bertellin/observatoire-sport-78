@@ -39,13 +39,43 @@ svg{display:block;width:100%}svg text{fill:var(--mut);font:500 11px Montserrat,s
 .pg>header,.pg+.pg>header{display:flex;background:var(--head);color:#fff;padding:2mm 4mm;gap:4mm}.pg>header .tile{display:grid;width:14mm;height:14mm}.pg>header .tile img{height:12.5mm}.pg>header u{display:block;margin-left:auto;text-decoration:none}.pg>header p{color:#fff;margin-top:.1em}.pg>header h1,.pg>header .h1{font-size:16pt}
 .pg:has(.tb)>main{font-size:.93em}.pg:has(.tb) section{margin-bottom:3.5mm}
 .pg>main{padding:4mm 0 0}section{margin-bottom:5mm;break-inside:avoid}main>:last-child{margin-bottom:0}.k{gap:4mm;margin-bottom:4mm}.two{gap:7mm}.tw{overflow:visible}.a{padding:3mm 4mm}li{margin-bottom:.35em}td,th{padding:.28em .3em}h2.big{margin-bottom:.45em}}
-</style><link rel="stylesheet" href="bandeau.css?v=3">
+</style><link rel="stylesheet" href="bandeau.css?v=4">
 <script src="version.js" defer></script>
 </head><body>
-<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a></div></nav>
+<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
 <div class="ctl"><label for="fed">Choisir une fédération<select id="fed"></select></label><button class="btn" id="imp">Imprimer la fiche</button></div>
 <div id="av" role="status"></div>
 <div id="out" aria-live="polite"></div>
+<dialog id="aide" aria-labelledby="at">
+<div class="haut"><h2 id="at">Aide&nbsp;: lire la fiche</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
+<div class="corps" tabindex="-1">
+<p>Choisissez une fédération dans le menu&nbsp;: la fiche se met à jour. «&nbsp;Imprimer la fiche&nbsp;» permet aussi de l'enregistrer en PDF. Certaines parties manquent quand les données n'existent pas pour la fédération choisie.</p>
+<h3>Les chiffres du haut</h3>
+<ul>
+<li><b>Licences&nbsp;:</b> nombre de licences en 2025 et rang de la fédération dans le département. Une personne inscrite dans deux fédérations compte deux fois.</li>
+<li><b>Pour 1 000 habitants&nbsp;:</b> ce taux permet de comparer les Yvelines à la France, malgré des populations différentes.</li>
+<li><b>Licences féminines et clubs&nbsp;:</b> part des femmes, nombre de clubs et nombre moyen de licences par club, avec la valeur nationale.</li>
+</ul>
+<p>Une licence est comptée là où habite le licencié, ou à défaut à l'adresse du club.</p>
+<h3>À retenir</h3>
+<p>Ces phrases sont écrites automatiquement à partir des chiffres. «&nbsp;Un département fort&nbsp;» signifie que les Yvelines sont dans le premier quart des départements de métropole pour les licences rapportées à la population. En dessous de 100 licences, la fiche signale que les comparaisons sont fragiles.</p>
+<h3>Évolution et comparaison</h3>
+<p>La courbe montre les licences de 2016 à 2025&nbsp;; les années 2016 à 2021 sont en partie estimées. Les barres comparent le taux des Yvelines à celui de la France et de quatre départements voisins.</p>
+<h3>Ce que les chiffres font ressortir</h3>
+<p>Cet encadré relève les écarts les plus visibles&nbsp;: adolescents, licenciés de 65 ans ou plus, groupe d'âge le plus éloigné du taux national, part des femmes, communes qui ont un équipement et des licenciés mais pas de club affilié. Ce sont des constats, sans recommandation.</p>
+<h3>Âges et territoires</h3>
+<ul>
+<li><b>Selon l'âge&nbsp;:</b> licences pour 1 000 habitants de chaque tranche d'âge, en bleu pour les Yvelines et en gris pour la France.</li>
+<li><b>Par intercommunalité&nbsp;:</b> licences, clubs et équipements de chaque territoire. Les licences et les clubs datent de 2023.</li>
+<li><b>Communes sans club affilié&nbsp;:</b> communes d'au moins 5 licences où le recensement de 2023 ne compte aucun club. La colonne «&nbsp;À vérifier&nbsp;» indique si l'annuaire du CNOSF y signale un club, ou s'il existe un équipement.</li>
+</ul>
+<h3>Équipements</h3>
+<p>Cette partie donne le nombre d'équipements recensés, leur ancienneté, la part qui appartient aux communes et le nombre de licences par équipement. Plus ce dernier nombre est élevé, plus les licenciés sont nombreux pour chaque équipement. Un même équipement peut servir à plusieurs disciplines.</p>
+<h3>Haut niveau</h3>
+<p>Il s'agit des sportifs inscrits sur les listes du ministère des Sports, par année et par catégorie. La fiche donne des nombres et ne cite aucun nom.</p>
+<p>Les sources et les précautions de lecture figurent en bas de la fiche.</p>
+</div></dialog>
+<script src="aide.js"></script>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const n=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}),n1=x=>n(x,x<.095?2:1);
