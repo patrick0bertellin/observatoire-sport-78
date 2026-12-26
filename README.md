@@ -12,6 +12,8 @@ La page `evolution.html` retrace les licences annuelles du département de 2016 
 
 La page `fiche.html` donne une fiche imprimable par fédération (`fiche.html?f=117` pour le judo) : licences, âges, clubs, communes, équipements et haut niveau. La page « Les clubs » donne des moyennes et le détail par commune (aucune source publique ne donne l’effectif de chaque club) ; la liste des clubs vient de l’annuaire du CNOSF, classé par discipline. Elle lit `fiches.json`, construit à partir de `data.json` et `evolution.html` par `python3 outils/construire-fiches.py`, et interroge en direct l'API publique data.sports.gouv.fr pour les comparaisons nationales et les clubs. Relancer le script après toute mise à jour de ces deux fichiers. Les relevés du haut niveau et des équipements hors Yvelines sont dans le script.
 
+Les logos des fédérations sont dans `federations/<code>.webp` (98 sur 109, relevés dans l’annuaire du CNOSF le 26 décembre 2026, propriété de chaque fédération). Pour en ajouter ou en retirer un, modifier ce dossier puis relancer le script. Sans fichier, la fiche n’affiche pas de logo.
+
 Le bandeau des trois pages est défini dans `bandeau.css`. `version.js` recharge une page restée ouverte quand une version plus récente est en ligne.
 
 Fichiers : `index.html` (l'application) et `data.json` (les données préparées). Aucune base ni serveur : hébergement possible sur GitHub Pages.

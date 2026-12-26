@@ -198,7 +198,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
   p2+=te}
  const h=q.h,H0=h&&!sum(h[0]);
  if(H0)p2+=`<section><h2>Haut niveau</h2><p>Aucun sportif des Yvelines ne figure sur les listes ministérielles de cette fédération de 2016 à 2026. La France en compte ${n(sum(h[3]))} en 2026.</p></section>`;
- const src=`<p class="note"><b>Sources :</b> INJEP – MEDES, recensement des licences et des clubs, via Data.Sports (2025, consulté en direct) et fichiers communaux 2023 ; INSEE pour la population ; annuaire « Mon club près de chez moi » du CNOSF${eq?' ; recensement des équipements sportifs (Data ES), décembre 2026':''}${h?' ; listes ministérielles des sportifs de haut niveau, relevées le 25 décembre 2026':''}. <b>Lecture :</b> une licence est comptée au lieu de résidence, ou à défaut à l’adresse du club ; un club est compté à l’adresse de son siège. Les années 2016 à 2021 sont en partie estimées. Document de travail du CDOS 78.</p>`;
+ const src=`<p class="note"><b>Sources :</b> INJEP – MEDES, recensement des licences et des clubs, via Data.Sports (2025, consulté en direct) et fichiers communaux 2023 ; INSEE pour la population ; annuaire « Mon club près de chez moi » du CNOSF${eq?' ; recensement des équipements sportifs (Data ES), décembre 2026':''}${h?' ; listes ministérielles des sportifs de haut niveau, relevées le 25 décembre 2026':''}. <b>Lecture :</b> une licence est comptée au lieu de résidence, ou à défaut à l’adresse du club ; un club est compté à l’adresse de son siège. Les années 2016 à 2021 sont en partie estimées.${q.i?' Le logo est la propriété de la fédération.':''} Document de travail du CDOS 78.</p>`;
  if(p2ok)P.push(p2);
  if(aC)P.push(clubs());
  // Page 3 : équipements
