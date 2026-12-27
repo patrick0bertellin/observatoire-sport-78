@@ -30,4 +30,4 @@ Fichiers : `index.html` (l'application) et `data.json` (les données préparées
 - INJEP : données géocodées licences et clubs 2023 (data.gouv.fr)
 - Population municipale et EPCI au 1er janvier 2026 : `@etalab/decoupage-administratif` 6.1
 - Contours communaux : gregoiredavid/france-geojson (simplifiés)
-- Fond de carte : OpenStreetMap
+- Fond de carte (carte et fiches commune, EPCI et club) : OpenStreetMap

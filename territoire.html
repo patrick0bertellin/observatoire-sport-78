@@ -3,7 +3,7 @@
 <title>Fiche commune ou EPCI, Yvelines</title>
 <meta name="description" content="Pour chaque commune et chaque intercommunalité des Yvelines, une fiche imprimable sur le sport : licences, fédérations, âges, clubs et équipements.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fiche.css?v=1">
+<link rel="stylesheet" href="fiche.css?v=2">
 <link rel="stylesheet" href="bandeau.css?v=6">
 <script src="version.js" defer></script>
 </head><body>
@@ -43,7 +43,7 @@
 <p>L'ancienneté est celle de la mise en service&nbsp;: une rénovation n'y apparaît pas toujours. Les données sont déclaratives, une salle ou des travaux peuvent manquer.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=1"></script>
+<script src="commun.js?v=2"></script>
 <script>
 const RAMP=['#cce3fd','#84b9f3','#338ced','#1b64be','#0e3d7e'];
 const PER=[['Avant 1945','Avant 1945'],['1945-1964','1945 à 1964'],['1965-1974','1965 à 1974'],['1975-1984','1975 à 1984'],['1985-1994','1985 à 1994'],['1995-2004','1995 à 2004'],['A partir de 2005','Depuis 2005'],['Non renseigné','Date inconnue']];
@@ -117,11 +117,11 @@ function fiche(ter){const com=ter.t=='c',o=com?T.communes[ter.i]:T.epci[ter.i],M
   p5+=`<div class="two"><section><h2>Mise en service</h2>${barres(PER.filter(([k])=>pe[k]).map(([k,l])=>[l,pe[k]]),n,'',1)}</section><section><h2>Propriétaires</h2>${barres(pr.slice(0,7).map(([k,v])=>[esc(k.replace('Etablissement','Établissement').replace('Etat','État')),v]),n,'',1)}</section></div>`;
   const li=[...Q].sort((a,b)=>T.communes[a[4]].n.localeCompare(T.communes[b[4]].n,'fr')||a[5].localeCompare(b[5],'fr'));
   p5+=`<div class="ann"><details><summary>Afficher ${nQ>1?`les ${n(nQ)} équipements`:'l’équipement'}</summary>${tab('',[...(com?[]:['Commune']),'Lieu','Type','Mise en service'],li.map(e=>[...(com?[]:[esc(T.communes[e[4]].n)]),esc(e[5]),esc(T.typ[e[3]]),esc(PER.find(p=>p[0]==T.per[e[9]])[1])]))}</details></div>`}
- P.push(p5+`<p class="note"><b>Sources :</b> INJEP – MEDES, licences et clubs par commune, 2023 ; annuaire « Mon club près de chez moi » du CNOSF et recensement des équipements sportifs (Data ES), décembre 2026 ; population municipale (Insee) et intercommunalités au 1<sup>er</sup> janvier 2026. <b>Lecture :</b> les taux rapportent les licences de 2023 à la population du référentiel 2026. Les équipements sont déclarés par leurs propriétaires : une salle ou des travaux peuvent manquer.${!com&&o.part?' Cette intercommunalité s’étend sur un autre département : seules ses communes des Yvelines sont comptées.':''} Document de travail du CDOS 78.</p>`);
+ P.push(p5+`<p class="note"><b>Sources :</b> INJEP – MEDES, licences et clubs par commune, 2023 ; annuaire « Mon club près de chez moi » du CNOSF et recensement des équipements sportifs (Data ES), décembre 2026 ; population municipale (Insee) et intercommunalités au 1<sup>er</sup> janvier 2026. <b>Lecture :</b> les taux rapportent les licences de 2023 à la population du référentiel 2026. Les équipements sont déclarés par leurs propriétaires : une salle ou des travaux peuvent manquer.${!com&&o.part?' Cette intercommunalité s’étend sur un autre département : seules ses communes des Yvelines sont comptées.':''} Fond de carte : © contributeurs OpenStreetMap. Document de travail du CDOS 78.</p>`);
  return pages(P,esc(nom),(com?`Commune, ${E.m.length>1||E.part?lienE(E):''}`:`Intercommunalité, ${pl(M.length,'commune','communes')}${o.part?' des Yvelines':''}`)+`, ${edition()}`)}
 
 const trouve=(t,c)=>{const i=(t=='c'?T.communes:T.epci).findIndex(x=>x.c==c);return i<0?null:{t,i}};
-function show(ter){const o=(ter.t=='c'?T.communes:T.epci)[ter.i];$('ter').value=ter.t+o.c;document.title=`${propre(o.n)}, fiche sport`;$('out').innerHTML=fiche(ter)}
+function show(ter){const o=(ter.t=='c'?T.communes:T.epci)[ter.i];$('ter').value=ter.t+o.c;document.title=`${propre(o.n)}, fiche sport`;$('out').innerHTML=fiche(ter);fonds()}
 const lireAdresse=()=>{const u=new URLSearchParams(location.search);return u.get('c')&&trouve('c',u.get('c'))||u.get('e')&&trouve('e',u.get('e'))||{t:'c',i:T.communes.reduce((m,c,i)=>c.p>T.communes[m].p?i:m,0)}};
 charger().then(()=>{Y=total(T.communes);
  const opt=(t,L)=>[...L].sort((a,b)=>court(a.n).localeCompare(court(b.n),'fr')).map(x=>`<option value="${t}${x.c}">${esc(propre(x.n))}</option>`).join('');

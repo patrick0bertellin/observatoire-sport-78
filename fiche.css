@@ -45,6 +45,9 @@ details summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px
 .two .r{grid-template-columns:8.6em minmax(0,1fr) 3.4em}
 .carte{border:1px solid var(--line);background:var(--zone)}.carte .com{stroke:var(--mut);stroke-width:.7;fill:var(--bg)}.carte a:hover .com{stroke:var(--acc);stroke-width:2}.carte .ici{fill:light-dark(#e3edf9,#24365f);stroke:var(--blue);stroke-width:2}
 svg.carte text{fill:var(--ink);font-weight:600;font-size:11px;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+/* Avec le fond OpenStreetMap, toujours clair : communes transparentes, noms déjà sur le fond. */
+.carte .att{display:none}.osm{color-scheme:light}.osm .att{display:inline}.osm .att rect{fill:#fff;fill-opacity:.85}svg.osm .att text{font-size:10px;font-weight:500;stroke:none;fill:#1c274c;pointer-events:auto}
+.osm .com{fill:transparent;stroke:#5b6470;stroke-opacity:.6}.osm .ici{stroke-opacity:1;fill:#00509f14;stroke:#00509f;stroke-width:2.5}.osm .dans{fill-opacity:.8;stroke-opacity:1;stroke:#fff;stroke-width:1.2}.osm:not(:has(.dans)) .noms{display:none}
 .pv{fill:#f2a600;stroke:#1c274c;stroke-width:.8}.pe{fill:#00509f;stroke:#fff;stroke-width:.8}.pc{fill:#cc3366;stroke:#fff;stroke-width:.8}
 .leg{display:flex;flex-wrap:wrap;gap:.2em 1.2em;margin:.5em 0 0;font-size:.84em;color:var(--mut)}.leg i{display:inline-block;width:.8em;height:.8em;margin-right:.4em;vertical-align:-.05em}
 .cher{position:relative;flex:1 1 280px;max-width:460px}.cher label{max-width:none}
