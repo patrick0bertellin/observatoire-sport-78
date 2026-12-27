@@ -47,7 +47,8 @@
 <p>Les sources et les précautions de lecture figurent en bas de la fiche.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=2"></script>
+<script src="complements.js?v=1"></script>
+<script src="commun.js?v=3"></script>
 <script>
 const API='https://data.sports.gouv.fr/api/explore/v2.1/catalog/datasets/',VOIS=[['77','Seine-et-Marne'],['91','Essonne'],['92','Hauts-de-Seine'],['95','Val-d’Oise']];
 // Tranches d'âge affichées, et regroupement des 17 tranches de cinq ans du recensement.
@@ -186,8 +187,8 @@ async function show(c){cur=c;$('fed').value=c;document.title=`${D.f[c].n}, fiche
  if(cur!=c)return;$('out').innerHTML=fiche(c,N);await Promise.all([...document.querySelectorAll('.lf img')].map(i=>i.decode().catch(()=>{})));if(cur!=c)return;$('imp').disabled=false;$('av').textContent='';
  if(!N){$('av').innerHTML='Data.Sports ne répond pas. Les comparaisons avec la France et le nombre de clubs manquent sur cette fiche. <button class="btn">Réessayer</button>';$('av').firstElementChild.onclick=()=>show(c)}}
 const G=[['Olympique','Fédérations olympiques'],['Délégataire non-olympique','Autres fédérations de discipline'],['Affinitaire','Fédérations affinitaires et multisports'],['Scolaire','Scolaire et universitaire'],['Para-sport','Para-sport']];
-fetch('fiches.json').then(r=>r.json()).then(d=>{D=d;
+fetch('fiches.json').then(r=>r.json()).then(async d=>{D=d;await completer(null,D);
  $('fed').innerHTML=G.map(([g,l])=>`<optgroup label="${l}">${Object.entries(D.f).filter(([,q])=>q.g==g).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')).map(([c,q])=>`<option value="${c}">${esc(q.n)}</option>`).join('')}</optgroup>`).join('');
  const u=new URLSearchParams(location.search).get('f');show(D.f[u]?u:'111')}).catch(()=>{$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
 $('fed').onchange=e=>{history.replaceState(null,'','?f='+e.target.value);show(e.target.value)};
-</script><script src="pdf/pdf.js?v=1"></script></body></html>
+</script><script src="pdf/pdf.js?v=2"></script></body></html>

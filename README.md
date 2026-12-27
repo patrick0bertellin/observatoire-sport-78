@@ -18,6 +18,31 @@ La page `territoire.html` donne une fiche téléchargeable en PDF par commune (`
 
 Les sites web des clubs sont tenus à la main dans `outils/sites-clubs.csv` (identifiant de l’annuaire, adresse, source) : l’annuaire du CNOSF ne les donne pas. Ils viennent du Journal officiel des associations, du répertoire national des associations (seulement si l’association autorise la publication) et d’OpenStreetMap (© contributeurs OpenStreetMap, ODbL), et ont été ouverts un par un le 26 décembre 2026. Pour en ajouter un, compléter le fichier puis relancer `python3 outils/construire-fiches.py`.
 
+## Informations transmises par les clubs
+
+`completer.html?c=<identifiant>` (sans identifiant : club absent de l’atlas) prépare un e-mail que le club envoie au CDOS 78. Le site n’envoie et n’enregistre rien. L’adresse qui reçoit les demandes est la constante `CDOS` de cette page.
+
+Rien ne paraît sans l’accord du CDOS 78. Pour publier une demande : vérifier que l’expéditeur représente bien le club et que le site web s’ouvre, puis ajouter une entrée à `complements.json`, sans jamais y mettre le nom de l’expéditeur ni sa remarque (le dépôt est public). `complements.js` l’applique à la carte et aux fiches, sans relancer de script.
+
+```json
+{
+  "127599": {
+    "date": "2026-12-28",
+    "site": "https://exemple.fr/",
+    "email": "contact@exemple.fr",
+    "tel": "01 00 00 00 00",
+    "creneaux": ["Mardi 18 h à 19 h 30, enfants, dojo municipal"],
+    "handicap": "Oui, handicap moteur, salle accessible"
+  }
+}
+```
+
+Champs possibles, tous facultatifs : `date` (vérification par le CDOS 78), `nom`, `adresse`, `commune` (nom exact), `lat` et `lon` (à changer avec l’adresse), `disciplines` (liste complète, qui remplace l’ancienne), `site`, `email`, `tel`, `creneaux`, `handicap`. Pour un club absent de l’annuaire, choisir un identifiant `cdos-1`, `cdos-2`… et remplir au moins `nom`, `adresse`, `commune`, `lat`, `lon` et `disciplines`. Une entrée incorrecte est ignorée et signalée dans la console du navigateur. Pour retirer un site web venu de `outils/sites-clubs.csv`, modifier ce fichier.
+
+`kit-club.html?c=<identifiant>` donne le QR code, le lien et une affichette PDF. Ces QR codes seront imprimés : ne changer ni l’adresse `club.html?c=…`, ni l’identifiant d’un club. Bibliothèque : `qr/qrcode.js`, qrcode-generator 2.0.4 de Kazuhiko Arase (licence MIT).
+
+## Fichiers communs
+
 Les styles et fonctions communs aux trois fiches sont dans `fiche.css` et `commun.js`. Le bandeau de toutes les pages est défini dans `bandeau.css`. `version.js` recharge une page restée ouverte quand une version plus récente est en ligne.
 
 Le bas de page (© CDOS 78, `mentions-legales.html`, `confidentialite.html`) est repris sur toutes les pages, avec son style dans `bandeau.css`. Mettre la politique de confidentialité à jour si le site appelle un nouveau service extérieur, enregistre autre chose dans le navigateur ou ajoute un formulaire.

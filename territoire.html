@@ -43,7 +43,8 @@
 <p>L'ancienneté est celle de la mise en service&nbsp;: une rénovation n'y apparaît pas toujours. Les données sont déclaratives, une salle ou des travaux peuvent manquer.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=2"></script>
+<script src="complements.js?v=1"></script>
+<script src="commun.js?v=3"></script>
 <script>
 const RAMP=['#cce3fd','#84b9f3','#338ced','#1b64be','#0e3d7e'];
 const PER=[['Avant 1945','Avant 1945'],['1945-1964','1945 à 1964'],['1965-1974','1965 à 1974'],['1975-1984','1975 à 1984'],['1985-1994','1985 à 1994'],['1995-2004','1995 à 2004'],['A partir de 2005','Depuis 2005'],['Non renseigné','Date inconnue']];
@@ -128,4 +129,4 @@ charger().then(()=>{Y=total(T.communes);
  $('ter').innerHTML=`<optgroup label="Intercommunalités (EPCI)">${opt('e',T.epci)}</optgroup><optgroup label="Communes">${opt('c',T.communes)}</optgroup>`;
  $('av').textContent='';show(lireAdresse())}).catch(e=>{console.error(e);$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
 $('ter').onchange=e=>{const v=e.target.value;history.replaceState(null,'','?'+v[0]+'='+v.slice(1));show(trouve(v[0],v.slice(1)))};
-</script><script src="pdf/pdf.js?v=1"></script></body></html>
+</script><script src="pdf/pdf.js?v=2"></script></body></html>

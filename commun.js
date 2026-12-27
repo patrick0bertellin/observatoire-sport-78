@@ -15,6 +15,8 @@ const propre=x=>x.replace(/ \((CAVGP|CCPH)\)/,'').replace('Coeur','Cœur'),court
 // Données des fiches commune, EPCI et club : T = data.json (carte), D = fiches.json (fédérations).
 let T,D;
 async function charger(){[T,D]=await Promise.all(['data.json','fiches.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})));
+ // informations des clubs validées par le CDOS 78 (complements.js), par identifiant de club
+ T.cpl=window.completer?await completer(T,D):{};
  // fédérations de data.json : [code de la fiche, nom]. La danse change de code en 2025.
  T.F=T.feds.map(([c,x])=>{c=c=='139'?'219':c;return [c,D.f[c]?D.f[c].n:x.replace(/^(FF|F) (de la |de l'|des |du |de |d'|d’)?/,'').replace(/^./,a=>a.toUpperCase()),D.f[c]?D.f[c].g:'']});
  T.communes.forEach((c,i)=>{c.i=i;c.F=sum(T.lic[i].map(x=>x[1]));c.L=c.F+sum(T.lic[i].map(x=>x[2]));c.K=sum(T.clubs[i].map(x=>x[1]));c.Q=0});

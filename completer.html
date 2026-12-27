@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compléter la fiche de mon club, Atlas du sport en Yvelines</title>
+<meta name="description" content="Clubs des Yvelines : signalez une erreur ou complétez votre fiche (site web, contact, disciplines, créneaux, accueil handicap). Le CDOS 78 valide chaque demande.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fiche.css?v=3">
+<link rel="stylesheet" href="bandeau.css?v=6">
+<script src="version.js" defer></script>
+<style>
+form{max-width:680px}fieldset{margin:0 0 1.9em;padding:0;border:0}legend{padding:0;margin-bottom:.6em;font-size:1.25em;line-height:1.2;font-weight:700;color:var(--blue)}
+.ch{display:block;max-width:none;margin-bottom:1.1em}.ch small{display:block;font-weight:400;font-size:14px}
+.ch :is(input,textarea,select),#msg{display:block;width:100%;margin-top:4px;font:500 16px/1.4 Montserrat,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}
+.co{display:flex;align-items:center;gap:.7em;max-width:none;min-height:44px;font-size:16px;font-weight:500}.co input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--blue)}
+#ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 1em;margin-bottom:.6em}
+.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center}a.btn.btn{display:inline-flex;align-items:center;justify-content:center;color:#fff;text-decoration:none}
+.sec{background:none;color:var(--blue);border:1px solid var(--blue)}.sec:hover{color:#fff}
+#msg{min-height:300px;font-size:15px}#err:not(:empty){margin:0 0 1em;font-weight:600;color:var(--acc)}
+</style>
+</head><body>
+<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html">Fiche commune ou EPCI</a><a href="fiche.html">Fiche fédération</a><a href="club.html">Fiche club</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a></div></nav>
+<div id="av" role="status">Chargement des données…</div>
+<div class="pg" id="page" hidden><header><div><h1 id="titre">Ajouter mon club</h1><p id="sous"></p></div></header><main>
+<form id="f" novalidate>
+<p>Remplissez seulement ce qui manque ou ce qui change. Rien n'est envoyé depuis cette page&nbsp;: elle prépare un e-mail que vous relisez et envoyez vous-même au CDOS 78, qui vérifie chaque demande avant de publier.</p>
+<fieldset><legend>Le club</legend>
+<label class="ch">Nom du club<input name="nom" maxlength="120" autocomplete="organization"></label>
+<label class="ch">Adresse affichée<small>Le lieu de pratique ou le siège. Évitez l'adresse personnelle d'un dirigeant.</small><input name="adresse" maxlength="160"></label>
+<label class="ch" id="lc">Commune<input name="commune" list="communes" maxlength="60" autocomplete="off"></label><datalist id="communes"></datalist>
+</fieldset>
+<fieldset><legend>Disciplines</legend>
+<div id="ds"></div>
+<label class="ch"><span id="ld">Disciplines à ajouter</span><small>Séparées par des virgules.</small><input name="plus" maxlength="200"></label>
+</fieldset>
+<fieldset><legend>Contact public</legend>
+<label class="ch">Site web<input name="site" inputmode="url" maxlength="200" placeholder="https://"></label>
+<label class="ch">E-mail du club<input name="email" type="email" maxlength="120"></label>
+<label class="ch">Téléphone du club<input name="tel" type="tel" maxlength="20"></label>
+<label class="co"><input type="checkbox" name="accord"><span>L'e-mail et le téléphone peuvent être publiés sur la fiche. Si ce sont ceux d'une personne, elle est d'accord.</span></label>
+</fieldset>
+<fieldset><legend>Pratique</legend>
+<label class="ch">Créneaux<small>Un par ligne, par exemple «&nbsp;Mardi 18&nbsp;h à 19&nbsp;h 30, enfants, dojo municipal&nbsp;».</small><textarea name="creneaux" rows="5" maxlength="900"></textarea></label>
+<label class="ch">Accueil des personnes en situation de handicap<select name="hand"><option value="">Non précisé</option><option>Oui</option><option>Pas pour le moment</option></select></label>
+<label class="ch" id="lh" hidden>Précisions sur cet accueil<small>Types de handicap, créneau dédié, accès, matériel.</small><input name="handplus" maxlength="200"></label>
+</fieldset>
+<fieldset><legend>Votre demande</legend>
+<label class="ch">Autre correction ou remarque<textarea name="autre" rows="3" maxlength="500"></textarea></label>
+<label class="ch">Votre nom et votre fonction dans le club<small>Pour que le CDOS 78 puisse vérifier la demande. Ils ne sont pas publiés.</small><input name="qui" maxlength="120" autocomplete="name"></label>
+</fieldset>
+<p id="err" role="alert"></p>
+<div class="act"><button class="btn">Préparer l'e-mail</button><a id="retour" href="club.html">Revenir à la fiche</a></div>
+</form>
+<div id="fin" hidden>
+<h2 tabindex="-1" id="t2">Il reste à envoyer l'e-mail</h2>
+<p id="mode"></p>
+<p>Destinataire&nbsp;: <b id="dest"></b><br>Objet&nbsp;: <b id="objet"></b></p>
+<label class="ch" for="msg">Message</label><textarea id="msg" readonly></textarea>
+<div class="act" style="margin:1.2em 0"><a class="btn" id="mail">Ouvrir ma messagerie</a><button type="button" class="btn sec" id="copier">Copier le message</button><button type="button" class="btn sec" id="modif">Modifier</button></div>
+<p id="fait" role="status"></p>
+<p class="note">Le CDOS 78 peut vous répondre pour vérifier la demande. Seules les informations de la fiche sont publiées, pas votre nom ni votre message. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+</div>
+</main></div>
+<footer class="pied">© CDOS 78 <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
+<script src="complements.js?v=1"></script>
+<script src="commun.js?v=3"></script>
+<script>
+const CDOS='SecretaireGeneral.yvelines@franceolympique.com',SITE='https://atlas-yvelines.cdos78.fr/'; // CDOS : adresse qui reçoit les demandes
+const F=$('f'),v=k=>F.elements[k].value.trim();let club=null,avant={};
+const lignes=t=>t.split('\n').map(x=>x.trim()).filter(Boolean);
+const coches=()=>[...document.querySelectorAll('#ds input')].filter(x=>x.checked).map(x=>x.value);
+function remplir(){
+ $('communes').innerHTML=T.communes.map(c=>`<option value="${esc(c.n)}">`).join('');
+ const id=new URLSearchParams(location.search).get('c'),i=id?T.clubsC.findIndex(k=>k[6]==id):-1;
+ if(i<0){$('ds').hidden=true;$('ld').textContent='Disciplines';$('sous').innerHTML='Pour un club absent de l’atlas. S’il y est déjà, <a href="club.html">ouvrez sa fiche</a> pour la compléter.';$('retour').textContent='Revenir aux fiches';return}
+ club=T.clubsC[i];const x=T.cpl[id]||{},lieu=T.communes[club[3]].n;
+ document.title=`Compléter la fiche, ${club[4]}`;$('titre').textContent='Compléter la fiche du club';$('sous').textContent=`${club[4]}, ${lieu}`;$('retour').href='club.html?c='+encodeURIComponent(id);
+ const h=x.handicap||'',pre={nom:club[4],adresse:club[5],commune:lieu,site:D.cl[i][4]||'',email:x.email||'',tel:x.tel||'',creneaux:(x.creneaux||[]).join('\n'),hand:/^oui/i.test(h)?'Oui':h?'Pas pour le moment':'',handplus:/^oui, /i.test(h)?h.slice(5):''};
+ for(const [k,t] of Object.entries(pre))F.elements[k].value=t;
+ $('lh').hidden=pre.hand!='Oui';
+ const L=D.cl[i][2].map(s=>D.sp[s]);$('ds').hidden=!L.length;if(!L.length)$('ld').textContent='Disciplines';
+ $('ds').innerHTML=L.map(d=>`<label class="co"><input type="checkbox" checked value="${esc(d)}"><span>${esc(d)}</span></label>`).join('');
+ avant=valeurs()}
+// valeurs à publier, dans l'ordre et avec les libellés du message
+function valeurs(){let s=v('site');if(s&&!/^https?:\/\//i.test(s))s='https://'+s;
+ const plus=v('plus').split(',').map(x=>x.trim()).filter(Boolean),h=v('hand');
+ return {'Nom':v('nom'),'Adresse':v('adresse'),'Commune':v('commune'),'Disciplines':[...coches(),...plus].join(', '),'Site web':s,'E-mail public':v('email'),'Téléphone public':v('tel'),'Créneaux':lignes(v('creneaux')).join('\n'),'Accueil handicap':h=='Oui'&&v('handplus')?'Oui, '+v('handplus'):h}}
+function erreur(k,t){$('err').textContent=t;F.elements[k].focus()}
+F.addEventListener('submit',e=>{e.preventDefault();$('err').textContent='';const V=valeurs();
+ if(!V.Nom)return erreur('nom','Indiquez le nom du club.');
+ if(!club&&!V.Adresse)return erreur('adresse','Indiquez l’adresse à afficher.');
+ if(!T.communes.some(c=>c.n.toLowerCase()==V.Commune.toLowerCase()))return erreur('commune','Choisissez une commune des Yvelines dans la liste.');
+ if(!club&&!V.Disciplines)return erreur('plus','Indiquez au moins une discipline.');
+ if(V['Site web']){let u=null;try{u=new URL(V['Site web'])}catch(_){}if(!u||!u.hostname.includes('.'))return erreur('site','L’adresse du site web n’est pas valable.')}
+ if(!F.elements.email.validity.valid)return erreur('email','L’adresse e-mail du club n’est pas valable.');
+ const M=Object.entries(V).filter(([k,x])=>x!=(avant[k]||'')),autre=v('autre');
+ if(!M.length&&!autre)return erreur('nom','Aucune information n’a été modifiée.');
+ if(M.some(([k,x])=>x&&/public$/.test(k))&&!F.elements.accord.checked)return erreur('accord','Cochez l’accord de publication du contact, ou videz l’e-mail et le téléphone.');
+ if(!v('qui'))return erreur('qui','Indiquez votre nom et votre fonction.');
+ const objet=`Atlas du sport, ${club?'fiche à compléter':'club à ajouter'} : ${club?club[4]:V.Nom}`;
+ const texte=['Bonjour,','',club?'Voici les informations à publier sur la fiche de notre club.':'Notre club ne figure pas dans l’atlas. Voici les informations à publier.','',
+  ...(club?[`Club : ${club[4]}`,`Identifiant : ${club[6]}`,`Fiche : ${SITE}club.html?c=${encodeURIComponent(club[6])}`,'','À MODIFIER']:['CLUB À AJOUTER']),
+  ...M.map(([k,x])=>k=='Créneaux'&&x?`${k} :\n${x.split('\n').map(l=>'- '+l).join('\n')}`:`${k} : ${x||'à retirer'}`),
+  ...(autre?['',`Remarque : ${autre}`]:[]),'',...(M.some(([k,x])=>x&&/public$/.test(k))?['Le contact indiqué peut être publié.']:[]),`Demande de : ${v('qui')}`].join('\n');
+ $('dest').textContent=CDOS;$('objet').textContent=objet;$('msg').value=texte;
+ // Les messageries coupent les liens trop longs : au-delà, le message est à coller.
+ const lien=c=>`mailto:${CDOS}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(c.replace(/\n/g,'\r\n'))}`,long=lien(texte).length>1900;
+ $('mail').href=long?lien('Collez ici le message copié sur l’atlas.'):lien(texte);
+ $('mode').textContent=long?'Votre message est long. Copiez-le, ouvrez votre messagerie, puis collez-le avant de l’envoyer.':'Ouvrez votre messagerie : le message y est déjà écrit. Si rien ne s’ouvre, copiez-le et envoyez-le depuis votre messagerie habituelle.';
+ $('fait').textContent='';F.hidden=true;$('fin').hidden=false;$('t2').focus();scrollTo(0,0)});
+F.elements.hand.addEventListener('change',e=>{$('lh').hidden=e.target.value!='Oui'});
+$('modif').onclick=()=>{$('fin').hidden=true;F.hidden=false;scrollTo(0,0)};
+$('copier').onclick=async()=>{const m=$('msg');let ok=true;try{await navigator.clipboard.writeText(m.value)}catch(_){m.focus();m.select();ok=document.execCommand('copy')}
+ $('fait').textContent=ok?`Message copié. Collez-le dans un e-mail à ${CDOS}.`:'La copie n’a pas marché. Sélectionnez le message et copiez-le à la main.'};
+charger().then(()=>{remplir();$('av').textContent='';$('page').hidden=false}).catch(e=>{console.error(e);$('av').textContent='Les données n’ont pas pu être chargées. Rechargez la page.'});
+</script></body></html>
