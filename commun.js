@@ -58,3 +58,9 @@ function carte({b,W,H,style,noms,points=[],titre}){
 // Fiche découpée en pages, avec l'en-tête répété à l'impression.
 function pages(P,titre,sous){return P.map((p,i)=>`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div>${i?`<div class="h1">${titre}</div>`:`<h1>${titre}</h1>`}<p>${sous}</p></div><u>${i+1}/${P.length}</u></header><main>${p}</main></div>`).join('')}
 const edition=()=>'édition de '+new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+// Périodes de mise en service des équipements, dans l'ordre.
+const PER=[['Avant 1945','Avant 1945'],['1945-1964','1945 à 1964'],['1965-1974','1965 à 1974'],['1975-1984','1975 à 1984'],['1985-1994','1985 à 1994'],['1995-2004','1995 à 2004'],['A partir de 2005','Depuis 2005'],['Non renseigné','Date inconnue']];
+// Chiffres d'un ensemble de communes
+function total(M){const o={p:0,L:0,F:0,K:0,Q:0,A:Array(8).fill(0),f:{}};
+ M.forEach(c=>{o.p+=c.p;o.L+=c.L;o.F+=c.F;o.K+=c.K;o.Q+=c.Q;T.ages[c.i].forEach((v,i)=>o.A[i]+=v);
+  T.lic[c.i].forEach(([k,f,h])=>{const x=o.f[k]=o.f[k]||[0,0,0];x[0]+=f+h;x[1]+=f});T.clubs[c.i].forEach(([k,v])=>{(o.f[k]=o.f[k]||[0,0,0])[2]+=v})});return o}

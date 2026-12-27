@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outils pour les comités sportifs, Yvelines</title>
+<meta name="description" content="Pour les comités sportifs des Yvelines : communes sans club par fédération, gymnases et équipements par intercommunalité, comparaison de deux territoires, à télécharger en PDF.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fiche.css?v=4">
+<link rel="stylesheet" href="bandeau.css?v=7">
+<script src="version.js" defer></script>
+<style>
+.outils{display:flex;flex-wrap:wrap;gap:8px;padding:20px max(16px,calc((100vw - 960px)/2)) 0;background:var(--zone)}
+.outils a{flex:1 1 200px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:600;font-size:15px;line-height:1.25;text-align:center;text-decoration:none}
+.outils a:hover{border-color:var(--blue);color:var(--blue)}.outils a[aria-current]{background:var(--head);border-color:var(--head);color:#fff}
+#ch{display:contents}
+</style>
+</head><body>
+<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html">Fiche commune ou EPCI</a><a href="fiche.html">Fiche fédération</a><a href="club.html">Fiche club</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><a href="comites.html" aria-current="page">Outils comités</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
+<div class="outils" role="navigation" aria-label="Outils pour les comités"><a href="?o=clubs">Communes sans club</a><a href="?o=gymnases">Dossier gymnases</a><a href="?o=comparer">Comparer deux territoires</a></div>
+<div class="ctl"><div id="ch"></div><button class="btn" id="imp">Télécharger la fiche</button></div>
+<div id="av" role="status">Chargement des données…</div>
+<div id="out" aria-live="polite"></div>
+<footer class="pied">© CDOS 78 <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
+<dialog id="aide" aria-labelledby="at">
+<div class="haut"><h2 id="at">Aide&nbsp;: les outils comités</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
+<div class="corps" tabindex="-1">
+<p>Trois outils, à choisir en haut de la page. Chacun produit une fiche que «&nbsp;Télécharger la fiche&nbsp;» enregistre en PDF. L'adresse de la page garde vos choix&nbsp;: copiez-la pour partager la même fiche.</p>
+<h3>Communes sans club</h3>
+<p>Choisissez une fédération. La carte montre les communes où elle a au moins un club et celles où habitent des licenciés sans club sur place. Un clic sur une commune ouvre sa fiche.</p>
+<ul>
+<li><b>Licences&nbsp;:</b> licences des habitants en 2023, dernière année publiée par commune. Une licence est comptée là où habite le licencié, ou à défaut à l'adresse du club.</li>
+<li><b>Club&nbsp;:</b> club ou établissement professionnel affilié (centre équestre par exemple), compté à l'adresse de son siège. Il peut avoir ses séances dans une autre commune.</li>
+<li><b>Club le plus proche&nbsp;:</b> commune la plus proche où la fédération a un club, avec la distance à vol d'oiseau entre les centres des deux communes.</li>
+<li><b>Annuaire&nbsp;:</b> clubs de la discipline inscrits dans l'annuaire du CNOSF, qui peut signaler un club absent du recensement, ou plus récent.</li>
+</ul>
+<h3>Dossier gymnases</h3>
+<p>Choisissez une intercommunalité. La fiche donne l'âge des gymnases, les travaux connus et le nombre de licences par gymnase, puis les autres familles d'équipements.</p>
+<ul>
+<li><b>Licences par gymnase&nbsp;:</b> licences de basket, handball, volley et badminton des habitants, divisées par le nombre de gymnases. C'est un ordre de grandeur&nbsp;: les gymnases servent aussi à l'école, à d'autres sports et à des habitants d'autres communes.</li>
+<li><b>Sans travaux connus&nbsp;:</b> le recensement n'indique aucun gros travaux. Une rénovation peut avoir eu lieu sans être déclarée.</li>
+</ul>
+<h3>Comparer deux territoires</h3>
+<p>Choisissez deux communes, deux intercommunalités, ou une de chaque. Les taux rapportés à la population permettent de comparer des territoires de tailles différentes. En dessous de 100 licences, les pourcentages sont fragiles.</p>
+<h3>Ce que les chiffres font ressortir</h3>
+<p>Cet encadré relève des constats chiffrés, sans recommandation.</p>
+</div></dialog>
+<script src="aide.js"></script>
+<script src="commun.js?v=3"></script>
+<script src="comites.js?v=1"></script>
+<script src="pdf/pdf.js?v=1"></script></body></html>

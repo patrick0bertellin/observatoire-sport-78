@@ -4,10 +4,10 @@
 <meta name="description" content="Pour chaque commune et chaque intercommunalité des Yvelines, une fiche à télécharger en PDF sur le sport : licences, fédérations, âges, clubs et équipements.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fiche.css?v=3">
-<link rel="stylesheet" href="bandeau.css?v=6">
+<link rel="stylesheet" href="bandeau.css?v=7">
 <script src="version.js" defer></script>
 </head><body>
-<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html" aria-current="page">Fiche commune ou EPCI</a><a href="fiche.html">Fiche fédération</a><a href="club.html">Fiche club</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
+<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html" aria-current="page">Fiche commune ou EPCI</a><a href="fiche.html">Fiche fédération</a><a href="club.html">Fiche club</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><a href="comites.html">Outils comités</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
 <div class="ctl"><label for="ter">Choisir une commune ou un EPCI<select id="ter"></select></label><button class="btn" id="imp">Télécharger la fiche</button></div>
 <div id="av" role="status">Chargement des données…</div>
 <div id="out" aria-live="polite"></div>
@@ -43,15 +43,10 @@
 <p>L'ancienneté est celle de la mise en service&nbsp;: une rénovation n'y apparaît pas toujours. Les données sont déclaratives, une salle ou des travaux peuvent manquer.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=2"></script>
+<script src="commun.js?v=3"></script>
 <script>
 const RAMP=['#cce3fd','#84b9f3','#338ced','#1b64be','#0e3d7e'];
-const PER=[['Avant 1945','Avant 1945'],['1945-1964','1945 à 1964'],['1965-1974','1965 à 1974'],['1975-1984','1975 à 1984'],['1985-1994','1985 à 1994'],['1995-2004','1995 à 2004'],['A partir de 2005','Depuis 2005'],['Non renseigné','Date inconnue']];
 const pc=x=>n(x*100)+' %',R=1e4;
-// chiffres d'un ensemble de communes
-function total(M){const o={p:0,L:0,F:0,K:0,Q:0,A:Array(8).fill(0),f:{}};
- M.forEach(c=>{o.p+=c.p;o.L+=c.L;o.F+=c.F;o.K+=c.K;o.Q+=c.Q;T.ages[c.i].forEach((v,i)=>o.A[i]+=v);
-  T.lic[c.i].forEach(([k,f,h])=>{const x=o.f[k]=o.f[k]||[0,0,0];x[0]+=f+h;x[1]+=f});T.clubs[c.i].forEach(([k,v])=>{(o.f[k]=o.f[k]||[0,0,0])[2]+=v})});return o}
 let Y; // le département
 function fiche(ter){const com=ter.t=='c',o=com?T.communes[ter.i]:T.epci[ter.i],M=com?[o]:o.m.map(i=>T.communes[i]),S=total(M),E=com?T.epci[o.e]:o,SE=total(E.m.map(i=>T.communes[i]));
  const P=[],petit=S.L<100,set=new Set(M.map(c=>c.i)),nom=com?o.n:propre(o.n),tx=S.L/S.p*100,ty=Y.L/Y.p*100;
