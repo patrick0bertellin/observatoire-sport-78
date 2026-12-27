@@ -4,10 +4,12 @@
 <meta name="description" content="Les comités sportifs départementaux adhérents au CDOS des Yvelines : licences, clubs et part des femmes.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fiche.css?v=5">
-<link rel="stylesheet" href="bandeau.css?v=10">
+<link rel="stylesheet" href="bandeau.css?v=11">
+<style>@media screen{#out .pg>header{display:none}}</style>
 <script src="version.js" defer></script>
 </head><body>
-<nav class="bandeau"><a class="tile" href="./" tabindex="-1" aria-hidden="true"><img src="logo-cdos78.svg" alt=""></a><b class="titre"><a href="./">Atlas du sport en Yvelines</a></b><div class="liens"><a href="trouver.html">Trouver mon sport</a><a href="club.html">Trouver mon club</a><a href="fiche.html">Trouver mon comité sportif</a><a href="./#aide">Aide</a><a href="./">L'atlas</a></div></nav>
+<nav class="bandeau"><a class="tile" href="./" tabindex="-1" aria-hidden="true"><img src="logo-cdos78.svg" alt=""></a><b class="titre"><a href="./">Atlas du sport en Yvelines</a></b><div class="liens"><a href="trouver.html">Trouver mon sport</a><a href="club.html">Trouver mon club</a><a href="fiche.html">Trouver mon comité sportif</a><a href="./">L'atlas</a></div></nav>
+<div class="tete"><h1>Comités adhérents au CDOS 78</h1><a class="baide" href="./#aide">Aide</a><p id="intro"></p></div>
 <div class="ctl"><button class="btn" id="imp" disabled>Télécharger la liste</button></div>
 <div id="av" role="status"></div>
 <div id="out" aria-live="polite"></div>
@@ -21,6 +23,6 @@ Promise.all(['adherents.json','fiches.json'].map(u=>fetch(u).then(r=>{if(!r.ok)t
   +`<section><h2>Chiffres transmis par les comités</h2>${tab('e adhs',['Fédération','Clubs','Licences','Part des femmes','Recensement 2025'],L.map(({k,f})=>[esc(f.n),nb(k,'c'),`<b>${nb(k,'l')}${k.d?' *':''}</b>`,fem(k),n(p(f))]))}</section>`
   +`<section><p class="note"><b>Comment lire :</b> clubs, licences et part des femmes viennent des adhésions ${A.annee} au CDOS 78, au ${jour(A.maj)}. « – » : nombre non transmis. « À vérifier » : nombre impossible ou trop éloigné du recensement, non affiché en attendant. * Nombre confirmé par la fiche d’adhésion, mais très éloigné du recensement : les deux ne comptent sans doute pas les mêmes licences. La dernière colonne donne les licences comptées par l’INJEP selon la commune du licencié. Une personne inscrite dans deux fédérations compte deux fois. Coordonnées : fiches d’adhésion 2026 et annuaire du CDOS 78 de juin 2026 ; quand seule la ville figure, l’adresse n’est pas publiée.</p></section>`
   +`<section><h2>Joindre un comité</h2>${tab('',['Comité','Adresse','Contact'],L.filter(x=>x.k.k).map(({k:{k}})=>[`<b>${esc(k.nom)}</b>`,adrComite(k)||'<span class="m">–</span>',liensComite(k).join(' · ')||'<span class="m">–</span>']))}</section>`;
- $('out').innerHTML=pages([corps],'Comités adhérents au CDOS 78',`Adhésions ${A.annee}, au ${jour(A.maj)}`);$('imp').disabled=false;
+ $('out').innerHTML=pages([corps],'Comités adhérents au CDOS 78',`Adhésions ${A.annee}, au ${jour(A.maj)}`);$('intro').textContent=`Adhésions ${A.annee}, au ${jour(A.maj)}`;$('imp').disabled=false;
 }).catch(e=>{console.error(e);$('av').textContent='La liste n’a pas pu être chargée. Rechargez la page.'});
 </script><script src="pdf/pdf.js?v=1"></script></body></html>
