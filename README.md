@@ -1,6 +1,6 @@
 # Atlas du sport en Yvelines
 
-Application en ligne : https://patrick0bertellin.github.io/observatoire-sport-78/
+Application en ligne : https://atlas-yvelines.cdos78.fr/
 
 Application web statique (HTML + Leaflet) qui cartographie, pour les 259 communes et 11 EPCI des Yvelines :
 
