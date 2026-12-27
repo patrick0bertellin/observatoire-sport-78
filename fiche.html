@@ -30,7 +30,7 @@
 <h3>Ce que les chiffres font ressortir</h3>
 <p>Cet encadré relève les écarts les plus visibles&nbsp;: adolescents, licenciés de 65 ans ou plus, groupe d'âge le plus éloigné du taux national, part des femmes, communes qui ont un équipement et des licenciés mais pas de club affilié. Ce sont des constats, sans recommandation.</p>
 <h3>Les chiffres du comité</h3>
-<p>Quand le comité départemental adhère au CDOS 78, la fiche montre les chiffres qu'il lui a transmis, à côté du recensement public. «&nbsp;À vérifier&nbsp;» signale un nombre trop éloigné du recensement ou impossible.</p>
+<p>Quand le comité départemental adhère au CDOS 78, la fiche montre les chiffres qu'il lui a transmis, à côté du recensement public, et ses coordonnées. «&nbsp;À vérifier&nbsp;» signale un nombre trop éloigné du recensement ou impossible.</p>
 <h3>Âges et territoires</h3>
 <ul>
 <li><b>Selon l'âge&nbsp;:</b> licences pour 1 000 habitants de chaque tranche d'âge, en bleu pour les Yvelines et en gris pour la France.</li>
@@ -49,7 +49,7 @@
 <p>Les sources et les précautions de lecture figurent en bas de la fiche.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=3"></script>
+<script src="commun.js?v=4"></script>
 <script>
 const API='https://data.sports.gouv.fr/api/explore/v2.1/catalog/datasets/',VOIS=[['77','Seine-et-Marne'],['91','Essonne'],['92','Hauts-de-Seine'],['95','Val-d’Oise']];
 // Tranches d'âge affichées, et regroupement des 17 tranches de cinq ans du recensement.
@@ -147,7 +147,8 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  if(et.length&&!sco&&c!='245'){const nm=et.map(x=>esc(C[x.k].n)),li=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm.at(-1):nm[0];Q.push([`${li} :`,'au moins un équipement et des licenciés, mais aucun club affilié recensé (page '+pC+').'])}
  if(!Q.length&&N&&hasA&&!petit&&!sco)Q.push(['Aucun écart important','avec les moyennes nationales n’apparaît dans ces chiffres.']);
  const LV=N?[['Yvelines',tx],['France',txF],...VOIS.map(([d,l])=>[l,N.dep[d]?N.dep[d][0]/N.dep[d][1]*1000:0])]:[];
- P.push(tuiles(K)+puces('À retenir',R)+`<section><h2>Évolution des licences dans les Yvelines</h2>${i0<0||i0==9?'<p>Une seule année est disponible.</p>':deux(W=>courbe(q,W))}</section>`+cote(N?`<section><h2>Licences pour 1 000 habitants en 2025</h2>${barres(LV,n1)}</section>`:'',duComite(ADH.comites[c]))+puces('Ce que les chiffres font ressortir',Q));
+ const co=(ADH.comites[c]||{}).k;
+ P.push(tuiles(K)+(co?`<section class="cont"><h2>Le comité</h2><p><b>${esc(co.nom)}</b>, ${adrComite(co)}${liensComite(co).length?'<br>'+liensComite(co).join(' · '):''}</p></section>`:'')+puces('À retenir',R)+`<section><h2>Évolution des licences dans les Yvelines</h2>${i0<0||i0==9?'<p>Une seule année est disponible.</p>':deux(W=>courbe(q,W))}</section>`+cote(N?`<section><h2>Licences pour 1 000 habitants en 2025</h2>${barres(LV,n1)}</section>`:'',duComite(ADH.comites[c]))+puces('Ce que les chiffres font ressortir',Q));
  // Page 2
  let p2='';
  if(hasA&&!petit){const tY=A.map((a,s)=>a.map((v,i)=>v/PY[s][i]*1000)),tN=N&&N.age.map((a,s)=>a.map((v,i)=>v/PF[s][i]*1000)),mx=Math.max(...tY.flat(),...(tN?tN.flat():[]))||1,b=(v,k)=>`<i><b class="${k}" style="width:${v/mx*78}%"></b><em${k=='gr'?' class="m"':''}>${n1(v)}</em></i>`;
