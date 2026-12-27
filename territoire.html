@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fiche commune ou EPCI, Yvelines</title>
-<meta name="description" content="Pour chaque commune et chaque intercommunalité des Yvelines, une fiche imprimable sur le sport : licences, fédérations, âges, clubs et équipements.">
+<meta name="description" content="Pour chaque commune et chaque intercommunalité des Yvelines, une fiche à télécharger en PDF sur le sport : licences, fédérations, âges, clubs et équipements.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fiche.css?v=2">
+<link rel="stylesheet" href="fiche.css?v=3">
 <link rel="stylesheet" href="bandeau.css?v=6">
 <script src="version.js" defer></script>
 </head><body>
 <nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html" aria-current="page">Fiche commune ou EPCI</a><a href="fiche.html">Fiche fédération</a><a href="club.html">Fiche club</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
-<div class="ctl"><label for="ter">Choisir une commune ou un EPCI<select id="ter"></select></label><button class="btn" id="imp">Imprimer la fiche</button></div>
+<div class="ctl"><label for="ter">Choisir une commune ou un EPCI<select id="ter"></select></label><button class="btn" id="imp">Télécharger la fiche</button></div>
 <div id="av" role="status">Chargement des données…</div>
 <div id="out" aria-live="polite"></div>
 <footer class="pied">© CDOS 78 <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
 <dialog id="aide" aria-labelledby="at">
 <div class="haut"><h2 id="at">Aide&nbsp;: lire la fiche</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
 <div class="corps" tabindex="-1">
-<p>Choisissez une commune ou une intercommunalité (EPCI) dans le menu&nbsp;: la fiche se met à jour. «&nbsp;Imprimer la fiche&nbsp;» permet aussi de l'enregistrer en PDF. Un clic sur une commune de la carte ouvre sa fiche.</p>
+<p>Choisissez une commune ou une intercommunalité (EPCI) dans le menu&nbsp;: la fiche se met à jour. «&nbsp;Télécharger la fiche&nbsp;» l'enregistre en PDF. Un clic sur une commune de la carte ouvre sa fiche.</p>
 <h3>Les chiffres du haut</h3>
 <ul>
 <li><b>Licences&nbsp;:</b> licences des habitants en 2023, dernière année publiée par commune. Une personne inscrite dans deux fédérations compte deux fois. Une licence est comptée là où habite le licencié, ou à défaut à l'adresse du club.</li>
@@ -38,7 +38,7 @@
 </ul>
 <h3>Clubs&nbsp;: deux sources</h3>
 <p>Le recensement INJEP compte les affiliations&nbsp;: un club affilié à deux fédérations peut y compter deux fois. L'annuaire du CNOSF donne le nom et les disciplines des clubs, mais tous n'y sont pas inscrits. Les deux nombres ne coïncident donc pas. Le nombre de licenciés de chaque club n'est pas public.</p>
-<p>Cliquez sur le nom d'un club pour ouvrir sa fiche. Les listes dépliées s'impriment avec la fiche.</p>
+<p>Cliquez sur le nom d'un club pour ouvrir sa fiche. Les listes dépliées figurent aussi dans le PDF.</p>
 <h3>Équipements</h3>
 <p>L'ancienneté est celle de la mise en service&nbsp;: une rénovation n'y apparaît pas toujours. Les données sont déclaratives, une salle ou des travaux peuvent manquer.</p>
 </div></dialog>
@@ -128,5 +128,4 @@ charger().then(()=>{Y=total(T.communes);
  $('ter').innerHTML=`<optgroup label="Intercommunalités (EPCI)">${opt('e',T.epci)}</optgroup><optgroup label="Communes">${opt('c',T.communes)}</optgroup>`;
  $('av').textContent='';show(lireAdresse())}).catch(e=>{console.error(e);$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
 $('ter').onchange=e=>{const v=e.target.value;history.replaceState(null,'','?'+v[0]+'='+v.slice(1));show(trouve(v[0],v.slice(1)))};
-$('imp').onclick=()=>print();
-</script></body></html>
+</script><script src="pdf/pdf.js?v=1"></script></body></html>

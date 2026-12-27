@@ -10,11 +10,11 @@ Application web statique (HTML + Leaflet) qui cartographie, pour les 259 commune
 
 La page `evolution.html` retrace les licences annuelles du département de 2016 à 2025, par fédération, et la pyramide des âges 2025 (INJEP – MEDES, Data.Sports ; années 2016 à 2021 en partie estimées, méthode en bas de page).
 
-La page `fiche.html` donne une fiche imprimable par fédération (`fiche.html?f=117` pour le judo) : licences, âges, clubs, communes, équipements et haut niveau. La page « Les clubs » donne des moyennes et le détail par commune (aucune source publique ne donne l’effectif de chaque club) ; la liste des clubs vient de l’annuaire du CNOSF, classé par discipline. Elle lit `fiches.json`, construit à partir de `data.json` et `evolution.html` par `python3 outils/construire-fiches.py`, et interroge en direct l'API publique data.sports.gouv.fr pour les comparaisons nationales et les clubs. Relancer le script après toute mise à jour de ces deux fichiers. Les relevés du haut niveau et des équipements hors Yvelines sont dans le script.
+La page `fiche.html` donne une fiche téléchargeable en PDF par fédération (`fiche.html?f=117` pour le judo) : licences, âges, clubs, communes, équipements et haut niveau. La page « Les clubs » donne des moyennes et le détail par commune (aucune source publique ne donne l’effectif de chaque club) ; la liste des clubs vient de l’annuaire du CNOSF, classé par discipline. Elle lit `fiches.json`, construit à partir de `data.json` et `evolution.html` par `python3 outils/construire-fiches.py`, et interroge en direct l'API publique data.sports.gouv.fr pour les comparaisons nationales et les clubs. Relancer le script après toute mise à jour de ces deux fichiers. Les relevés du haut niveau et des équipements hors Yvelines sont dans le script.
 
 Les logos des fédérations sont dans `federations/<code>.webp` (98 sur 109, relevés dans l’annuaire du CNOSF le 26 décembre 2026, propriété de chaque fédération). Pour en ajouter ou en retirer un, modifier ce dossier puis relancer le script. Sans fichier, la fiche n’affiche pas de logo.
 
-La page `territoire.html` donne une fiche imprimable par commune (`?c=78646`) ou par EPCI (`?e=200059889`) : licences, comparaisons, fédérations, âges, clubs et équipements. La page `club.html` donne une fiche par club de l’annuaire du CNOSF (`?c=127599`) : adresse, site web, disciplines, fédérations correspondantes, clubs et équipements à moins de 5 km. Les deux lisent `data.json` et `fiches.json`. Le nombre de licenciés par club n’est pas public et n’est pas estimé.
+La page `territoire.html` donne une fiche téléchargeable en PDF par commune (`?c=78646`) ou par EPCI (`?e=200059889`) : licences, comparaisons, fédérations, âges, clubs et équipements. La page `club.html` donne une fiche par club de l’annuaire du CNOSF (`?c=127599`) : adresse, site web, disciplines, fédérations correspondantes, clubs et équipements à moins de 5 km. Les deux lisent `data.json` et `fiches.json`. Le nombre de licenciés par club n’est pas public et n’est pas estimé.
 
 Les sites web des clubs sont tenus à la main dans `outils/sites-clubs.csv` (identifiant de l’annuaire, adresse, source) : l’annuaire du CNOSF ne les donne pas. Ils viennent du Journal officiel des associations, du répertoire national des associations (seulement si l’association autorise la publication) et d’OpenStreetMap (© contributeurs OpenStreetMap, ODbL), et ont été ouverts un par un le 26 décembre 2026. Pour en ajouter un, compléter le fichier puis relancer `python3 outils/construire-fiches.py`.
 
@@ -31,3 +31,7 @@ Fichiers : `index.html` (l'application) et `data.json` (les données préparées
 - Population municipale et EPCI au 1er janvier 2026 : `@etalab/decoupage-administratif` 6.1
 - Contours communaux : gregoiredavid/france-geojson (simplifiés)
 - Fond de carte (carte et fiches commune, EPCI et club) : OpenStreetMap
+
+## PDF des fiches
+
+« Télécharger la fiche » fabrique le PDF dans le navigateur (`pdf/pdf.js`), sans service extérieur, à partir des règles d’impression de `fiche.css`. Le dossier `pdf/` contient aussi jsPDF 4.2.1 (licence MIT) et la police Montserrat (licence OFL), réduite aux caractères latins.

@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fiche fédération, Yvelines</title>
-<meta name="description" content="Pour chaque fédération sportive, une fiche imprimable sur sa situation dans les Yvelines : licences, âges, clubs, équipements et haut niveau.">
+<meta name="description" content="Pour chaque fédération sportive, une fiche à télécharger en PDF sur sa situation dans les Yvelines : licences, âges, clubs, équipements et haut niveau.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fiche.css?v=2">
+<link rel="stylesheet" href="fiche.css?v=3">
 <link rel="stylesheet" href="bandeau.css?v=6">
 <script src="version.js" defer></script>
 </head><body>
 <nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html">Fiche commune ou EPCI</a><a href="fiche.html" aria-current="page">Fiche fédération</a><a href="club.html">Fiche club</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
-<div class="ctl"><label for="fed">Choisir une fédération<select id="fed"></select></label><button class="btn" id="imp">Imprimer la fiche</button></div>
+<div class="ctl"><label for="fed">Choisir une fédération<select id="fed"></select></label><button class="btn" id="imp">Télécharger la fiche</button></div>
 <div id="av" role="status"></div>
 <div id="out" aria-live="polite"></div>
 <footer class="pied">© CDOS 78 <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
 <dialog id="aide" aria-labelledby="at">
 <div class="haut"><h2 id="at">Aide&nbsp;: lire la fiche</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
 <div class="corps" tabindex="-1">
-<p>Choisissez une fédération dans le menu&nbsp;: la fiche se met à jour. «&nbsp;Imprimer la fiche&nbsp;» permet aussi de l'enregistrer en PDF. Certaines parties manquent quand les données n'existent pas pour la fédération choisie.</p>
+<p>Choisissez une fédération dans le menu&nbsp;: la fiche se met à jour. «&nbsp;Télécharger la fiche&nbsp;» l'enregistre en PDF. Certaines parties manquent quand les données n'existent pas pour la fédération choisie.</p>
 <h3>Les chiffres du haut</h3>
 <ul>
 <li><b>Licences&nbsp;:</b> nombre de licences en 2025 et rang de la fédération dans le département. Une personne inscrite dans deux fédérations compte deux fois.</li>
@@ -38,7 +38,7 @@
 <ul>
 <li><b>Licences par club&nbsp;:</b> c'est une moyenne. Le nombre de licenciés de chaque club n'est pas public. Le tableau «&nbsp;Taille des clubs en France&nbsp;» montre comment les clubs se répartissent autour de cette moyenne au niveau national.</li>
 <li><b>Communes sans club affilié&nbsp;:</b> communes d'au moins 5 licences où le recensement de 2023 ne compte aucun club. La colonne «&nbsp;Autres sources&nbsp;» indique si l'annuaire du CNOSF y signale un club, ou s'il existe un équipement. Ce tableau n'apparaît pas pour l'équitation, car le recensement par commune n'y compte pas les établissements professionnels.</li>
-<li><b>Annuaire du CNOSF&nbsp;:</b> clubs qui proposent la discipline. Il est classé par discipline et non par fédération&nbsp;: la liste peut donc différer des clubs affiliés. Dépliée, elle s'imprime avec la fiche.</li>
+<li><b>Annuaire du CNOSF&nbsp;:</b> clubs qui proposent la discipline. Il est classé par discipline et non par fédération&nbsp;: la liste peut donc différer des clubs affiliés. Dépliée, elle figure aussi dans le PDF.</li>
 </ul>
 <h3>Équipements</h3>
 <p>Cette partie donne le nombre d'équipements recensés, leur ancienneté, la part qui appartient aux communes et le nombre de licences par équipement. Plus ce dernier nombre est élevé, plus les licenciés sont nombreux pour chaque équipement. Un même équipement peut servir à plusieurs disciplines.</p>
@@ -190,5 +190,4 @@ fetch('fiches.json').then(r=>r.json()).then(d=>{D=d;
  $('fed').innerHTML=G.map(([g,l])=>`<optgroup label="${l}">${Object.entries(D.f).filter(([,q])=>q.g==g).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')).map(([c,q])=>`<option value="${c}">${esc(q.n)}</option>`).join('')}</optgroup>`).join('');
  const u=new URLSearchParams(location.search).get('f');show(D.f[u]?u:'111')}).catch(()=>{$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
 $('fed').onchange=e=>{history.replaceState(null,'','?f='+e.target.value);show(e.target.value)};
-$('imp').onclick=()=>print();
-</script></body></html>
+</script><script src="pdf/pdf.js?v=1"></script></body></html>
