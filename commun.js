@@ -10,8 +10,10 @@ const tab=(cl,H,R)=>`<div class="tw"><table class="${cl}"><tr>${H.map(h=>`<th sc
 // « 2026-12-10 » donne « 10 décembre 2026 »
 const jour=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 // Coordonnées d'un comité adhérent (adherents.json) : adresse, puis téléphone, e-mail et site.
-const adrComite=k=>[k.adresse,`${k.cp} ${k.ville}`].filter(Boolean).map(esc).join(', ');
-const liensComite=k=>[k.telephone&&`<a href="tel:${k.telephone}">${k.telephone.replace(/(\d\d)(?=\d)/g,'$1\u00a0')}</a>`,k.email&&`<a href="mailto:${esc(k.email)}">${esc(k.email)}</a>`,k.site&&`<a href="${esc(k.site)}" target="_blank" rel="noopener">${esc(k.site.replace(/^https:\/\/(www\.)?|\/$/g,''))}</a>`].filter(Boolean);
+const adrComite=k=>[k.adresse,k.ville&&`${k.cp} ${k.ville}`].filter(Boolean).map(esc).join(', ');
+const liensComite=k=>[k.telephone&&`<a href="tel:${k.telephone}">${k.telephone.replace(/(\d\d)(?=\d)/g,'$1\u00a0')}</a>`,k.email&&`<a href="mailto:${esc(k.email)}">${esc(k.email)}</a>`,k.site&&`<a href="${esc(k.site)}" target="_blank" rel="noopener">${esc(k.site.replace(/^https?:\/\/(www\.)?|\/$/g,''))}</a>`].filter(Boolean);
+// Nom du président et, s'il diffère de celui du comité, son e-mail
+const presidence=k=>k.president?`Présidence : ${esc(k.president)}${k.email_president?` · <a href="mailto:${esc(k.email_president)}">${esc(k.email_president)}</a>`:''}`:'';
 const deux=f=>`<div class="wid">${f(680)}</div><div class="nar">${f(340)}</div>`;
 
 // nom d'intercommunalité : « CA de Saint Quentin en Yvelines » donne « Saint Quentin en Yvelines »

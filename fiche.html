@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fiche Comité Sportif, Yvelines</title>
+<title>Trouver mon comité sportif, Yvelines</title>
 <meta name="description" content="Pour chaque fédération sportive, une fiche à télécharger en PDF sur sa situation dans les Yvelines : licences, âges, clubs, équipements et haut niveau.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fiche.css?v=6">
 <link rel="stylesheet" href="bandeau.css?v=8">
 <script src="version.js" defer></script>
 </head><body>
-<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html">Fiche commune ou EPCI</a><a href="fiche.html" aria-current="page">Fiche Comité Sportif</a><a href="club.html">Fiche club</a><a href="trouver.html">Trouver mon sport</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><a href="comites.html">Outils comités</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
-<div class="ctl"><label for="fed">Choisir une fédération<select id="fed"></select></label><button class="btn" id="imp">Télécharger la fiche</button></div>
+<nav class="bandeau"><a class="tile" href="./" tabindex="-1" aria-hidden="true"><img src="logo-cdos78.svg" alt=""></a><b class="titre"><a href="./">Atlas du sport en Yvelines</a></b><div class="liens"><a href="trouver.html">Trouver mon sport</a><a href="club.html">Trouver mon club</a><a href="fiche.html" aria-current="page">Trouver mon comité sportif</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button><a href="./#apropos">À propos</a></div></nav>
+<div class="fil"><a href="./">← Retour à la carte</a></div>
+<div class="ctl"><label for="fed">Choisir une fédération<select id="fed"></select></label><button class="btn" id="imp">Télécharger la fiche</button><a class="btn alt" href="comites.html">Outils pour les comités</a></div>
 <div id="av" role="status"></div>
 <div id="out" aria-live="polite"></div>
 <footer class="pied">© CDOS 78 <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
@@ -16,6 +17,7 @@
 <div class="haut"><h2 id="at">Aide&nbsp;: lire la fiche</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
 <div class="corps" tabindex="-1">
 <p>Choisissez une fédération dans le menu&nbsp;: la fiche se met à jour. «&nbsp;Télécharger la fiche&nbsp;» l'enregistre en PDF. Certaines parties manquent quand les données n'existent pas pour la fédération choisie.</p>
+<p>«&nbsp;Outils pour les comités&nbsp;» ouvre trois autres fiches&nbsp;: les communes sans club, le dossier gymnases d'une intercommunalité et la comparaison de deux territoires.</p>
 <h3>Les chiffres du haut</h3>
 <ul>
 <li><b>Licences&nbsp;:</b> nombre de licences en 2025 et rang de la fédération dans le département. Une personne inscrite dans deux fédérations compte deux fois.</li>
@@ -49,7 +51,7 @@
 <p>Les sources et les précautions de lecture figurent en bas de la fiche.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=5"></script>
+<script src="commun.js?v=7"></script>
 <script>
 const API='https://data.sports.gouv.fr/api/explore/v2.1/catalog/datasets/',VOIS=[['77','Seine-et-Marne'],['91','Essonne'],['92','Hauts-de-Seine'],['95','Val-d’Oise']];
 // Tranches d'âge affichées, et regroupement des 17 tranches de cinq ans du recensement.
@@ -147,8 +149,8 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  if(et.length&&!sco&&c!='245'){const nm=et.map(x=>esc(C[x.k].n)),li=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm.at(-1):nm[0];Q.push([`${li} :`,'au moins un équipement et des licenciés, mais aucun club affilié recensé (page '+pC+').'])}
  if(!Q.length&&N&&hasA&&!petit&&!sco)Q.push(['Aucun écart important','avec les moyennes nationales n’apparaît dans ces chiffres.']);
  const LV=N?[['Yvelines',tx],['France',txF],...VOIS.map(([d,l])=>[l,N.dep[d]?N.dep[d][0]/N.dep[d][1]*1000:0])]:[];
- const co=(ADH.comites[c]||{}).k;
- P.push(tuiles(K)+(co?`<section class="cont"><h2>Le comité</h2><p><b>${esc(co.nom)}</b>, ${adrComite(co)}${liensComite(co).length?'<br>'+liensComite(co).join(' · '):''}</p></section>`:'')+puces('À retenir',R)+`<section><h2>Évolution des licences dans les Yvelines</h2>${i0<0||i0==9?'<p>Une seule année est disponible.</p>':deux(W=>courbe(q,W))}</section>`+cote(N?`<section><h2>Licences pour 1 000 habitants en 2025</h2>${barres(LV,n1)}</section>`:'',duComite(ADH.comites[c]))+puces('Ce que les chiffres font ressortir',Q));
+ const co=(ADH.comites[c]||{}).k||(ADH.contacts||{})[c];
+ P.push(tuiles(K)+(co?`<section class="cont"><h2>Le comité</h2><p><b>${esc(co.nom)}</b>${adrComite(co)&&', '+adrComite(co)}${[...(co.email_president?[]:[presidence(co)]),...liensComite(co)].filter(Boolean).map((x,i)=>(i?' · ':'<br>')+x).join('')}${co.email_president?'<br>'+presidence(co):''}${co.note?`<br><span class="m">${esc(co.note)}</span>`:''}</p></section>`:'')+puces('À retenir',R)+`<section><h2>Évolution des licences dans les Yvelines</h2>${i0<0||i0==9?'<p>Une seule année est disponible.</p>':deux(W=>courbe(q,W))}</section>`+cote(N?`<section><h2>Licences pour 1 000 habitants en 2025</h2>${barres(LV,n1)}</section>`:'',duComite(ADH.comites[c]))+puces('Ce que les chiffres font ressortir',Q));
  // Page 2
  let p2='';
  if(hasA&&!petit){const tY=A.map((a,s)=>a.map((v,i)=>v/PY[s][i]*1000)),tN=N&&N.age.map((a,s)=>a.map((v,i)=>v/PF[s][i]*1000)),mx=Math.max(...tY.flat(),...(tN?tN.flat():[]))||1,b=(v,k)=>`<i><b class="${k}" style="width:${v/mx*78}%"></b><em${k=='gr'?' class="m"':''}>${n1(v)}</em></i>`;
@@ -187,7 +189,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  P[P.length-1]+=src;
  const dt=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
  const LF=q.i?`<div class="lf"><img src="federations/${c}.webp" alt="Logo de la fédération" onerror="this.parentNode.remove()"></div>`:'';
- return P.map((p,i)=>`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div>${i?`<div class="h1">${esc(q.n)}</div>`:`<h1>${esc(q.n)}</h1>`}<p>La fédération dans les Yvelines, édition de ${dt}</p>${!i&&ADH.comites[c]?'<p class="adh"><a href="adherents.html">Comité adhérent au CDOS 78</a></p>':''}</div>${LF}<u>${i+1}/${P.length}</u></header><main>${p}</main></div>`).join('')}
+ return P.map((p,i)=>`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div>${i?`<div class="h1">${esc(q.n)}</div>`:`<h1>${esc(q.n)}</h1>`}<p>La fédération dans les Yvelines, édition de ${dt}</p>${!i&&ADH.comites[c]?'<p class="adh">Comité adhérent au CDOS 78</p>':''}</div>${LF}<u>${i+1}/${P.length}</u></header><main>${p}</main></div>`).join('')}
 
 async function show(c){cur=c;$('fed').value=c;document.title=`${D.f[c].n}, fiche Yvelines`;$('imp').disabled=true;
  if(!cache[c]){$('av').textContent='Lecture des chiffres nationaux sur Data.Sports...'}

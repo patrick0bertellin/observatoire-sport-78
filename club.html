@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fiche club, Yvelines</title>
+<title>Trouver mon club, Yvelines</title>
 <meta name="description" content="Pour chaque club sportif des Yvelines inscrit à l'annuaire du CNOSF, une fiche à télécharger en PDF : disciplines, fédérations, équipements et clubs à proximité, commune.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fiche.css?v=6">
 <link rel="stylesheet" href="bandeau.css?v=8">
 <script src="version.js" defer></script>
 </head><body>
-<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html">Fiche commune ou EPCI</a><a href="fiche.html">Fiche Comité Sportif</a><a href="club.html" aria-current="page">Fiche club</a><a href="trouver.html">Trouver mon sport</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><a href="comites.html">Outils comités</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
+<nav class="bandeau"><a class="tile" href="./" tabindex="-1" aria-hidden="true"><img src="logo-cdos78.svg" alt=""></a><b class="titre"><a href="./">Atlas du sport en Yvelines</a></b><div class="liens"><a href="trouver.html">Trouver mon sport</a><a href="club.html" aria-current="page">Trouver mon club</a><a href="fiche.html">Trouver mon comité sportif</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button><a href="./#apropos">À propos</a></div></nav>
+<div class="fil"><a href="./">← Retour à la carte</a></div>
 <div class="ctl"><div class="cher"><label for="q">Chercher un club</label><input type="search" id="q" placeholder="Nom, commune ou discipline" autocomplete="off" aria-controls="res"><div id="res" hidden></div></div><button class="btn" id="imp" disabled>Télécharger la fiche</button></div>
 <div id="av" role="status">Chargement des données…</div>
 <div id="out" aria-live="polite"></div>
@@ -33,7 +34,7 @@
 <p>Les équipements et les clubs des départements voisins ne sont pas comptés.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=5"></script>
+<script src="commun.js?v=7"></script>
 <script>
 const cle=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),RAYON=5;
 let I=[],cur=-1; // I : textes de recherche, dans l'ordre de clubsC
@@ -66,7 +67,7 @@ function chercher(){const m=cle($('q').value).split(' ').filter(Boolean),r=$('re
  r.innerHTML=L.slice(0,40).map(i=>`<button type="button" data-i="${i}">${esc(T.clubsC[i][4])}<small>${esc(T.communes[T.clubsC[i][3]].n)}${disc(i).length?' · '+esc(disc(i).slice(0,3).join(', ')):''}</small></button>`).join('')+(L.length>40?`<p>${n(L.length-40)} autres résultats : précisez la recherche.</p>`:L.length?'':'<p>Aucun club ne correspond. Tous les clubs ne sont pas inscrits à l’annuaire du CNOSF.</p>');
  r.hidden=false;r.scrollTop=0;return L}
 const choisir=i=>{history.replaceState(null,'','?c='+T.clubsC[i][6]);show(i);scrollTo(0,0)};
-const accueil=()=>{$('av').textContent='';$('out').innerHTML=`<div class="pg"><header><div><h1>Fiche club</h1><p>${n(T.clubsC.length)} clubs des Yvelines, d’après l’annuaire du CNOSF</p></div></header><main><p>Tapez ci-dessus le nom d’un club, une commune ou une discipline, puis choisissez dans la liste. Exemples : « judo poissy », « rambouillet », « aviron ».</p></main></div>`};
+const accueil=()=>{$('av').textContent='';$('out').innerHTML=`<div class="pg"><header><div><h1>Trouver mon club</h1><p>${n(T.clubsC.length)} clubs des Yvelines, d’après l’annuaire du CNOSF</p></div></header><main><p>Tapez ci-dessus le nom d’un club, une commune ou une discipline, puis choisissez dans la liste. Exemples : « judo poissy », « rambouillet », « aviron ».</p></main></div>`};
 $('q').addEventListener('input',chercher);$('q').addEventListener('focus',()=>{$('q').select();if(cur<0)chercher()});
 $('q').addEventListener('keydown',e=>{if(e.key=='Enter'){const L=chercher();if(L.length)choisir(L[0])}if(e.key=='ArrowDown'&&!$('res').hidden){e.preventDefault();$('res').querySelector('button')?.focus()}});
 $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choisir(+b.dataset.i)});

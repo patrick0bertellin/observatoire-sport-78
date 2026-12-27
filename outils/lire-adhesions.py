@@ -28,7 +28,7 @@ iC, iL, iF = col('clubs'), col('licences'), col('féminines')
 j, m, a = re.search(r'(\d\d)/(\d\d)/(\d{4})', titres[0]).groups()
 F = json.loads((RACINE / 'fiches.json').read_text(encoding='utf-8'))['f']
 
-# Coordonnées du comité seulement : ni nom, ni e-mail, ni portable, ni domicile d'une personne.
+# Coordonnées du comité, nom et e-mail du président déjà publics sur cdos78.fr. Jamais de portable ni de domicile d'une personne.
 with open(RACINE / 'outils/comites-contacts.csv', encoding='utf-8') as f:
     CONTACTS = {c.pop('code'): {k: v for k, v in c.items() if v} for c in csv.DictReader(f)}
 
@@ -56,5 +56,7 @@ for r in ws.iter_rows(min_row=2, values_only=True):
     comites[code] = {'c': clubs, 'l': lic, 'f': fem, **({'v': ''.join(verifier)} if verifier else {}), **({'d': 1} if loin and not verifier else {}), **({'k': CONTACTS[code]} if code in CONTACTS else {})}
 
 lignes = ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in comites.items())
-(RACINE / 'adherents.json').write_text(f'{{"annee": {a}, "maj": "{a}-{m}-{j}", "comites": {{\n{lignes}\n}}}}\n', encoding='utf-8')
+# Comités non adhérents : leurs coordonnées seulement, à part, pour ne pas les confondre avec les adhérents.
+autres = ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in CONTACTS.items() if k not in comites)
+(RACINE / 'adherents.json').write_text(f'{{"annee": {a}, "maj": "{a}-{m}-{j}", "comites": {{\n{lignes}\n}},\n"contacts": {{\n{autres}\n}}}}\n', encoding='utf-8')
 print(len(comites), 'comités')
