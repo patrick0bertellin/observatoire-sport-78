@@ -39,7 +39,7 @@ svg{display:block;width:100%}svg text{fill:var(--mut);font:500 11px Montserrat,s
 .pg>main{padding:4mm 0 0}section{margin-bottom:5mm;break-inside:avoid}main>:last-child{margin-bottom:0}.k{gap:4mm;margin-bottom:4mm}.two{gap:7mm}.tw{overflow:visible}.a{padding:3mm 4mm}li{margin-bottom:.35em}td,th{padding:.28em .3em}h2.big{margin-bottom:.45em}}
 details summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px;display:flex;align-items:center;gap:.5em}details summary::before{content:"";width:9px;height:9px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg)}details[open] summary::before{transform:rotate(45deg)}.ann td{vertical-align:top}
 /* La liste des clubs s'imprime, à partir d'une nouvelle page, seulement si elle est dépliée. */
-@media print{details:not([open]),summary{display:none}details{break-before:page}tr{break-inside:avoid}}
+@media print{details:not([open]),details summary{display:none}details{break-before:page}tr{break-inside:avoid}}
 /* Fiches commune, EPCI et club. */
 .pg a{color:var(--blue);font-weight:600}.a a{overflow-wrap:anywhere}summary~.tw,details .tw{margin-bottom:.8em}
 .two .r{grid-template-columns:8.6em minmax(0,1fr) 3.4em}

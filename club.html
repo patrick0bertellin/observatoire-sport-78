@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fiche club, Yvelines</title>
-<meta name="description" content="Pour chaque club sportif des Yvelines inscrit à l'annuaire du CNOSF, une fiche imprimable : disciplines, fédérations, équipements et clubs à proximité, commune.">
+<meta name="description" content="Pour chaque club sportif des Yvelines inscrit à l'annuaire du CNOSF, une fiche à télécharger en PDF : disciplines, fédérations, équipements et clubs à proximité, commune.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fiche.css?v=2">
+<link rel="stylesheet" href="fiche.css?v=3">
 <link rel="stylesheet" href="bandeau.css?v=6">
 <script src="version.js" defer></script>
 </head><body>
 <nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html">Fiche commune ou EPCI</a><a href="fiche.html">Fiche fédération</a><a href="club.html" aria-current="page">Fiche club</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
-<div class="ctl"><div class="cher"><label for="q">Chercher un club</label><input type="search" id="q" placeholder="Nom, commune ou discipline" autocomplete="off" aria-controls="res"><div id="res" hidden></div></div><button class="btn" id="imp" disabled>Imprimer la fiche</button></div>
+<div class="ctl"><div class="cher"><label for="q">Chercher un club</label><input type="search" id="q" placeholder="Nom, commune ou discipline" autocomplete="off" aria-controls="res"><div id="res" hidden></div></div><button class="btn" id="imp" disabled>Télécharger la fiche</button></div>
 <div id="av" role="status">Chargement des données…</div>
 <div id="out" aria-live="polite"></div>
 <footer class="pied">© CDOS 78 <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
@@ -16,7 +16,7 @@
 <div class="haut"><h2 id="at">Aide&nbsp;: lire la fiche</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
 <div class="corps" tabindex="-1">
 <h3>Trouver un club</h3>
-<p>Tapez une partie de son nom, une commune ou une discipline, par exemple «&nbsp;judo poissy&nbsp;», puis choisissez dans la liste. «&nbsp;Imprimer la fiche&nbsp;» permet aussi de l'enregistrer en PDF.</p>
+<p>Tapez une partie de son nom, une commune ou une discipline, par exemple «&nbsp;judo poissy&nbsp;», puis choisissez dans la liste. «&nbsp;Télécharger la fiche&nbsp;» l'enregistre en PDF.</p>
 <p>Les clubs viennent de l'annuaire «&nbsp;Mon club près de chez moi&nbsp;» du CNOSF, relevé en décembre 2026. Tous les clubs n'y sont pas inscrits, et un club omnisports peut y figurer plusieurs fois, une par section.</p>
 <h3>Ce que la fiche ne dit pas</h3>
 <p>Le nombre de licenciés de chaque club n'est pas public. La fiche ne l'estime pas&nbsp;: les licences indiquées sont celles de tous les habitants de la commune.</p>
@@ -72,7 +72,6 @@ $('q').addEventListener('keydown',e=>{if(e.key=='Enter'){const L=chercher();if(L
 $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choisir(+b.dataset.i)});
 $('res').addEventListener('keydown',e=>{const b=document.activeElement;if(e.key=='ArrowDown'){e.preventDefault();b.nextElementSibling?.focus()}if(e.key=='ArrowUp'){e.preventDefault();(b.previousElementSibling||$('q')).focus()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')$('res').hidden=true});document.addEventListener('click',e=>{if(!e.target.closest('.cher'))$('res').hidden=true});
-$('imp').onclick=()=>print();
 charger().then(()=>{I=T.clubsC.map((k,i)=>' '+cle([k[4],T.communes[k[3]].n,...disc(i)].join(' ')));
  const u=new URLSearchParams(location.search).get('c'),i=u?T.clubsC.findIndex(k=>k[6]==u):-1;if(i>=0)show(i);else accueil()}).catch(e=>{console.error(e);$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
-</script></body></html>
+</script><script src="pdf/pdf.js?v=1"></script></body></html>
