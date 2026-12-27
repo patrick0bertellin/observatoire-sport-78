@@ -3,7 +3,7 @@
 <title>Fiche club, Yvelines</title>
 <meta name="description" content="Pour chaque club sportif des Yvelines inscrit à l'annuaire du CNOSF, une fiche imprimable : disciplines, fédérations, équipements et clubs à proximité, commune.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fiche.css?v=1">
+<link rel="stylesheet" href="fiche.css?v=2">
 <link rel="stylesheet" href="bandeau.css?v=6">
 <script src="version.js" defer></script>
 </head><body>
@@ -33,7 +33,7 @@
 <p>Les équipements et les clubs des départements voisins ne sont pas comptés.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=1"></script>
+<script src="commun.js?v=2"></script>
 <script>
 const cle=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),RAYON=5;
 let I=[],cur=-1; // I : textes de recherche, dans l'ordre de clubsC
@@ -58,9 +58,9 @@ function fiche(i){const k=T.clubsC[i],c=T.communes[k[3]],E=T.epci[c.e],ds=disc(i
  // un lieu avec plusieurs équipements du même type tient sur une ligne
  const G=new Map();Q.forEach(([d,e])=>{const g=e[5]+'|'+e[3]+'|'+e[4];if(!G.has(g))G.set(g,[d,e,0]);G.get(g)[2]++});const L=[...G.values()];
  s+=L.length?tab('',['Lieu','Type','Commune','Distance'],L.slice(0,12).map(([d,e,m])=>[`<b>${esc(e[5])}</b>`,esc(T.typ[e[3]])+(m>1?` (${m})`:''),esc(T.communes[e[4]].n),km(d)]))+(L.length>12?`<p class="note" style="margin-top:.5em">Les 12 lieux les plus proches, sur ${n(L.length)}.</p>`:''):`<p>${ty.size?'Le recensement n’en indique aucun dans les Yvelines.':'Aucun type d’équipement n’est rattaché aux disciplines de ce club.'}</p>`;
- s+=`</section><p class="note"><b>À savoir :</b> le nombre de licenciés de ce club n’est pas public, cette fiche ne l’estime pas. Les distances sont à vol d’oiseau depuis l’adresse de l’annuaire, qui peut être celle du siège et non du lieu de pratique. Rien n’indique que le club utilise les équipements listés. Les départements voisins ne sont pas comptés.</p><p class="note"><b>Sources :</b> annuaire « Mon club près de chez moi » du CNOSF et recensement des équipements sportifs (Data ES), décembre 2026 ; ${site?'site web : Journal officiel des associations, répertoire national des associations ou contributeurs OpenStreetMap ; ':''}INJEP – MEDES, licences et clubs par commune (2023) et licences du département (2025). Document de travail du CDOS 78.</p>`;
+ s+=`</section><p class="note"><b>À savoir :</b> le nombre de licenciés de ce club n’est pas public, cette fiche ne l’estime pas. Les distances sont à vol d’oiseau depuis l’adresse de l’annuaire, qui peut être celle du siège et non du lieu de pratique. Rien n’indique que le club utilise les équipements listés. Les départements voisins ne sont pas comptés.</p><p class="note"><b>Sources :</b> annuaire « Mon club près de chez moi » du CNOSF et recensement des équipements sportifs (Data ES), décembre 2026 ; ${site?'site web : Journal officiel des associations, répertoire national des associations ou contributeurs OpenStreetMap ; ':''}INJEP – MEDES, licences et clubs par commune (2023) et licences du département (2025). Fond de carte : © contributeurs OpenStreetMap. Document de travail du CDOS 78.</p>`;
  P.push(s);return pages(P,esc(k[4]),`Club, ${esc(c.n)}, ${edition()}`)}
-function show(i){cur=i;const k=T.clubsC[i];$('q').value=k[4];$('res').hidden=true;$('imp').disabled=false;$('av').textContent='';document.title=`${k[4]}, fiche club`;$('out').innerHTML=fiche(i)}
+function show(i){cur=i;const k=T.clubsC[i];$('q').value=k[4];$('res').hidden=true;$('imp').disabled=false;$('av').textContent='';document.title=`${k[4]}, fiche club`;$('out').innerHTML=fiche(i);fonds()}
 function chercher(){const m=cle($('q').value).split(' ').filter(Boolean),r=$('res');if(!m.length||!T){r.hidden=true;return[]}
  const nomC=i=>cle(T.clubsC[i][4]),q=m.join(' '),L=I.map((_,i)=>i).filter(i=>m.every(x=>I[i].includes(' '+x))).sort((a,b)=>nomC(b).startsWith(q)-nomC(a).startsWith(q)||T.clubsC[a][4].localeCompare(T.clubsC[b][4],'fr'));
  r.innerHTML=L.slice(0,40).map(i=>`<button type="button" data-i="${i}">${esc(T.clubsC[i][4])}<small>${esc(T.communes[T.clubsC[i][3]].n)}${disc(i).length?' · '+esc(disc(i).slice(0,3).join(', ')):''}</small></button>`).join('')+(L.length>40?`<p>${n(L.length-40)} autres résultats : précisez la recherche.</p>`:L.length?'':'<p>Aucun club ne correspond. Tous les clubs ne sont pas inscrits à l’annuaire du CNOSF.</p>');

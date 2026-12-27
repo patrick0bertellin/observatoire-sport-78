@@ -28,6 +28,21 @@ const KX=Math.cos(48.8*Math.PI/180)*111.32,KY=111.2,dist=(a,b)=>Math.hypot((a[0]
 const km=d=>d<.05?'même adresse':d<1?n(Math.max(100,Math.round(d*10)*100))+' m':n(d,1)+' km';
 const anneaux=g=>g.type=='Polygon'?[g.coordinates]:g.coordinates;
 function cadre(L){const b=[1e9,1e9,-1e9,-1e9];L.forEach(c=>anneaux(c.g).forEach(p=>p[0].forEach(([x,y])=>{b[0]=Math.min(b[0],x*KX);b[1]=Math.min(b[1],-y*KY);b[2]=Math.max(b[2],x*KX);b[3]=Math.max(b[3],-y*KY)})));return b}
+// Fond OpenStreetMap : tuiles placées par leurs coins, dans la projection de la carte. Leur
+// adresse reste dans data-t jusqu'à fonds(), pour ne charger que la carte affichée.
+function tuilesOSM(k,ox,oy,W,H){
+ const lonx=x=>(x-ox)/k/KX,laty=y=>-(y-oy)/k/KY,z=Math.min(18,Math.floor(Math.log2(360*KX*k/150))),N=2**z;
+ const tx=l=>(l+180)/360*N,ty=l=>{const r=l*Math.PI/180;return (1-Math.asinh(Math.tan(r))/Math.PI)/2*N};
+ const px=x=>(x/N*360-180)*KX*k+ox,py=y=>-Math.atan(Math.sinh(Math.PI*(1-2*y/N)))*180/Math.PI*KY*k+oy;let s='';
+ for(let y=Math.floor(ty(laty(0)));y<=Math.floor(ty(laty(H)));y++)for(let x=Math.floor(tx(lonx(0)));x<=Math.floor(tx(lonx(W)));x++)
+  s+=`<image data-t="${z}/${x}/${y}" x="${px(x).toFixed(2)}" y="${py(y).toFixed(2)}" width="${(px(x+1)-px(x)+.3).toFixed(2)}" height="${(py(y+1)-py(y)+.3).toFixed(2)}" preserveAspectRatio="none"/>`;
+ return `<g class="osm-t" aria-hidden="true">${s}</g>`}
+// Charge le fond des cartes visibles et de la version large, qui sert à l'impression.
+// Sans réponse d'OpenStreetMap, la carte garde son fond uni et les noms des communes.
+function fonds(){document.querySelectorAll('svg.carte').forEach(v=>{if(!v.closest('.wid')&&!v.getClientRects().length)return;
+ v.querySelectorAll('image[data-t]').forEach(i=>{i.addEventListener('load',()=>v.classList.add('osm'),{once:true});i.addEventListener('error',()=>i.remove(),{once:true});
+  i.setAttribute('href',`https://tile.openstreetmap.org/${i.dataset.t}.png`);i.removeAttribute('data-t')})})}
+addEventListener('resize',fonds);
 // Carte en SVG, nette à l'impression : b = cadre en km, W et H en pixels,
 // style(commune) = [classe, couleur], noms = communes à nommer, points = [[lat, lon, classe, rayon]].
 function carte({b,W,H,style,noms,points=[],titre}){
@@ -39,7 +54,7 @@ function carte({b,W,H,style,noms,points=[],titre}){
  // noms, du plus important au moins important, sans chevauchement ni débordement
  noms.forEach(c=>{const q=cadre([c]),x=(q[0]+q[2])/2*k+ox,y=(q[1]+q[3])/2*k+oy,l=c.n.length*3.3+4;if(x-l<0||x+l>W||y<14||y>H-6||pris.some(p=>Math.abs(p[0]-x)<p[2]+l&&Math.abs(p[1]-y)<14))return;pris.push([x,y,l]);txt+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${esc(c.n)}</text>`});
  const pts=points.map(([la,lo,cl,r])=>cl=='pc'?`<rect class="pc" x="${(X(lo)-r).toFixed(1)}" y="${(Y(la)-r).toFixed(1)}" width="${2*r}" height="${2*r}"/>`:`<circle class="${cl}" cx="${X(lo)}" cy="${Y(la)}" r="${r}"/>`).join('');
- return `<svg class="carte" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(titre)}">${fond}${haut}${pts}${txt}</svg>`}
+ return `<svg class="carte" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(titre)}">${tuilesOSM(k,ox,oy,W,H)}${fond}${haut}${pts}<g class="noms">${txt}</g><a class="att" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><rect x="${W-172}" y="${H-17}" width="172" height="17"/><text x="${W-5}" y="${H-5}" text-anchor="end">© contributeurs OpenStreetMap</text></a></svg>`}
 // Fiche découpée en pages, avec l'en-tête répété à l'impression.
 function pages(P,titre,sous){return P.map((p,i)=>`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div>${i?`<div class="h1">${titre}</div>`:`<h1>${titre}</h1>`}<p>${sous}</p></div><u>${i+1}/${P.length}</u></header><main>${p}</main></div>`).join('')}
 const edition=()=>'édition de '+new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
