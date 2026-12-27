@@ -4,11 +4,11 @@
 <meta name="description" content="Pour chaque club sportif des Yvelines inscrit à l'annuaire du CNOSF, une fiche à télécharger en PDF : disciplines, fédérations, équipements et clubs à proximité, commune.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fiche.css?v=6">
-<link rel="stylesheet" href="bandeau.css?v=10">
+<link rel="stylesheet" href="bandeau.css?v=11">
 <script src="version.js" defer></script>
 </head><body>
 <nav class="bandeau"><a class="tile" href="./" tabindex="-1" aria-hidden="true"><img src="logo-cdos78.svg" alt=""></a><b class="titre"><a href="./">Atlas du sport en Yvelines</a></b><div class="liens"><a href="trouver.html">Trouver mon sport</a><a href="club.html" aria-current="page">Trouver mon club</a><a href="fiche.html">Trouver mon comité sportif</a><a href="./">L'atlas</a></div></nav>
-<div class="tete"><h1>Trouver mon club</h1><button type="button" id="baide" aria-haspopup="dialog">Aide</button><p id="intro">Clubs des Yvelines inscrits à l’annuaire du CNOSF</p></div>
+<div class="tete"><h1>Trouver mon club</h1><button type="button" id="baide" class="baide" aria-haspopup="dialog">Aide</button><p id="intro">Clubs des Yvelines inscrits à l’annuaire du CNOSF</p></div>
 <div class="ctl"><div class="cher"><label for="q">Chercher un club</label><input type="search" id="q" placeholder="Nom, commune ou discipline" autocomplete="off" aria-controls="res"><div id="res" hidden></div></div><button class="btn" id="imp" disabled>Télécharger la fiche</button></div>
 <div id="av" role="status">Chargement des données…</div>
 <div id="out" aria-live="polite"></div>
