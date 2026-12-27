@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trouver mon sport dans les Yvelines</title>
+<meta name="description" content="Trouvez un club près de chez vous dans les Yvelines, par commune et par discipline, une Maison Sport-Santé, un club handisport ou un équipement sportif accessible.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="fiche.css?v=3">
+<link rel="stylesheet" href="bandeau.css?v=7">
+<script src="version.js" defer></script>
+<style>
+:root{--cote:max(16px,calc((100vw - 1240px)/2))}
+.tete{padding:24px var(--cote) 0;background:var(--zone)}.tete p{margin:.4em 0 0;color:var(--mut)}
+.choix{display:flex;flex-wrap:wrap;gap:8px;padding:16px var(--cote) 0;background:var(--zone)}
+.choix button{min-height:44px;padding:6px 16px;border:1px solid var(--blue);border-radius:6px;background:var(--bg);color:var(--blue);font:600 15px/1.2 Montserrat,sans-serif;cursor:pointer}
+.choix button[aria-pressed=true]{background:var(--head);border-color:var(--head);color:#fff}
+.ctl{padding:16px var(--cote) 20px;align-items:start}.ctl select{margin-top:4px}
+.combo{position:relative;flex:1 1 260px;max-width:400px}.combo label{display:block;max-width:none}
+.combo ul{position:absolute;z-index:1200;left:0;right:0;top:100%;max-height:min(360px,50vh);overflow:auto;margin:0;padding:0;list-style:none;background:var(--bg);border:1px solid var(--mut);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.combo li{margin:0;padding:10px 12px;min-height:44px;border-bottom:1px solid var(--line);font-weight:500;font-size:15px;line-height:1.35;cursor:pointer}.combo li small{font-size:13px}
+.combo li:hover,.combo li[aria-selected=true]{background:var(--zone);box-shadow:inset 3px 0 var(--acc)}.combo li.vide{cursor:default;color:var(--mut)}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:20px var(--cote) 32px;align-items:start}
+.vue{position:sticky;top:16px}#map{height:min(640px,calc(100vh - 32px));border:1px solid var(--line);z-index:0}
+.res h2{font-size:22px;color:var(--ink);text-wrap:balance}.info{background:var(--zone);padding:12px 16px;font-size:14.5px;margin:0 0 16px}
+ol.liste{list-style:none;margin:0;padding:0}.liste>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px;margin:0;padding:16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.no{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#cc3366;color:#fff;font:700 13px/1 Montserrat,sans-serif}button.no{cursor:pointer;position:relative}button.no::after{content:"";position:absolute;inset:-7px}.no.sans{background:var(--ref)}
+.liste h3{margin:0;font-size:17px;line-height:1.3;display:flex;justify-content:space-between;gap:12px}.liste h3 em{flex:none;font-weight:600;font-size:15px;color:var(--mut)}
+.liste p{margin:3px 0 0;font-size:14.5px}.liste a,.info a{color:var(--blue);font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.act a{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:1px solid var(--blue);border-radius:6px;font-size:14px;text-decoration:none}.act a:hover{background:var(--zone)}
+.eqs{margin:6px 0 0;padding-left:18px;font-size:14.5px}.eqs li{margin:0 0 4px}
+.lien{border:0;padding:0;background:none;color:var(--blue);font:600 1em Montserrat,sans-serif;text-decoration:underline;cursor:pointer}
+.aussi{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14.5px}.aussi .lien{min-height:32px}
+#plus{margin-top:12px}.num{width:28px!important;height:28px!important}.num i{display:grid;place-items:center;width:28px;height:28px;border:2px solid #fff;border-radius:50%;background:#cc3366;color:#fff;font:700 12px/1 Montserrat,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.dep i{display:block;width:18px;height:18px;border:3px solid #fff;border-radius:4px;background:#1c274c;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.leaflet-container{font:14px Montserrat,sans-serif}.leaflet-popup-content a{color:#00509f;font-weight:600}
+.src{padding:0 var(--cote) 24px}
+@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr);gap:16px}.vue{position:static;order:-1}#map{height:300px}.combo,.ctl>label{max-width:none;flex-basis:100%}.choix button{flex:1 1 calc(50% - 8px)}}
+</style>
+</head><body>
+<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html">Fiche commune ou EPCI</a><a href="fiche.html">Fiche fédération</a><a href="club.html">Fiche club</a><a href="trouver.html" aria-current="page">Trouver mon sport</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
+<div class="tete"><h1>Trouver mon sport</h1><p id="intro"></p></div>
+<div class="choix" id="choix" role="group" aria-label="Que cherchez-vous ?">
+<button type="button" data-m="club">Un club</button><button type="button" data-m="sante">Une Maison Sport-Santé</button><button type="button" data-m="handi">Un club handisport ou adapté</button><button type="button" data-m="acces">Un équipement accessible</button></div>
+<div class="ctl">
+<div class="combo"><label for="com">Ma commune</label><input type="search" id="com" placeholder="Nom ou code postal" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="lcom"><ul id="lcom" role="listbox" aria-label="Communes" hidden></ul></div>
+<div class="combo" id="bsp"><label for="sp" id="tsp">Ma discipline</label><input type="search" id="sp" placeholder="Toutes" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="lsp"><ul id="lsp" role="listbox" aria-label="Disciplines" hidden></ul></div>
+<label id="bty" for="ty">Accessible en cas de<select id="ty"><option value="0">handicap moteur</option><option value="1">handicap sensoriel</option></select></label>
+</div>
+<div id="av" role="status">Chargement des données…</div>
+<main class="res" id="zone" hidden><div><div id="tit" aria-live="polite"></div><ol class="liste" id="liste"></ol><button type="button" class="btn" id="plus" hidden>Voir les 10 suivants</button></div><div class="vue"><div id="map" role="region" aria-label="Carte des résultats"></div></div></main>
+<div class="src note" id="src"></div>
+<footer class="pied">© CDOS 78 <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
+<dialog id="aide" aria-labelledby="at">
+<div class="haut"><h2 id="at">Aide&nbsp;: trouver mon sport</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
+<div class="corps" tabindex="-1">
+<h3>Chercher</h3>
+<p>Choisissez ce que vous cherchez, puis tapez votre commune ou son code postal. Les résultats vont du plus proche au plus éloigné. Les numéros de la liste sont ceux de la carte.</p>
+<p>«&nbsp;Itinéraire&nbsp;» ouvre Google Maps, où vous indiquez votre point de départ.</p>
+<h3>Distances</h3>
+<p>Elles sont à vol d'oiseau, depuis le secteur de la commune où se trouvent ses équipements sportifs, et non depuis votre adresse. Seuls les clubs et équipements des Yvelines sont proposés&nbsp;: près des limites du département, il peut y en avoir de plus proches à côté.</p>
+<h3>Clubs</h3>
+<p>Ils viennent de l'annuaire «&nbsp;Mon club près de chez moi&nbsp;» du CNOSF, relevé en décembre 2026. Tous les clubs n'y sont pas inscrits. L'adresse est souvent celle du siège, pas du lieu de pratique&nbsp;: contactez le club avant de vous déplacer. Les clubs qui ont seulement indiqué «&nbsp;omnisport&nbsp;» n'apparaissent dans la recherche par discipline que si leur nom la précise, avec la mention «&nbsp;d'après son nom&nbsp;». Les autres se trouvent en choisissant «&nbsp;Omnisport&nbsp;».</p>
+<h3>Maisons Sport-Santé</h3>
+<p>Elles accueillent et orientent les personnes qui veulent commencer ou reprendre une activité physique pour leur santé, notamment avec une maladie chronique. La liste est celle du ministère des Sports, publiée en août 2026.</p>
+<h3>Clubs handisport ou adapté</h3>
+<p>Ce sont les clubs qui ont indiqué «&nbsp;handisport&nbsp;» ou «&nbsp;sport pour personnes handicapées&nbsp;» dans l'annuaire du CNOSF. D'autres clubs peuvent vous accueillir sans l'avoir signalé.</p>
+<h3>Équipements accessibles</h3>
+<p>Un équipement est retenu si son propriétaire a déclaré accessibles à la fois l'aire de jeu et les cheminements, dans le recensement du ministère des Sports. Ces déclarations ne sont pas vérifiées sur place, et un équipement absent de la liste n'est pas forcément inaccessible. Renseignez-vous avant de vous déplacer, par exemple auprès de la mairie.</p>
+</div></dialog>
+<script src="aide.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="complements.js?v=1"></script>
+<script src="commun.js?v=3"></script>
+<script>
+const cle=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\bst\b/g,'saint').replace(/\bste\b/g,'sainte');
+const PAS=10,HANDI=['Handisport','Sport pour personnes handicapées','Powerchair soccer'];
+const LIEUX=['aire de jeu','cheminements','accueil','sanitaires','vestiaires','douches','tribunes','signalétique']; // ordre de outils/construire-pratiquants.py
+// Disciplines voisines dans l'annuaire du CNOSF, proposées sous les résultats.
+const PROCHES=['Athlétisme|Course à pied|Course d\'endurance|Marche nordique','Kayak|Paddle|Stand up paddle|Aviron','Cyclisme|Cyclisme sur route|Cyclisme sur piste|Cyclo-cross|Cyclotourisme|VTT|BMX','Football|Futsal|Foot à 7','Gymnastique|Baby Gym|Gym +|Gymnastique artistique féminine|Gymnastique artistique masculine|Gymnastique rythmique|Gymnastique Acrobatique|TeamGym|Trampoline|Tumbling|Parkour|Aérobic','Musculation|Condition physique|Haltérophilie|Powerlifting','Handball|Beach handball','Judo|Jujutsu|Arts martiaux|Self-défense','Karaté|Arts martiaux|Self-défense','Lutte|Grappling|Pancrace|Sambo','Boxe|Kick-Boxing|Muay Thaï|Savate','Natation|Natation synchronisée|Nage en eau libre|Water-polo|Aquagym','Ski alpin|Ski de fond|Snowboard','Volley-ball|Beach volley','Hockey sur glace|Patinage sur glace|Patinage artistique|Sports de glace','Rugby|Touch rugby|Rugby fives','Escalade|Escalade sportive|Bloc (escalade)|Alpinisme','Roller|Roller hockey|Roller de vitesse|Skateboard|Trottinette','Randonnée|Marche|Marche nordique|Sports de plein air et de nature','Tai-chi-chuan|Qi Gong|Kung Fu|Yoga|Sports de bien-être','Tennis|Sports de raquette|Squash|Badminton|Tennis de table','Motocross|Course de motos','Sport automobile|Karting|Rallye|Course automobile','Tir sportif|Tir à l\'arc|Sarbacane','Voile|Sports nautiques|Char à voile'].map(x=>x.split('|'));
+// Noms courts des activités du recensement ; sans correspondance, on garde ce qui précède « / » ou « ( ».
+const ACT={'Basket-Ball':'Basketball','Volley-ball / Volley-ball de plage (beach-volley) / Green-Volley':'Volley-ball','Equitation':'Équitation','Autres Danses':'Danse','Danses par Couple (Danses de compétition)':'Danse','Pétanque et jeu provencal':'Pétanque','Vtt (Cross Country/ Descente/ Trial/ Rallye/ Four Cross) / Vélo trial':'VTT','Natation course sportive':'Natation','Formule racer / Vol à moteur / Voltige aérienne/Rallye aérien/Pilotage précision':'Vol à moteur','Planeur ULM / Multiaxe / Pendulaire / Paramoteur / Motorisations auxiliaires / Autogire':'ULM','Dériveur / Multicoques / Courses océaniques / au large / Voile modèle / traditionnelle /match racing':'Voile','Full contact (boxe américaine)/Light contact/First full/Full défense/Super fight/Semi-contact':'Full contact','Lutte traditionnelle / olympique libre / olympique gréco-romaine / bretonne / féminine':'Lutte','Plongée subaquatique (Plongée libre)':'Plongée','Planche à roulettes (Skate)':'Skateboard','Horse - Ball':'Horse-ball','Course sur piste':'Athlétisme : course','Saut':'Athlétisme : saut','Lancer':'Athlétisme : lancer','Pêche au coup en eau douce':'Pêche','Hockey en salle / Hockey sur gazon':'Hockey','Escalade sur PAH':'Parcours acrobatique en hauteur','Boxe thaïlandaise Muay Thaï':'Boxe thaïlandaise','Baignade loisirs':'Baignade','Sports de quilles':'Quilles','Course en ligne':'Canoë-kayak : course en ligne','Course sur le plat':'Équitation : course sur le plat','Dressage':'Équitation : dressage','Concours complet':'Équitation : concours complet',"Saut d'obstacle":"Équitation : saut d'obstacle"};
+const act=x=>ACT[x]||x.split(/\s*[\/(]/)[0].trim();
+// Clubs inscrits seulement en « omnisport » : la discipline est déduite du nom quand il la dit clairement.
+const VAGUE=['Omnisport','Sport pour personnes handicapées',"Sports d'équipe"],AUTRES={'Tennis de table':['ping','ping pong'],Basketball:['basket','basket ball'],Football:['foot','foot ball'],'Volley-ball':['volley','volleyball'],Handball:['hand','hand ball'],Gymnastique:['gym','gymnique','gv','g v'],Équitation:['equestre','hippique','poney club','cheval'],Athlétisme:['athle'],Randonnée:['rando','randonneurs'],Cyclisme:['cycliste','velo club'],Natation:['nageurs'],"Tir à l'arc":['archers','compagnie d arc']};
+function deduire(k,s){if(s.some(x=>!VAGUE.includes(x)))return null;const t=' '+cle(k[4])+' ';let m=null,l=0;
+ D.sp.forEach(d=>[cle(d),...(AUTRES[d]||[])].forEach(a=>{if(!VAGUE.includes(d)&&d!='Gym +'&&a.length>l&&t.includes(' '+a+' ')){m=d;l=a.length}}));return m}
+const MODES={
+ club:{i:'Les clubs les plus proches de chez vous, par discipline.',l:'Ma discipline',s:'<b>Sources :</b> annuaire « Mon club près de chez moi » du CNOSF, décembre 2026 ; sites web : Journal officiel des associations, répertoire national des associations ou contributeurs OpenStreetMap.'},
+ sante:{i:'Reprendre une activité physique pour votre santé, avec une maladie chronique ou après un long arrêt : une Maison Sport-Santé vous oriente.',s:'<b>Source :</b> ministère des Sports, liste des Maisons Sport-Santé publiée en août 2026 (data.sports.gouv.fr).'},
+ handi:{i:'Les clubs qui proposent du handisport ou du sport pour personnes handicapées.',s:'<b>Source :</b> annuaire « Mon club près de chez moi » du CNOSF, décembre 2026.'},
+ acces:{i:'Les équipements sportifs déclarés accessibles aux personnes en situation de handicap.',l:'Mon activité',s:'<b>Source :</b> recensement des équipements sportifs (Data ES), ministère des Sports, décembre 2026. Informations déclarées par les propriétaires.'}};
+// Informations transmises par les clubs et validées par le CDOS 78 (complements.js), par identifiant de club.
+const cpl=k=>(T.cpl||{})[k[6]]||{};
+let P,mode='club',com=null,sp='',vus=PAS,L_=[],map,pins,CLUBS,EQ,CP=[],LISTES={};
+
+/* Champ avec suggestions, au clavier et à la souris. items() : [{t, p (précision), k (texte cherché), v}] */
+function combo(champ,liste,items,choisir,libre){let R=[],cur=-1;
+ const fermer=()=>{liste.hidden=true;champ.setAttribute('aria-expanded','false');champ.removeAttribute('aria-activedescendant');cur=-1};
+ const marquer=i=>{cur=i;[...liste.children].forEach((x,j)=>x.setAttribute('aria-selected',j==i));const x=liste.children[i];if(x){x.scrollIntoView({block:'nearest'});champ.setAttribute('aria-activedescendant',x.id)}};
+ const ouvrir=tout=>{const q=tout?'':cle(champ.value),m=q.split(' ').filter(Boolean);
+  R=items().filter(x=>m.every(w=>(' '+x.k).includes(' '+w)));if(q)R.sort((a,b)=>b.k.startsWith(q)-a.k.startsWith(q));
+  liste.innerHTML=R.map((x,i)=>`<li role="option" id="${liste.id}${i}" data-i="${i}" aria-selected="false">${esc(x.t)}${x.p?` <small>${esc(x.p)}</small>`:''}</li>`).join('')||'<li class="vide">Aucune réponse dans les Yvelines.</li>';
+  liste.hidden=false;liste.scrollTop=0;champ.setAttribute('aria-expanded','true');cur=-1;if(q&&R.length)marquer(0)};
+ const prendre=i=>{if(!R[i])return;champ.value=R[i].v===''?'':R[i].t;fermer();choisir(R[i].v)};
+ champ.addEventListener('focus',()=>{champ.select();ouvrir(true)});champ.addEventListener('click',()=>{if(liste.hidden)ouvrir(true)});
+ champ.addEventListener('input',()=>{if(!champ.value&&libre)choisir('');ouvrir()});
+ champ.addEventListener('keydown',e=>{if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();if(liste.hidden)return ouvrir(true);if(R.length)marquer((cur+(e.key=='ArrowDown'?1:-1)+R.length)%R.length)}
+  else if(e.key=='Enter'){e.preventDefault();if(!liste.hidden)prendre(Math.max(cur,0))}else if(e.key=='Escape')fermer()});
+ // le champ garde le focus pendant le clic : la liste ne se ferme pas avant le choix
+ liste.addEventListener('mousedown',e=>e.preventDefault());liste.addEventListener('click',e=>{const x=e.target.closest('[data-i]');if(x){prendre(+x.dataset.i);champ.blur()}});
+ champ.addEventListener('blur',()=>{fermer();remplir()})}
+function remplir(){$('com').value=com==null?'':T.communes[com].n;$('sp').value=sp}
+
+const mediane=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
+// Point de départ : position médiane des équipements de la commune, sinon milieu de son contour.
+function depart(i){const E=T.eq.filter(e=>e[4]==i);if(E.length>2)return [mediane(E.map(e=>e[0])),mediane(E.map(e=>e[1]))];
+ const b=cadre([T.communes[i]]);return [-(b[1]+b[3])/2/KY,(b[0]+b[2])/2/KX]}
+const comClub=i=>T.communes[i].n;
+function preparer(){
+ // un club inscrit plusieurs fois au même nom et à la même adresse tient sur une ligne
+ const m=new Map();T.clubsC.forEach((k,i)=>{const g=cle(k[4])+'|'+cle(k[5]),s=D.cl[i][2].map(x=>D.sp[x]),x=m.get(g);if(x){s.forEach(y=>x.s.includes(y)||x.s.push(y));x.w=x.w||D.cl[i][4]}else m.set(g,{k,s:[...s],w:D.cl[i][4],g:[k[0],k[1]]})});
+ CLUBS=[...m.values()];CLUBS.forEach(x=>{const d=deduire(x.k,x.s);if(d){x.s.unshift(d);x.n=d}});
+ EQ=T.eq.filter(e=>P.acces[e[13]]).map(e=>({e,a:P.acces[e[13]],s:[...new Set(e[12].split('|').filter(Boolean).map(act))],g:[e[0],e[1]]}));
+ const cp=T.communes.map(()=>({})),lire=(i,t)=>{const x=(t.match(/\b78\d{3}\b/g)||[]).pop();if(x)cp[i][x]=(cp[i][x]||0)+1};
+ T.eq.forEach(e=>lire(e[4],e[11]));T.clubsC.forEach(k=>lire(k[3],k[5]));
+ CP=cp.map(o=>{const t=sum(Object.values(o));return Object.keys(o).filter(x=>o[x]>=t*.15).sort()});
+ LISTES.com=T.communes.map((c,i)=>({t:c.n,p:CP[i].join(', '),k:cle(c.n)+' '+CP[i].join(' '),v:i})).sort((a,b)=>a.t.localeCompare(b.t,'fr'));
+ const compte=(L,u)=>{const o={};L.forEach(x=>x.s.forEach(y=>o[y]=(o[y]||0)+1));return [{t:'Toutes',k:'toutes',v:''},...Object.entries(o).sort((a,b)=>a[0].localeCompare(b[0],'fr')).map(([t,c])=>({t,p:pl(c,...u),k:cle(t),v:t}))]};
+ LISTES.club=compte(CLUBS,['club','clubs']);
+ LISTES.acces=[0,1].map(b=>compte(EQ.filter(x=>(x.a[b]&3)==3),['équipement','équipements']))}
+const sports=()=>mode=='club'?LISTES.club:mode=='acces'?LISTES.acces[+$('ty').value]:[];
+
+const iti=g=>`<a href="https://www.google.com/maps/dir/?api=1&destination=${g[0]},${g[1]}" target="_blank" rel="noopener">Itinéraire</a>`;
+const web=u=>/^https?:/i.test(u)?u:'https://'+u;
+function resultats(){const o=com==null?null:depart(com);let L=[];
+ if(mode=='club')L=com==null?[]:CLUBS.filter(x=>!sp||x.s.includes(sp));
+ if(mode=='handi')L=CLUBS.filter(x=>cpl(x.k).handicap||x.s.some(s=>HANDI.includes(s)));
+ if(mode=='sante')L=P.mss.map(m=>({m,g:m.g,s:[]}));
+ if(mode=='acces'&&com!=null){const b=+$('ty').value,G=new Map();
+  EQ.forEach(x=>{if((x.a[b]&3)!=3||sp&&!x.s.includes(sp))return;const g=x.e[5]+'|'+x.e[4];if(!G.has(g))G.set(g,{e:x.e,g:x.g,q:[]});G.get(g).q.push(x)});L=[...G.values()]}
+ L.forEach(x=>x.d=o&&x.g?dist(o,x.g):null);
+ // sans adresse sur la carte (structure itinérante) : en tête ; sans commune : ordre alphabétique
+ const nom=x=>x.k?x.k[4]:x.m?x.m.n:x.e[5];
+ return L.sort((a,b)=>o?(a.d??-1)-(b.d??-1):mode=='sante'?0:nom(a).localeCompare(nom(b),'fr'))}
+const quoi=(a,b)=>LIEUX.filter((_,i)=>a[b]>>i&1).join(', ');
+function carteR(x,i){const d=x.d==null?'':`<em>${x.d<1?'moins de 1 km':n(x.d,1)+' km'}</em>`,num=x.g?`<button type="button" class="no" data-n="${i}" aria-label="Voir le n° ${i+1} sur la carte">${i+1}</button>`:'<span class="no sans" aria-hidden="true">–</span>';
+ if(x.m){const m=x.m,f={Communal:'surtout pour les habitants de la commune','Inter-communal':'pour plusieurs communes','Départemental':'pour tout le département'}[m.z];
+  return `<li>${num}<div><h3>${esc(m.n)}${d}</h3><p>${esc(m.a)}</p><p>${m.p?'Accueil sur place':'Pas d’accueil sur place : par téléphone ou en ligne'}${f?', '+f:''}.${m.g?'':' Elle se déplace dans les Yvelines.'}${m.h?' Locaux déclarés accessibles aux personnes handicapées.':''}</p><p>${m.t?`<a href="tel:${m.t.replace(/\D/g,'')}">${esc(m.t)}</a>`:''}${m.m?` · <a href="mailto:${esc(m.m)}">${esc(m.m)}</a>`:''}</p><div class="act">${m.p&&m.g?iti(m.g):''}${m.s?`<a href="${esc(web(m.s))}" target="_blank" rel="noopener">Site web</a>`:''}</div></div></li>`}
+ if(x.k){const k=x.k,c=cpl(k),s=sp?[sp,...x.s.filter(y=>y!=sp)]:x.s;
+  return `<li>${num}<div><h3><span>${lienC(k)}</span>${d}</h3><p>${s.length?s.slice(0,6).map(y=>esc(y)+(y==x.n?' (d’après son nom)':'')).join(', ')+(s.length>6?` et ${pl(s.length-6,'autre','autres')}`:''):'Disciplines non précisées'}</p><p class="m">${esc(k[5])}</p>${c.creneaux?`<p><b>Créneaux :</b> ${c.creneaux.map(esc).join(' ; ')}</p>`:''}${c.handicap?`<p><b>Accueil handicap :</b> ${esc(c.handicap)}</p>`:''}${c.email||c.tel?`<p>${[c.tel&&`<a href="tel:${c.tel.replace(/[^\d+]/g,'')}">${esc(c.tel)}</a>`,c.email&&`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`].filter(Boolean).join(' · ')}</p>`:''}<div class="act">${iti(x.g)}${x.w?`<a href="${esc(web(x.w))}" target="_blank" rel="noopener">Site web</a>`:c.email||c.tel?'':`<a href="https://www.google.com/search?q=${encodeURIComponent(`${k[4]} ${comClub(k[3])} contact`)}" target="_blank" rel="noopener">Chercher ses coordonnées</a>`}</div></div></li>`}
+ const b=+$('ty').value,G=new Map();x.q.forEach(y=>{const g=T.typ[y.e[3]]+'|'+quoi(y.a,b)+'|'+y.a[2];G.set(g,(G.get(g)||0)+1)});
+ return `<li>${num}<div><h3>${esc(x.e[5])}${d}</h3><p class="m">${esc(T.communes[x.e[4]].n)}</p><ul class="eqs">${[...G].map(([g,c])=>{const [t,a,o]=g.split('|');return `<li><b>${esc(t)}${c>1?` (${c})`:''}</b> : ${a}${o=='1'?'':'. <span class="m">Non signalé comme ouvert au public</span>'}</li>`}).join('')}</ul><div class="act">${iti(x.g)}</div></div></li>`}
+function titre(){const c=com==null?'':esc(T.communes[com].n).replace(/^Les /,'des ').replace(/^Le /,'du ').replace(/^(?!des |du )(?=[AEIOUYÉÈÊ])/,'d’').replace(/^(?!des |du |d’)/,'de '),N=L_.length;let h='',i='';
+ if(mode=='club'){h=com==null?'Indiquez votre commune':`${sp?`${esc(sp)} : `:''}${pl(N,'club','clubs')} dans les Yvelines, les plus proches ${c} d’abord`;
+  i=com==null?'<p class="info">Tapez votre commune ci-dessus, puis une discipline si vous savez déjà ce que vous cherchez.</p>':'<p class="info">L’adresse est souvent celle du siège, pas du lieu de pratique. Contactez le club avant de vous déplacer.</p>'}
+ if(mode=='sante'){h=`Les ${N} Maisons Sport-Santé des Yvelines${com==null?'':`, les plus proches ${c} d’abord`}`;i='<p class="info">Appelez avant de venir : l’accueil se fait souvent sur rendez-vous. Pour certaines activités, votre médecin peut vous faire une prescription.</p>'}
+ if(mode=='handi'){h=`${n(N)} clubs handisport ou adapté dans les Yvelines${com==null?'':`, les plus proches ${c} d’abord`}`;i='<p class="info">Liste de l’annuaire du CNOSF. D’autres clubs accueillent des personnes handicapées sans l’avoir signalé : demandez au club de votre choix.</p>'}
+ if(mode=='acces'){h=com==null?'Indiquez votre commune':`${sp?`${esc(sp)} : `:''}${pl(N,'lieu','lieux')} dans les Yvelines, les plus proches ${c} d’abord`;
+  i=com==null?'<p class="info">Tapez votre commune ci-dessus, puis une activité si vous le souhaitez.</p>':'<p class="info">Accessibilité déclarée par les propriétaires, non vérifiée sur place. Renseignez-vous avant de vous déplacer.</p>'}
+ let a='';if(mode=='club'&&sp&&com!=null){const v=[...new Set(PROCHES.filter(p=>p.includes(sp)).flat())].filter(x=>x!=sp&&LISTES.club.some(y=>y.v==x)),om=sp!='Omnisport';
+  if(v.length||om)a=`<p class="aussi"><span>Voir aussi :</span>${[...v.slice(0,6),...(om?['Omnisport']:[])].map(x=>`<button type="button" class="lien" data-s="${esc(x)}">${esc(x)}</button>`).join('')}</p>`}
+ $('tit').innerHTML=`<h2>${h}</h2>${i}${a}`}
+const picto=(i,c='num')=>L.divIcon({className:c,html:`<i>${i}</i>`,iconSize:c=='num'?[28,28]:[18,18]});
+function dessiner(cadrer){if(!map)return;pins.clearLayers();const M=L_.slice(0,vus),b=[];
+ const o=com==null?null:depart(com);if(o){L.marker(o,{icon:picto('','dep'),title:'Départ : '+T.communes[com].n,keyboard:false}).bindPopup(`Distances mesurées d’ici, ${esc(T.communes[com].n)}`).addTo(pins);b.push(o)}
+ // plusieurs résultats à la même adresse : légèrement écartés pour rester lisibles
+ const pos={};M.forEach((x,i)=>{if(!x.g)return;const c=x.g.map(v=>v.toFixed(4)).join(),k=pos[c]=(pos[c]||0)+1,g=k>1?[x.g[0]+.0004*Math.sin(k*2),x.g[1]+.0006*Math.cos(k*2)]:x.g;b.push(g);
+  x.pin=L.marker(g,{icon:picto(i+1),title:x.k?x.k[4]:x.m?x.m.n:x.e[5],zIndexOffset:-i}).bindPopup(`<b>${x.k?lienC(x.k):esc(x.m?x.m.n:x.e[5])}</b><br>${esc(x.k?x.k[5]:x.m?x.m.a:T.communes[x.e[4]].n)}`).addTo(pins)});
+ if(cadrer)b.length?map.fitBounds(b,{padding:[36,36],maxZoom:14}):map.fitBounds([[48.44,1.45],[49.08,2.23]])}
+function afficher(){const c=com==null?'':T.communes[com].c,u=new URLSearchParams();if(mode!='club')u.set('q',mode);if(c)u.set('c',c);if(sp)u.set('s',sp);if(mode=='acces'&&$('ty').value=='1')u.set('h','sensoriel');history.replaceState(null,'',u+''?'?'+u:location.pathname);
+ vus=PAS;L_=resultats();document.querySelectorAll('#choix button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==mode));
+ const M=MODES[mode];$('intro').textContent=M.i;$('bsp').hidden=!M.l;$('tsp').textContent=M.l||'';$('bty').hidden=mode!='acces';$('src').innerHTML=M.s+' Fond de carte : © contributeurs OpenStreetMap. Distances à vol d’oiseau.';
+ titre();lister();if(map)map.invalidateSize();dessiner(true)}
+function lister(){$('liste').innerHTML=L_.slice(0,vus).map(carteR).join('');const r=L_.length-vus;$('plus').hidden=r<=0;$('plus').textContent=r>=PAS?`Voir les ${PAS} suivants`:r==1?'Voir le dernier':`Voir les ${r} derniers`}
+$('choix').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!P)return;mode=b.dataset.m;if(!sports().some(x=>x.v==sp))sp='';remplir();afficher()});
+$('plus').addEventListener('click',()=>{const a=vus;vus+=PAS;lister();dessiner(true);$('liste').children[a]?.querySelector('a,button')?.focus({preventScroll:true})});
+$('ty').addEventListener('change',()=>{if(!sports().some(x=>x.v==sp))sp='';remplir();afficher()});
+$('tit').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){sp=b.dataset.s;remplir();afficher()}});
+$('liste').addEventListener('click',e=>{const b=e.target.closest('button.no');if(!b||!map)return;const x=L_[+b.dataset.n];map.setView(x.pin.getLatLng(),15);x.pin.openPopup();if(innerWidth<=900)$('map').scrollIntoView({block:'center'})});
+Promise.all([charger(),fetch('pratiquants.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})]).then(([,p])=>{P=p;preparer();
+ const u=new URLSearchParams(location.search);if(MODES[u.get('q')])mode=u.get('q');if(u.get('h')=='sensoriel')$('ty').value='1';
+ const i=T.communes.findIndex(c=>c.c==u.get('c'));com=i<0?null:i;if(sports().some(x=>x.v==u.get('s')))sp=u.get('s');
+ combo($('com'),$('lcom'),()=>LISTES.com,v=>{com=v;afficher()});combo($('sp'),$('lsp'),sports,v=>{sp=v;afficher()},true);
+ $('av').textContent='';$("zone").hidden=false;
+ // sans le logiciel de carte, la liste reste utilisable
+ if(window.L){map=L.map('map',{scrollWheelZoom:false}).setView([48.82,1.85],9);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>'}).addTo(map);pins=L.layerGroup().addTo(map)}else $('map').hidden=true;
+ remplir();afficher()}).catch(e=>{console.error(e);$('av').textContent='Les données n’ont pas pu être chargées. Rechargez la page.'});
+</script></body></html>
