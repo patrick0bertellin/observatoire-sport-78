@@ -18,6 +18,8 @@ Les logos des fédérations sont dans `federations/<code>.webp` (98 sur 109, rel
 
 La page `territoire.html` donne une fiche téléchargeable en PDF par commune (`?c=78646`) ou par EPCI (`?e=200059889`) : licences, comparaisons, fédérations, âges, clubs et équipements. La page `club.html` donne une fiche par club de l’annuaire du CNOSF (`?c=127599`) : adresse, site web, disciplines, fédérations correspondantes, clubs et équipements à moins de 5 km. Les deux lisent `data.json` et `fiches.json`. Le nombre de licenciés par club n’est pas public et n’est pas estimé.
 
+La page `trouver.html` (« Trouver mon sport ») aide les pratiquants : clubs les plus proches d’une commune par discipline (`?c=78498&s=Judo`), Maisons Sport-Santé (`?q=sante`), clubs handisport ou adapté (`?q=handi`) et équipements déclarés accessibles (`?q=acces`). Elle lit `data.json`, `fiches.json` et `pratiquants.json`, ce dernier construit par `python3 outils/construire-pratiquants.py`, à relancer après une mise à jour de `data.json`. Un équipement est retenu si l’aire de jeu et les cheminements sont tous deux déclarés accessibles ; la mention générale de l’installation, trop large (83 % des équipements), n’est pas utilisée.
+
 La page `comites.html` réunit trois outils pour les comités, avec leur code dans `comites.js` : les communes sans club par fédération (`?o=clubs&f=117`), le dossier gymnases par EPCI (`?o=gymnases&e=e200059889`) et la comparaison de deux territoires (`?o=comparer&a=c78646&b=e200059889`). Elle lit `data.json`, `fiches.json` et `comites.json`. Ce dernier (années de mise en service et de travaux des équipements, établissements professionnels affiliés, familles d’équipements) est construit par `python3 outils/construire-comites.py`, à relancer après toute mise à jour de `data.json`. Les textes sont des constats chiffrés, sans recommandation.
 
 Les sites web des clubs sont tenus à la main dans `outils/sites-clubs.csv` (identifiant de l’annuaire, adresse, source) : l’annuaire du CNOSF ne les donne pas. Ils viennent du Journal officiel des associations, du répertoire national des associations (seulement si l’association autorise la publication) et d’OpenStreetMap (© contributeurs OpenStreetMap, ODbL), et ont été ouverts un par un le 26 décembre 2026. Pour en ajouter un, compléter le fichier puis relancer `python3 outils/construire-fiches.py`.
@@ -32,6 +34,8 @@ Fichiers : `index.html` (l'application) et `data.json` (les données préparées
 
 - RES : API equipements.sports.gouv.fr, jeu `data-es`, département 78 (extraction du 14/12/2026)
 - INJEP : données géocodées licences et clubs 2023 (data.gouv.fr)
+- Maisons Sport-Santé : data.sports.gouv.fr, jeu `maisons-sport-sante-mss-2026-nettoye` (publié en août 2026)
+- Accessibilité des équipements : `data-es`, relevé du 27 décembre 2026
 - Population municipale et EPCI au 1er janvier 2026 : `@etalab/decoupage-administratif` 6.1
 - Contours communaux : gregoiredavid/france-geojson (simplifiés)
 - Fond de carte (carte et fiches commune, EPCI et club) : OpenStreetMap
