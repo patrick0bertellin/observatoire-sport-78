@@ -14,6 +14,8 @@ La page `fiche.html` donne une fiche téléchargeable en PDF par fédération (`
 
 Les logos des fédérations sont dans `federations/<code>.webp` (98 sur 109, relevés dans l’annuaire du CNOSF le 26 décembre 2026, propriété de chaque fédération). Pour en ajouter ou en retirer un, modifier ce dossier puis relancer le script. Sans fichier, la fiche n’affiche pas de logo.
 
+`adherents.json` liste les codes des fédérations dont le comité adhère au CDOS 78 : leur fiche porte la mention « Comité adhérent au CDOS 78 ». À mettre à jour à la main chaque année ; ne jamais y mettre de noms, d’adresses e-mail ni de règlements.
+
 La page `territoire.html` donne une fiche téléchargeable en PDF par commune (`?c=78646`) ou par EPCI (`?e=200059889`) : licences, comparaisons, fédérations, âges, clubs et équipements. La page `club.html` donne une fiche par club de l’annuaire du CNOSF (`?c=127599`) : adresse, site web, disciplines, fédérations correspondantes, clubs et équipements à moins de 5 km. Les deux lisent `data.json` et `fiches.json`. Le nombre de licenciés par club n’est pas public et n’est pas estimé.
 
 La page `comites.html` réunit trois outils pour les comités, avec leur code dans `comites.js` : les communes sans club par fédération (`?o=clubs&f=117`), le dossier gymnases par EPCI (`?o=gymnases&e=e200059889`) et la comparaison de deux territoires (`?o=comparer&a=c78646&b=e200059889`). Elle lit `data.json`, `fiches.json` et `comites.json`. Ce dernier (années de mise en service et de travaux des équipements, établissements professionnels affiliés, familles d’équipements) est construit par `python3 outils/construire-comites.py`, à relancer après toute mise à jour de `data.json`. Les textes sont des constats chiffrés, sans recommandation.
