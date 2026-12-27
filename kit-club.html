@@ -22,7 +22,7 @@ const SITE='https://atlas-yvelines.cdos78.fr/';let Q,lien,k;
 // QR code en un seul tracé, avec la marge blanche de 4 modules exigée par la norme
 function qr(t){Q=qrcode(0,'M');Q.addData(t);Q.make();const m=Q.getModuleCount(),W=m+8;let d='';
  for(let y=0;y<m;y++)for(let x=0;x<m;x++)if(Q.isDark(y,x)){let l=1;while(x+l<m&&Q.isDark(y,x+l))l++;d+=`M${x+4} ${y+4}h${l}v1h${-l}z`;x+=l-1}
- return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="QR code de la fiche du club" style="width:300px;max-width:100%;margin:1.4em auto"><rect x="0" y="0" width="${W}" height="${W}" style="fill:#fff"/><path d="${d}" style="fill:#1c274c"/></svg>`}
+ return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="QR code de la fiche du club" style="width:500px;max-width:100%;margin:0 auto"><rect x="0" y="0" width="${W}" height="${W}" style="fill:#fff"/><path d="${d}" style="fill:#1c274c"/></svg>`}
 function image(){const m=Q.getModuleCount(),W=m+8,p=Math.ceil(1200/W),c=document.createElement('canvas');c.width=c.height=W*p;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#1c274c';
  for(let r=0;r<m;r++)for(let s=0;s<m;s++)if(Q.isDark(r,s))x.fillRect((s+4)*p,(r+4)*p,p,p);return c}
 $('png').onclick=()=>image().toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`qr-code-${k[4].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)});
@@ -30,6 +30,6 @@ $('copier').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeTex
 charger().then(()=>{const id=new URLSearchParams(location.search).get('c'),i=T.clubsC.findIndex(x=>x[6]==id);$('av').textContent='';
  if(i<0){$('texte').innerHTML='Choisissez d’abord un club dans <a href="club.html">Fiche club</a>, puis « Kit du club ».';return}
  k=T.clubsC[i];lien=`${SITE}club.html?c=${encodeURIComponent(k[6])}`;const c=T.communes[k[3]],ds=D.cl[i][2].map(s=>D.sp[s]);document.title=`Kit du club, ${k[4]}`;$('barre').hidden=false;
- $('out').innerHTML=`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div><h1>${esc(k[4])}</h1><p>${esc(c.n)}</p></div></header><main style="text-align:center">${ds.length?`<p style="font-size:1.5em;line-height:1.3;font-weight:700">${esc(ds.slice(0,8).join(', '))}</p>`:''}${qr(lien)}<p style="font-size:1.5em;line-height:1.3;font-weight:700">Scannez pour ouvrir la fiche du club</p><p><a href="${lien}">${lien.replace('https://','')}</a></p><p class="m">Atlas du sport en Yvelines, CDOS 78</p></main></div>`;
+ $('out').innerHTML=`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div><h1>${esc(k[4])}</h1><p>${esc(c.n)}</p></div></header><main style="text-align:center">${ds.length?`<p style="font-size:1.9em;line-height:1.3;font-weight:700;margin:.8em 0">${esc(ds.slice(0,8).join(', '))}</p>`:''}${qr(lien)}<p style="font-size:1.9em;line-height:1.3;font-weight:700;margin:.8em 0">Scannez pour ouvrir la fiche du club</p><p><a href="${lien}">${lien.replace('https://','')}</a></p><p class="m">Atlas du sport en Yvelines, CDOS 78</p></main></div>`;
 }).catch(e=>{console.error(e);$('av').textContent='Les données n’ont pas pu être chargées. Rechargez la page.'});
 </script><script src="pdf/pdf.js?v=2"></script></body></html>
