@@ -3,8 +3,8 @@
 <title>Compléter la fiche de mon club, Atlas du sport en Yvelines</title>
 <meta name="description" content="Clubs des Yvelines : signalez une erreur ou complétez votre fiche (site web, contact, disciplines, créneaux, accueil handicap). Le CDOS 78 valide chaque demande.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fiche.css?v=3">
-<link rel="stylesheet" href="bandeau.css?v=6">
+<link rel="stylesheet" href="fiche.css?v=4">
+<link rel="stylesheet" href="bandeau.css?v=7">
 <script src="version.js" defer></script>
 <style>
 form{max-width:680px}fieldset{margin:0 0 1.9em;padding:0;border:0}legend{padding:0;margin-bottom:.6em;font-size:1.25em;line-height:1.2;font-weight:700;color:var(--blue)}
@@ -17,7 +17,7 @@ form{max-width:680px}fieldset{margin:0 0 1.9em;padding:0;border:0}legend{padding
 #msg{min-height:300px;font-size:15px}#err:not(:empty){margin:0 0 1em;font-weight:600;color:var(--acc)}
 </style>
 </head><body>
-<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html">Fiche commune ou EPCI</a><a href="fiche.html">Fiche fédération</a><a href="club.html">Fiche club</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a></div></nav>
+<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html">Fiche commune ou EPCI</a><a href="fiche.html">Fiche fédération</a><a href="club.html">Fiche club</a><a href="trouver.html">Trouver mon sport</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a></div></nav>
 <div id="av" role="status">Chargement des données…</div>
 <div class="pg" id="page" hidden><header><div><h1 id="titre">Ajouter mon club</h1><p id="sous"></p></div></header><main>
 <form id="f" novalidate>
@@ -61,7 +61,7 @@ form{max-width:680px}fieldset{margin:0 0 1.9em;padding:0;border:0}legend{padding
 </main></div>
 <footer class="pied">© CDOS 78 <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
 <script src="complements.js?v=1"></script>
-<script src="commun.js?v=3"></script>
+<script src="commun.js?v=4"></script>
 <script>
 const CDOS='SecretaireGeneral.yvelines@franceolympique.com',SITE='https://atlas-yvelines.cdos78.fr/'; // CDOS : adresse qui reçoit les demandes
 const F=$('f'),v=k=>F.elements[k].value.trim();let club=null,avant={};

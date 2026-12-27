@@ -3,12 +3,12 @@
 <title>Fiche club, Yvelines</title>
 <meta name="description" content="Pour chaque club sportif des Yvelines inscrit à l'annuaire du CNOSF, une fiche à télécharger en PDF : disciplines, fédérations, équipements et clubs à proximité, commune.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fiche.css?v=3">
-<link rel="stylesheet" href="bandeau.css?v=6">
+<link rel="stylesheet" href="fiche.css?v=4">
+<link rel="stylesheet" href="bandeau.css?v=7">
 <script src="version.js" defer></script>
 <style>.ges{display:flex;flex-wrap:wrap;gap:12px}.ges a.btn{display:inline-flex;align-items:center;justify-content:center;color:#fff;text-decoration:none}</style>
 </head><body>
-<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html">Fiche commune ou EPCI</a><a href="fiche.html">Fiche fédération</a><a href="club.html" aria-current="page">Fiche club</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
+<nav class="bandeau"><div class="tile"><img src="logo-cdos78.svg" alt="Logo CDOS Yvelines"></div><b class="titre">Atlas du sport en Yvelines</b><div class="liens"><a href="territoire.html">Fiche commune ou EPCI</a><a href="fiche.html">Fiche fédération</a><a href="club.html" aria-current="page">Fiche club</a><a href="trouver.html">Trouver mon sport</a><a href="./">Retour à la carte</a><a href="evolution.html">Évolution des licences</a><button type="button" id="baide" aria-haspopup="dialog">Aide</button></div></nav>
 <div class="ctl"><div class="cher"><label for="q">Chercher un club</label><input type="search" id="q" placeholder="Nom, commune ou discipline" autocomplete="off" aria-controls="res"><div id="res" hidden></div></div><button class="btn" id="imp" disabled>Télécharger la fiche</button></div>
 <div id="av" role="status">Chargement des données…</div>
 <div id="out" aria-live="polite"></div>
@@ -38,7 +38,7 @@
 </div></dialog>
 <script src="aide.js"></script>
 <script src="complements.js?v=1"></script>
-<script src="commun.js?v=3"></script>
+<script src="commun.js?v=4"></script>
 <script>
 const cle=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),RAYON=5;
 let I=[],cur=-1; // I : textes de recherche, dans l'ordre de clubsC
