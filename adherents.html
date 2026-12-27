@@ -12,14 +12,15 @@
 <div id="av" role="status"></div>
 <div id="out" aria-live="polite"></div>
 <footer class="pied">© CDOS 78 <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
-<script src="commun.js?v=3"></script>
+<script src="commun.js?v=4"></script>
 <script>
 Promise.all(['adherents.json','fiches.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}))).then(([A,D])=>{
  const L=Object.entries(A.comites).map(([c,k])=>({c,k,f:D.f[c]})).sort((a,b)=>a.f.n.localeCompare(b.f.n,'fr')),p=x=>x.p[9],tot=Object.values(D.f).reduce((s,x)=>s+p(x),0);
  const nb=(k,x)=>k[x]==null?`<span class="m">${(k.v||'').includes(x)?'à vérifier':'–'}</span>`:n(k[x]),fem=k=>k.f==null?`<span class="m">${k.v?'à vérifier':'–'}</span>`:n(k.f/k.l*100)+' %';
  const corps=tuiles([[n(L.length),'comités adhérents',`en ${A.annee}`],[n(sum(L.map(x=>p(x.f)))/tot*100)+' %','des licences des Yvelines','relèvent de leurs fédérations, recensement 2025']])
   +`<section><h2>Chiffres transmis par les comités</h2>${tab('e adhs',['Fédération','Clubs','Licences','Part des femmes','Recensement 2025'],L.map(({c,k,f})=>[`<a href="fiche.html?f=${c}">${esc(f.n)}</a>`,nb(k,'c'),`<b>${nb(k,'l')}${k.d?' *':''}</b>`,fem(k),n(p(f))]))}</section>`
-  +`<p class="note"><b>Comment lire :</b> clubs, licences et part des femmes viennent des adhésions ${A.annee} au CDOS 78, au ${jour(A.maj)}. « – » : nombre non transmis. « À vérifier » : nombre impossible ou trop éloigné du recensement, non affiché en attendant. * Nombre confirmé par la fiche d’adhésion, mais très éloigné du recensement : les deux ne comptent sans doute pas les mêmes licences. La dernière colonne donne les licences comptées par l’INJEP selon la commune du licencié. Une personne inscrite dans deux fédérations compte deux fois.</p>`;
+  +`<section><p class="note"><b>Comment lire :</b> clubs, licences et part des femmes viennent des adhésions ${A.annee} au CDOS 78, au ${jour(A.maj)}. « – » : nombre non transmis. « À vérifier » : nombre impossible ou trop éloigné du recensement, non affiché en attendant. * Nombre confirmé par la fiche d’adhésion, mais très éloigné du recensement : les deux ne comptent sans doute pas les mêmes licences. La dernière colonne donne les licences comptées par l’INJEP selon la commune du licencié. Une personne inscrite dans deux fédérations compte deux fois. Coordonnées : fiches d’adhésion 2026 ; quand seule la ville figure, l’adresse n’est pas publiée.</p></section>`
+  +`<section><h2>Joindre un comité</h2>${tab('',['Comité','Adresse','Contact'],L.filter(x=>x.k.k).map(({k:{k}})=>[`<b>${esc(k.nom)}</b>`,adrComite(k),liensComite(k).join('<br>')||'<span class="m">–</span>']))}</section>`;
  $('out').innerHTML=pages([corps],'Comités adhérents au CDOS 78',`Adhésions ${A.annee}, au ${jour(A.maj)}`);$('imp').disabled=false;
 }).catch(e=>{console.error(e);$('av').textContent='La liste n’a pas pu être chargée. Rechargez la page.'});
 </script><script src="pdf/pdf.js?v=1"></script></body></html>

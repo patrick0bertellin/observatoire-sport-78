@@ -1,7 +1,8 @@
 """Fabrique adherents.json à partir du fichier Excel des adhésions du CDOS 78, qui ne doit jamais entrer dans le dépôt.
+Les coordonnées des comités viennent de outils/comites-contacts.csv, tenu à la main.
 Seules les colonnes organisme, clubs, licences et féminines de la feuille « Adhésion » sont lues : ni noms, ni e-mails, ni règlements, ni voix.
 Usage : python3 outils/lire-adhesions.py chemin/vers/le-fichier.xlsx"""
-import json, re, sys
+import csv, json, re, sys
 from pathlib import Path
 import openpyxl
 
@@ -27,6 +28,10 @@ iC, iL, iF = col('clubs'), col('licences'), col('féminines')
 j, m, a = re.search(r'(\d\d)/(\d\d)/(\d{4})', titres[0]).groups()
 F = json.loads((RACINE / 'fiches.json').read_text(encoding='utf-8'))['f']
 
+# Coordonnées du comité seulement : ni nom, ni e-mail, ni portable, ni domicile d'une personne.
+with open(RACINE / 'outils/comites-contacts.csv', encoding='utf-8') as f:
+    CONTACTS = {c.pop('code'): {k: v for k, v in c.items() if v} for c in csv.DictReader(f)}
+
 comites = {}
 for r in ws.iter_rows(min_row=2, values_only=True):
     if r[0] == 'Total': break
@@ -48,8 +53,8 @@ for r in ws.iter_rows(min_row=2, values_only=True):
     elif lic and fem and fem > lic: verifier.append('f'); print(f'{r[0]} : {fem} féminines pour {lic} licences')
     if 'l' in verifier: lic = fem = None
     if 'f' in verifier: fem = None
-    comites[code] = {'c': clubs, 'l': lic, 'f': fem, **({'v': ''.join(verifier)} if verifier else {}), **({'d': 1} if loin and not verifier else {})}
+    comites[code] = {'c': clubs, 'l': lic, 'f': fem, **({'v': ''.join(verifier)} if verifier else {}), **({'d': 1} if loin and not verifier else {}), **({'k': CONTACTS[code]} if code in CONTACTS else {})}
 
-lignes = ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v)}' for k, v in comites.items())
+lignes = ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in comites.items())
 (RACINE / 'adherents.json').write_text(f'{{"annee": {a}, "maj": "{a}-{m}-{j}", "comites": {{\n{lignes}\n}}}}\n', encoding='utf-8')
 print(len(comites), 'comités')
