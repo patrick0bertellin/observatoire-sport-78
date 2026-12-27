@@ -3,7 +3,7 @@
 <title>Fiche fédération, Yvelines</title>
 <meta name="description" content="Pour chaque fédération sportive, une fiche à télécharger en PDF sur sa situation dans les Yvelines : licences, âges, clubs, équipements et haut niveau.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fiche.css?v=3">
+<link rel="stylesheet" href="fiche.css?v=4">
 <link rel="stylesheet" href="bandeau.css?v=7">
 <script src="version.js" defer></script>
 </head><body>
@@ -57,7 +57,7 @@ const GN=['Moins de 5 ans','5 à 9 ans','10 à 14 ans','15 à 19 ans','20 à 24 
 const PF=[[1636077,1868332,2072224,2058681,1938370,10602150,6772570,8483904],[1709343,1966672,2170510,2198969,2027124,10279689,6497271,6570110]];
 const CAT=['Élite','Sénior','Relève','Reconversion','Espoirs','Collectifs nationaux'];
 const grp=a=>{const o=Array(8).fill(0);a.forEach((v,i)=>o[GI[i]]+=v);return o};
-let cur='',cache={};
+let cur='',cache={},ADH=[];
 
 const lire=(jeu,p)=>fetch(API+jeu+'/records?'+new URLSearchParams(p)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>j.results);
 async function national(c){if(cache[c])return cache[c];const w='code_fede_ref='+c;
@@ -178,7 +178,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  P[P.length-1]+=src;
  const dt=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
  const LF=q.i?`<div class="lf"><img src="federations/${c}.webp" alt="Logo de la fédération" onerror="this.parentNode.remove()"></div>`:'';
- return P.map((p,i)=>`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div>${i?`<div class="h1">${esc(q.n)}</div>`:`<h1>${esc(q.n)}</h1>`}<p>La fédération dans les Yvelines, édition de ${dt}</p></div>${LF}<u>${i+1}/${P.length}</u></header><main>${p}</main></div>`).join('')}
+ return P.map((p,i)=>`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div>${i?`<div class="h1">${esc(q.n)}</div>`:`<h1>${esc(q.n)}</h1>`}<p>La fédération dans les Yvelines, édition de ${dt}</p>${!i&&ADH.includes(c)?'<p class="adh">Comité adhérent au CDOS 78</p>':''}</div>${LF}<u>${i+1}/${P.length}</u></header><main>${p}</main></div>`).join('')}
 
 async function show(c){cur=c;$('fed').value=c;document.title=`${D.f[c].n}, fiche Yvelines`;$('imp').disabled=true;
  if(!cache[c]){$('av').textContent='Lecture des chiffres nationaux sur Data.Sports...'}
@@ -186,7 +186,7 @@ async function show(c){cur=c;$('fed').value=c;document.title=`${D.f[c].n}, fiche
  if(cur!=c)return;$('out').innerHTML=fiche(c,N);await Promise.all([...document.querySelectorAll('.lf img')].map(i=>i.decode().catch(()=>{})));if(cur!=c)return;$('imp').disabled=false;$('av').textContent='';
  if(!N){$('av').innerHTML='Data.Sports ne répond pas. Les comparaisons avec la France et le nombre de clubs manquent sur cette fiche. <button class="btn">Réessayer</button>';$('av').firstElementChild.onclick=()=>show(c)}}
 const G=[['Olympique','Fédérations olympiques'],['Délégataire non-olympique','Autres fédérations de discipline'],['Affinitaire','Fédérations affinitaires et multisports'],['Scolaire','Scolaire et universitaire'],['Para-sport','Para-sport']];
-fetch('fiches.json').then(r=>r.json()).then(d=>{D=d;
+Promise.all([fetch('fiches.json').then(r=>r.json()),fetch('adherents.json').then(r=>r.json()).catch(()=>({codes:[]}))]).then(([d,a])=>{D=d;ADH=a.codes;
  $('fed').innerHTML=G.map(([g,l])=>`<optgroup label="${l}">${Object.entries(D.f).filter(([,q])=>q.g==g).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')).map(([c,q])=>`<option value="${c}">${esc(q.n)}</option>`).join('')}</optgroup>`).join('');
  const u=new URLSearchParams(location.search).get('f');show(D.f[u]?u:'111')}).catch(()=>{$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
 $('fed').onchange=e=>{history.replaceState(null,'','?f='+e.target.value);show(e.target.value)};
