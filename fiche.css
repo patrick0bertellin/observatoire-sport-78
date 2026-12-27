@@ -1,4 +1,4 @@
-/* Styles communs aux fiches : fédération (fiche.html), commune ou EPCI (territoire.html), club (club.html). */
+/* Styles communs aux fiches : Comité Sportif (fiche.html), commune ou EPCI (territoire.html), club (club.html). */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111a33);--ink:light-dark(#1c274c,#eef2fa);--mut:light-dark(#5b6470,#aab4c8);--line:light-dark(#dfe3e8,#2c3859);--zone:light-dark(#f4f4f4,#18233f);--blue:light-dark(#00509f,#6aa9ee);--ref:light-dark(#a3aab8,#74809a);--acc:light-dark(#cc3366,#ee6f97);--head:#2e5597}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
