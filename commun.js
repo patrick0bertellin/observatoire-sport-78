@@ -7,6 +7,8 @@ const puces=(t,L)=>L.length?`<section class="a"><h2>${t}</h2><ul>${L.map(([a,b])
 // barres triées ; « ici » : libellé mis en avant ; « fixe » : garde l'ordre donné
 const barres=(L,f,ici='Yvelines',fixe)=>{const m=Math.max(...L.map(x=>x[1]))||1;return (fixe?L:[...L].sort((a,b)=>b[1]-a[1])).map(([l,v])=>`<div class="r${l==ici?' on':''}"><span>${l}</span><i><b style="width:${v/m*100}%"></b></i><em>${f(v)}</em></div>`).join('')};
 const tab=(cl,H,R)=>`<div class="tw"><table class="${cl}"><tr>${H.map(h=>`<th scope="col">${h}</th>`).join('')}</tr>${R.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+// « 2026-12-10 » donne « 10 décembre 2026 »
+const jour=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const deux=f=>`<div class="wid">${f(680)}</div><div class="nar">${f(340)}</div>`;
 
 // nom d'intercommunalité : « CA de Saint Quentin en Yvelines » donne « Saint Quentin en Yvelines »
