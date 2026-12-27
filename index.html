@@ -240,6 +240,7 @@ h3 .u{font-weight:500;font-size:12.5px;color:var(--mut)}.bar{cursor:default}.bar
 <p><a href="evolution.html">Ouvrir l'évolution des licences</a></p>
 </div></dialog>
 <script src="aide.js"></script>
+<script src="complements.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -389,7 +390,7 @@ W.addEventListener('click',e=>{if(e.target===W)closeW()});document.addEventListe
 $('#nomore').addEventListener('change',e=>{try{localStorage.setItem(KEY,e.target.checked?'1':'0')}catch(x){}});
 W.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()=>{W.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));W.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)}));
 if(!hide)openW();
-load().then(d=>{D=d;init()}).catch(e=>{const l=$('#load');if(l)l.textContent='Impossible de charger les données : '+e.message});
+load().then(async d=>{await completer(d);D=d;init()}).catch(e=>{const l=$('#load');if(l)l.textContent='Impossible de charger les données : '+e.message});
 }
 </script>
 </body>

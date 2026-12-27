@@ -243,7 +243,7 @@ window.telechargerFiche = async () => {
     pdf.setProperties({ title: document.title, author: 'CDOS 78', subject: 'Atlas du sport en Yvelines' }); pdf.setLanguage('fr-FR');
     ecrire(pdf, R);
     const nom = titre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/gi, 'oe').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    await pdf.save(`fiche-${nom}.pdf`, { returnPromise: true });
+    await pdf.save(`${bouton.dataset.nom || 'fiche'}-${nom}.pdf`, { returnPromise: true });
   } finally { f.remove(); }
 };
 
