@@ -117,8 +117,8 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  // Chiffres transmis au CDOS par le comité adhérent, à côté du recensement public
  function duComite(k){if(!k)return '';const v=x=>(k.v||'').includes(x)?'à vérifier':'non transmis',w=x=>x==null?'–':x;
   return `<section class="com"><h2>Les chiffres du comité</h2>${tab('e',['','Comité, 2026','Recensement, 2025'],[
-   ['Licences',`<b>${k.l==null?v('l'):n(k.l)}</b>`,n(lic)],['Clubs',`<b>${k.c==null?v('c'):n(k.c)}</b>`,w(N?n(cl):null)],
-   ['Part des femmes',`<b>${k.f==null?((k.v||'')?'à vérifier':'non transmise'):n(k.f/k.l*100)+' %'}</b>`,F==null?'–':n(F*100)+' %']])}<p class="note">Comité : adhésions 2026 au CDOS 78, au ${jour(ADH.maj)}. Le recensement (INJEP) compte les licences selon la commune du licencié et à une autre date, d’où des écarts.</p></section>`}
+   ['Licences',`<b>${k.l==null?v('l'):n(k.l)+(k.d?' *':'')}</b>`,n(lic)],['Clubs',`<b>${k.c==null?v('c'):n(k.c)}</b>`,w(N?n(cl):null)],
+   ['Part des femmes',`<b>${k.f==null?((k.v||'')?'à vérifier':'non transmise'):n(k.f/k.l*100)+' %'}</b>`,F==null?'–':n(F*100)+' %']])}<p class="note">Comité : adhésions 2026 au CDOS 78, au ${jour(ADH.maj)}. Le recensement (INJEP) compte les licences selon la commune du licencié et à une autre date, d’où des écarts.${k.d?' * Nombre confirmé par la fiche d’adhésion, très éloigné du recensement : les deux ne comptent sans doute pas les mêmes licences.':''}</p></section>`}
  const cote=(a,b)=>a&&b?`<div class="two">${a}${b}</div>`:a+b;
  // Page 1
  let K=[[n(lic),lic>1?'licences en 2025':'licence en 2025',`${rg(rang)} fédération ${sco?'du département':'hors sport scolaire'}`],[n1(tx),'pour 1 000 habitants',N?`France : ${n1(txF)}`:'']];
