@@ -187,7 +187,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  P[P.length-1]+=src;
  const dt=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
  const LF=q.i?`<div class="lf"><img src="federations/${c}.webp" alt="Logo de la fédération" onerror="this.parentNode.remove()"></div>`:'';
- return P.map((p,i)=>`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div>${i?`<div class="h1">${esc(q.n)}</div>`:`<h1>${esc(q.n)}</h1>`}<p>La fédération dans les Yvelines, édition de ${dt}</p>${!i&&ADH.comites[c]?'<p class="adh"><a href="adherents.html">Comité adhérent au CDOS 78</a></p>':''}</div>${LF}<u>${i+1}/${P.length}</u></header><main>${p}</main></div>`).join('')}
+ return P.map((p,i)=>`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div>${i?`<div class="h1">${esc(q.n)}</div>`:`<h1>${esc(q.n)}</h1>`}<p>La fédération dans les Yvelines, édition de ${dt}</p>${!i&&ADH.comites[c]?'<p class="adh">Comité adhérent au CDOS 78</p>':''}</div>${LF}<u>${i+1}/${P.length}</u></header><main>${p}</main></div>`).join('')}
 
 async function show(c){cur=c;$('fed').value=c;document.title=`${D.f[c].n}, fiche Yvelines`;$('imp').disabled=true;
  if(!cache[c]){$('av').textContent='Lecture des chiffres nationaux sur Data.Sports...'}
