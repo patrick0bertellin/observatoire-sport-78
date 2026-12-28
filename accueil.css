@@ -2,6 +2,11 @@
 .acc .lead{font-size:1.06em;max-width:46em}
 .cl{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:0 28px;align-items:start}
 .cl svg.carte a{cursor:pointer}.cl .carte circle{pointer-events:none}.pan li>.fixe{cursor:default;color:var(--ink)}.pan li>.fixe:hover{background:none}.cl .carte .choisi,.cl .carte a:focus-visible .com{stroke:#cc3366;stroke-opacity:1;stroke-width:3}.cl .carte a:focus-visible{outline:0}
+/* Boutons + et −, dans l'angle de la carte ; agrandie, la carte se déplace au doigt ou à la souris. */
+.zone{position:relative}.zoom{position:absolute;top:10px;left:10px;display:grid;border:1px solid #5b6470;border-radius:6px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.zoom button{width:44px;height:44px;padding:0;border:0;background:#fff;color:#1c274c;font:600 24px/1 Montserrat,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.zoom button+button{border-top:1px solid #dfe3e8}.zoom button:hover{background:#e3edf9}.zoom button:disabled{color:#a3aab8;background:#f4f4f4;cursor:default}.zoom button:focus-visible{outline-offset:-3px}
+.zone .grand{touch-action:none;user-select:none;-webkit-user-select:none}.cl .zone .grand a{cursor:grab}
+@media print{.zoom{display:none}}
 .pan h3{font-size:1.1em;line-height:1.25;margin:0}.pan>p{margin:.2em 0 .5em;font-size:.88em;color:var(--mut)}
 .pan ul{list-style:none;margin:0;padding:0;max-height:500px;overflow:auto;border-top:1px solid var(--line)}.pan li{margin:0;border-bottom:1px solid var(--line)}
 .pan li>*{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 4px;border:0;background:none;color:var(--blue);font:600 15px/1.3 Montserrat,system-ui,sans-serif;text-align:left;text-decoration:none;cursor:pointer}.pan li>:hover{background:var(--zone)}
