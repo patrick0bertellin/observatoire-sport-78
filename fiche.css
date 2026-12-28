@@ -65,3 +65,4 @@ input[type=search]{display:block;width:100%;margin-top:4px;font:500 16px Montser
 @media screen and (max-width:700px){.co{grid-template-columns:minmax(0,1fr)}.co a{display:inline-block;padding:.3em 0}}
 /* Sur papier, libellé et valeur sur la même ligne : la première page doit tenir sur une feuille. */
 @media print{.pg:has(.cont)>main{font-size:.96em}.pg:has(.cont) section{margin-bottom:3.5mm}.cont{padding:2mm 4mm}.cont h2{margin-bottom:.15em}.co{gap:.5mm 6mm;margin-top:1mm}.co div{display:grid;grid-template-columns:5.8em minmax(0,1fr);align-items:baseline}.co b{font-size:1.1em}}
+.hn .r{grid-template-columns:10.5em minmax(0,1fr) 3em}.hn .r b{background:var(--blue)}

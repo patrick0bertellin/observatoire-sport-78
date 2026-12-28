@@ -3,7 +3,7 @@
 <title>Trouver mon comité sportif, Yvelines</title>
 <meta name="description" content="Pour chaque fédération sportive, une fiche à télécharger en PDF sur sa situation dans les Yvelines : licences, âges, clubs, équipements et haut niveau.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fiche.css?v=8">
+<link rel="stylesheet" href="fiche.css?v=9">
 <link rel="stylesheet" href="bandeau.css?v=12">
 <script src="version.js" defer></script>
 </head><body>
@@ -47,11 +47,11 @@
 <h3>Équipements</h3>
 <p>Cette partie donne le nombre d'équipements recensés, leur ancienneté, la part qui appartient aux communes et le nombre de licences par équipement. Plus ce dernier nombre est élevé, plus les licenciés sont nombreux pour chaque équipement. Un même équipement peut servir à plusieurs disciplines.</p>
 <h3>Haut niveau</h3>
-<p>Il s'agit des sportifs inscrits sur les listes du ministère des Sports, par année et par catégorie. La fiche donne des nombres et ne cite aucun nom.</p>
+<p>Il s'agit des sportifs inscrits sur les listes du ministère des Sports, par année et par catégorie. La fiche donne des nombres et ne cite aucun sportif. Tous les clubs concernés sont indiqués. Un club sans lien n'a pas de fiche, car il n'a pas été retrouvé dans l'annuaire du CNOSF.</p>
 <p>Les sources et les précautions de lecture figurent en bas de la fiche.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=8"></script>
+<script src="commun.js?v=9"></script>
 <script>
 const API='https://data.sports.gouv.fr/api/explore/v2.1/catalog/datasets/',VOIS=[['77','Seine-et-Marne'],['91','Essonne'],['92','Hauts-de-Seine'],['95','Val-d’Oise']];
 // Tranches d'âge affichées, et regroupement des 17 tranches de cinq ans du recensement.
@@ -59,7 +59,8 @@ const TR=['0 à 4','5 à 9','10 à 14','15 à 19','20 à 24','25 à 29','30 à 3
 const GN=['Moins de 5 ans','5 à 9 ans','10 à 14 ans','15 à 19 ans','20 à 24 ans','25 à 49 ans','50 à 64 ans','65 ans et plus'],GA=['de moins de 5 ans','de 5 à 9 ans','de 10 à 14 ans','de 15 à 19 ans','de 20 à 24 ans','de 25 à 49 ans','de 50 à 64 ans','de 65 ans et plus'];
 // Population de la France par tranche affichée en 2025 (INSEE, via Data.Sports).
 const PF=[[1636077,1868332,2072224,2058681,1938370,10602150,6772570,8483904],[1709343,1966672,2170510,2198969,2027124,10279689,6497271,6570110]];
-const CAT=['Élite','Sénior','Relève','Reconversion','Espoirs','Collectifs nationaux'];
+// Inscrits par club (listes ministérielles) : les dix premiers, puis la suite à déplier.
+const hautClubs=L=>{const T=x=>tab('e',['Club','Inscrits'],x.map(([a,b,i])=>[i<0?esc(a):`<a href="club.html?c=${D.cl[i][3]}">${esc(a)}</a>`,`<b>${n(b)}</b>`]));return `<section><h2>Inscrits par club en 2026</h2>${L.length>5?`<div class="two"><div>${T(L.slice(0,5))}</div><div>${T(L.slice(5,10))}</div></div>`:T(L)}${L.length>10?`<details><summary>Afficher la suite (${pl(L.length-10,'club','clubs')})</summary>${T(L.slice(10))}</details>`:''}</section>`};
 const grp=a=>{const o=Array(8).fill(0);a.forEach((v,i)=>o[GI[i]]+=v);return o};
 let cur='',cache={},ADH={comites:{}};
 
@@ -161,7 +162,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
   p2+=te}
  const h=q.h,H0=h&&!sum(h[0]);
  if(H0)p2+=`<section><h2>Haut niveau</h2><p>Aucun sportif des Yvelines ne figure sur les listes ministérielles de cette fédération de 2016 à 2026. La France en compte ${n(sum(h[3]))} en 2026.</p></section>`;
- const src=`<p class="note"><b>Sources :</b> INJEP – MEDES, recensement des licences et des clubs, via Data.Sports (2025, consulté en direct) et fichiers communaux 2023 ; INSEE pour la population ; annuaire « Mon club près de chez moi » du CNOSF${eq?' ; recensement des équipements sportifs (Data ES), décembre 2026':''}${h?' ; listes ministérielles des sportifs de haut niveau, relevées le 25 décembre 2026':''}. <b>Lecture :</b> une licence est comptée au lieu de résidence, ou à défaut à l’adresse du club ; un club est compté à l’adresse de son siège. Les années 2016 à 2021 sont en partie estimées.${q.i?' Le logo est la propriété de la fédération.':''} Document de travail du CDOS 78.</p>`;
+ const src=`<p class="note"><b>Sources :</b> INJEP – MEDES, recensement des licences et des clubs, via Data.Sports (2025, consulté en direct) et fichiers communaux 2023 ; INSEE pour la population ; annuaire « Mon club près de chez moi » du CNOSF${eq?' ; recensement des équipements sportifs (Data ES), décembre 2026':''}${h?' ; listes ministérielles des sportifs de haut niveau, relevées les 25 et 28 décembre 2026':''}. <b>Lecture :</b> une licence est comptée au lieu de résidence, ou à défaut à l’adresse du club ; un club est compté à l’adresse de son siège. Les années 2016 à 2021 sont en partie estimées.${q.i?' Le logo est la propriété de la fédération.':''} Document de travail du CDOS 78.</p>`;
  if(p2ok)P.push(p2);
  if(aC)P.push(clubs());
  // Page 3 : équipements
@@ -184,8 +185,8 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
   if(t4&&x>=5){const a=t4[0][1],b=t4[1][1];R4.push([a>b*1.15?'Plus d’inscrits que la moyenne au regard des licences.':a<b*.85?'Moins d’inscrits que la moyenne au regard des licences.':'Une densité proche de la moyenne.',`Le département compte ${n1(a)} inscrits pour 10 000 licences, contre ${n1(b)} en France.`])}
   P.push(`<h2 class="big">Le haut niveau</h2>`+tuiles([[n(x),x>1?'inscrits en 2026':'inscrit en 2026',`${pr} en 2025, ${b5} en 2021`],[n(hs),hs>1?'sportifs de haut niveau':'sportif de haut niveau',`dont ${h[1][0]} en catégorie Élite`],[n(h[1][4]),h[1][4]>1?'espoirs':'espoir','en 2026'],[n(h[1][5]),'en collectifs nationaux','en 2026']])+puces('À retenir',R4)
   +`<section><h2>Sportifs des Yvelines inscrits sur les listes ministérielles</h2>${deux(W=>colonnes(v,W))}</section><div class="two"><section><h2>Inscrits par catégorie en 2026</h2>${tab('e',['Catégorie','Yvelines','France'],[...CAT.map((k,i)=>[k,`<b>${h[1][i]}</b>`,n(h[3][i])]),['Total',`<b>${x}</b>`,n(fr)]])}</section>${t4?`<section><h2>Inscrits pour 10 000 licences</h2>${barres(t4,n1)}</section>`:''}</div>`
-  +(c=='117'?'<section><h2>Où s’entraînent les meilleurs jeunes</h2><p>Pôle espoirs de Brétigny-sur-Orge (Essonne), pôle France relève du CREPS à Châtenay-Malabry (Hauts-de-Seine), pôle France de l’INSEP à Paris.</p></section>':'')
-  +'<p class="note"><b>À savoir :</b> un sportif est compté dans le département sous lequel le ministère le publie, qui peut différer de celui de son club ou de son domicile. Les arbitres et les partenaires d’entraînement ne sont pas comptés. La fiche ne cite aucun nom, car certains inscrits peuvent être mineurs.</p>')}
+  +(c=='117'?`<div class="two">${hautClubs(q.hc)}<section><h2>Où s’entraînent les meilleurs jeunes</h2><p>Pôle espoirs de Brétigny-sur-Orge (Essonne), pôle France relève du CREPS à Châtenay-Malabry (Hauts-de-Seine), pôle France de l’INSEP à Paris.</p></section></div>`:q.hc?hautClubs(q.hc):'')
+  +'<p class="note"><b>À savoir :</b> un sportif est compté dans le département de son club, pas dans celui de son domicile. Les arbitres et les partenaires d’entraînement ne sont pas comptés. La fiche ne cite aucun sportif, car certains inscrits peuvent être mineurs.</p>')}
  P[P.length-1]+=src;
  const dt=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
  const LF=q.i?`<div class="lf"><img src="federations/${c}.webp" alt="Logo de la fédération" onerror="this.parentNode.remove()"></div>`:'';
