@@ -66,3 +66,6 @@ input[type=search]{display:block;width:100%;margin-top:4px;font:500 16px Montser
 /* Sur papier, libellé et valeur sur la même ligne : la première page doit tenir sur une feuille. */
 @media print{.pg:has(.cont)>main{font-size:.96em}.pg:has(.cont) section{margin-bottom:3.5mm}.cont{padding:2mm 4mm}.cont h2{margin-bottom:.15em}.co{gap:.5mm 6mm;margin-top:1mm}.co div{display:grid;grid-template-columns:5.8em minmax(0,1fr);align-items:baseline}.co b{font-size:1.1em}}
 .hn .r{grid-template-columns:10.5em minmax(0,1fr) 3em}.hn .r b{background:var(--blue)}
+.hc :is(td,th):not(:first-child){width:9%}.hc tr:nth-last-child(2) td{border-top:2px solid var(--line)}.hc .m{color:var(--mut)}
+@media screen and (max-width:700px){.hc :is(td,th):first-child{position:sticky;left:0;min-width:9.5em;background:var(--bg)}.hc th{min-width:4.6em}}
+@media print{.hc :is(td,th){padding:.17em .3em}.pg:has(.hc)>main{font-size:.95em}.pg:has(.hc) section{margin-bottom:2.8mm}.pg:has(.hc) .r{margin:.2em 0}}
