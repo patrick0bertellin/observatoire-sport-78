@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="fiche.css?v=10">
 <link rel="stylesheet" href="bandeau.css?v=12">
 <script src="version.js" defer></script>
+<link rel="stylesheet" href="accueil.css?v=2">
 <style>
 .outils{display:flex;flex-wrap:wrap;gap:8px;padding:20px max(16px,calc((100% - 960px)/2)) 0;background:var(--zone)}
 .outils a{flex:1 1 200px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:600;font-size:15px;line-height:1.25;text-align:center;text-decoration:none}
@@ -26,6 +27,7 @@
 <div class="haut"><h2 id="at">Aide&nbsp;: les outils comités</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
 <div class="corps" tabindex="-1">
 <p>Trois outils, à choisir en haut de la page. Tapez ensuite quelques lettres et choisissez dans la liste&nbsp;; un clic dans un champ vide montre tous les choix. Chacun produit une fiche que «&nbsp;Télécharger la fiche&nbsp;» enregistre en PDF. L'adresse de la page garde vos choix&nbsp;: copiez-la pour partager la même fiche.</p>
+<p>Avant tout choix, chaque outil s'ouvre sur une carte des Yvelines. Un clic sur une commune affiche son détail à côté de la carte, ou dessous sur téléphone, avec un accès direct aux fiches.</p>
 <h3>Communes sans club</h3>
 <p>Cherchez une fédération par son nom ou par un sport. La carte montre les communes où elle a au moins un club et celles où habitent des licenciés sans club sur place. Un clic sur une commune ouvre sa fiche.</p>
 <ul>
@@ -47,5 +49,6 @@
 </div></dialog>
 <script src="aide.js"></script>
 <script src="commun.js?v=9"></script>
-<script src="comites.js?v=2"></script>
+<script src="accueil.js?v=2"></script>
+<script src="comites.js?v=3"></script>
 <script src="pdf/pdf.js?v=1"></script></body></html>
