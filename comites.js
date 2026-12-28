@@ -96,6 +96,42 @@ function comparer(ta,tb){
  const p4=`<h2 class="big">Les équipements</h2><section>${tab('e',['Famille',`${A.bref}<br>nombre`,'pour<br>10&nbsp;000 hab.',`${B.bref}<br>nombre`,'pour<br>10&nbsp;000 hab.','Yvelines, pour 10&nbsp;000 hab.'],fm)}</section><p class="note"><b>Lecture :</b> les licences sont celles des habitants, qui peuvent pratiquer dans un club d’une autre commune. Les taux rapportent les licences de 2023 à la population du référentiel 2026. Les équipements sont déclarés par leurs propriétaires : une salle ou des travaux peuvent manquer.${part.length?` ${part.join(' et ')} : communes des Yvelines seulement.`:''} <b>Sources :</b> ${SOURCE} ; ${DES} ; ${POPUL}. ${FIN}</p>`;
  return pages([p1+puces('Ce que les chiffres font ressortir',N),p2,p3,p4],`${A.nom} et ${B.nom}`,`Comparaison de deux territoires, ${edition()}`)}
 
+/* Ouverture de chaque outil : texte, carte et liste (accueil.js). */
+const usages=(t,L,note)=>`<section class="a"><h2>${t}</h2><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>${note?`<p style="margin:.8em 0 0"><b>À savoir :</b> ${note}</p>`:''}</section>`;
+const ligne=(h,t,s,v)=>`<li><a href="${h}"><span>${t}${s?`<small>${s}</small>`:''}</span><em>${v}</em></a></li>`;
+let sansClubs; // par fédération : communes qui ont un club (K), licences ailleurs (S)
+function accueilClubs(){
+ sansClubs=sansClubs||Object.keys(D.f).filter(c=>!HORS(c)).map(c=>{const f=D.f[c],K=new Set([...f.c.map(x=>x[0]),...Object.keys(C.pro[c]||{}).map(Number)]),V=new Map(f.l.filter(x=>!K.has(x[0])).map(x=>[x[0],x[1]+x[2]]));return{c,n:f.n,K,V,S:sum([...V.values()])}});
+ const N=T.communes.map(c=>sansClubs.filter(x=>x.K.has(c.i)).length),B=[2,5,10,20],haut=L=>L.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([x,v])=>ligne('?o=clubs&f='+x.c,esc(x.n),'',n(v))).join('');
+ return{texte:'<p class="lead">Où habitent les licenciés d’une fédération, et où n’ont-ils pas de club sur place ? La fiche montre ces communes, la distance jusqu’au club le plus proche et les équipements de la discipline.</p><p>Tapez ci-dessus un sport ou le nom d’une fédération, par exemple «\u00a0judo\u00a0» ou «\u00a0escalade\u00a0». Vous pouvez aussi partir de la carte.</p>',
+  titre:'Combien de fédérations ont un club dans chaque commune ?',legende:['1 ou 2 fédérations','3 à 5','6 à 10','11 à 20','plus de 20'],classe:c=>N[c.i]?B.filter(x=>N[c.i]>x).length:-1,
+  note:`Clubs et établissements professionnels affiliés en 2023, hors sport scolaire. Cliquez sur une commune pour voir les sports qui y ont des licenciés, mais pas de club. ${n(N.filter(x=>!x).length)} communes n’ont aucun club recensé\u00a0: elles restent sans couleur.`,
+  bulle:c=>`${c.n} : ${N[c.i]?pl(N[c.i],'fédération avec un club','fédérations avec un club'):'aucun club recensé'}`,
+  liste:c=>{if(!c)return ['Le plus de licences sans club sur place','Licences 2023 des habitants de communes où la fédération n’a pas de club. Cliquez pour ouvrir la fiche.',haut(sansClubs.map(x=>[x,x.S]))];
+   const l=haut(sansClubs.map(x=>[x,x.V.get(c.i)||0]));return [esc(c.n),l?'Fédérations sans club dans la commune qui y comptent le plus de licences en 2023.':'Aucune licence recensée dans une fédération sans club sur place.',l]},
+  apres:usages('À quoi sert cette fiche ?',['Repérer les communes où proposer un nouveau club, une section ou des séances.','Préparer un échange avec une commune, chiffres à l’appui.'],'un club est compté à l’adresse de son siège. Il peut avoir ses séances dans une commune indiquée sans club.')}}
+function accueilGymnases(){
+ const ty=T.typ.indexOf(C.fam[0][1][0]),g=T.eq.filter(e=>e[3]==ty),k=[0,1,2,3].map(j=>g.filter(e=>classe(e)==j).length),de=c=>g.filter(e=>e[4]==c.i);
+ return{texte:'<p class="lead">Quel âge ont les gymnases d’une intercommunalité, et combien de licenciés se les partagent ? La fiche rassemble leur date de mise en service, les travaux connus et le nombre de licences par gymnase, puis les autres familles d’équipements.</p><p>Tapez ci-dessus le nom d’une intercommunalité ou d’une de ses communes, par exemple «\u00a0rambouillet\u00a0». Vous pouvez aussi partir de la carte.</p>',
+  titre:`Les ${n(g.length)} gymnases des Yvelines, selon leur âge`,legende:legende(CLASSES.map(([t,c],j)=>[c,`${t} (${n(k[j])})`,1])),classe:()=>-1,
+  points:[...g].sort((a,b)=>classe(b)-classe(a)).map(e=>[e[0],e[1],CLASSES[classe(e)][2]=='pc'?'pc ':CLASSES[classe(e)][2],3.6]),
+  note:'Un point par salle multisports recensée. Cliquez sur une commune pour voir ses gymnases. «\u00a0Sans travaux connus\u00a0» ne veut pas dire «\u00a0jamais rénové\u00a0»\u00a0: des travaux ont pu ne pas être déclarés.',
+  bulle:c=>`${c.n} : ${pl(de(c).length,'gymnase','gymnases')}`,
+  liste:c=>{if(!c)return ['Les intercommunalités','Nombre de gymnases, dans les communes des Yvelines seulement. Cliquez pour ouvrir le dossier.',T.epci.map(e=>{const s=new Set(e.m);return[e,g.filter(x=>s.has(x[4]))]}).sort((a,b)=>b[1].length-a[1].length).map(([e,q])=>ligne('?o=gymnases&e=e'+e.c,esc(court(e.n)),q.length?`${n(q.filter(vieux).length)} d’avant 1985`:'',n(q.length))).join('')];
+   const L=de(c).sort((a,b)=>a[5].localeCompare(b[5],'fr'));return [esc(c.n),L.length?`${pl(L.length,'gymnase recensé','gymnases recensés')}, avec la date de mise en service.`:'Aucun gymnase recensé dans cette commune.',L.map(e=>{const [a,t]=annee(e);return `<li><div class="fixe"><span>${esc(e[5])}${t?`<small>Travaux : ${esc(periode(t).toLowerCase())}</small>`:''}</span><em>${esc(a||periode(T.per[e[9]]))}</em></div></li>`}).join('')]},
+  actions:c=>{const e=T.epci[c.e];return `<p style="margin-top:.8em"><a href="?o=gymnases&e=e${e.c}">Dossier gymnases : ${esc(court(e.n))}</a></p>`},
+  apres:usages('À quoi sert ce dossier ?',['Préparer un rendez-vous avec une intercommunalité ou une commune sur les créneaux et les salles.','Repérer les gymnases anciens, et ceux dont il faut vérifier l’état sur place.','Comparer la situation d’une intercommunalité à celle du reste du département.'])}}
+function accueilComparer(){
+ const t=c=>c.Q/c.p*R,v=T.communes.map(t).sort((a,b)=>a-b),b=[.2,.4,.6,.8].map(q=>v[Math.floor(q*(v.length-1))]),pris=trouve(choix.a||choix.b),deja=pris&&esc(propre(objet(pris).n)),P=[...T.communes].sort((x,y)=>y.p-x.p).slice(1,19); // sans Versailles, bien plus peuplée que les autres
+ return{texte:`<p class="lead">Comment se situe une commune ou une intercommunalité face à une autre ? La fiche met côte à côte les licences, les clubs, les âges et les équipements, avec la moyenne des Yvelines comme repère.</p><p>${deja?`<b>Déjà choisi : ${deja}.</b> Choisissez l’autre territoire, ci-dessus ou sur la carte.`:'Tapez ci-dessus le nom de deux territoires, par exemple «\u00a0poissy\u00a0» et «\u00a0plaisir\u00a0», ou choisissez-les sur la carte.'}</p>`,
+  titre:'Les équipements sportifs, rapportés à la population',legende:b.map((x,i)=>i?`${n(b[i-1])} à ${n(x)}`:`jusqu’à ${n(x)}`).concat(`plus de ${n(b[3])}`),classe:c=>c.Q?b.filter(x=>t(c)>x).length:-1,
+  note:'Équipements recensés pour 10 000 habitants, en décembre 2026. Dans les petites communes, quelques équipements suffisent à donner un taux élevé. Cliquez sur une commune pour la choisir.',
+  bulle:c=>`${c.n} : ${pl(c.Q,'équipement','équipements')}, soit ${n(t(c))} pour 10 000 habitants`,
+  liste:c=>{if(!c)return ['Des communes de taille proche','Cliquez sur une paire pour ouvrir la comparaison.',P.map((x,i)=>i%2?'':ligne(`?o=comparer&a=c${x.c}&b=c${P[i+1].c}`,`${esc(x.n)} et ${esc(P[i+1].n)}`,`${n(x.p)} et ${n(P[i+1].p)} habitants`,'')).join('')];
+   const f=(a,x)=>`<li><div class="fixe"><span>${a}</span><em>${x}</em></div></li>`;return [esc(c.n),`Commune de l’intercommunalité ${esc(court(T.epci[c.e].n))}.`,f('Habitants',n(c.p))+f('Licences en 2023',n(c.L))+f('Clubs affiliés en 2023',n(c.K))+f('Équipements sportifs',n(c.Q))]},
+  actions:c=>{const e=T.epci[c.e],x=(w,l)=>w==choix.a||w==choix.b?'':`<button type="button" class="btn" data-terr="${w}" style="width:100%;margin-top:10px;padding:8px 14px">${l}</button>`;return x('c'+c.c,`Choisir ${esc(c.n)}`)+x('e'+e.c,`Choisir ${esc(court(e.n))}`)},
+  apres:usages('À quoi sert cette comparaison ?',['Situer une commune face à une voisine ou à une commune de même taille.','Appuyer une demande d’équipement ou de créneaux par des chiffres.'],'en dessous de 100 licences, les pourcentages sont fragiles.')}}
+
 /* Choix de l'outil et recherche, gardés dans l'adresse. Même champ que « Trouver mon club » et « Trouver mon comité sportif ». */
 const trouve=v=>{const t=(v||'')[0],i=t=='c'||t=='e'?(t=='c'?T.communes:T.epci).findIndex(x=>x.c==v.slice(1)):-1;return i<0?null:{t,i}};
 const cle=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -108,11 +144,11 @@ function listes(){const abc=(a,b)=>court(a.n).localeCompare(court(b.n),'fr');
  LISTES.t=[...LISTES.e.map(x=>({...x,t:'epci'})),...T.communes.map(c=>({v:'c'+c.c,n:c.n,s:`Commune · ${n(c.p)} habitants`,t:propre(T.epci[c.e].n)})).sort(abc)]}
 const OUTILS={
  clubs:{champs:[['f','Chercher une fédération','Sport ou fédération','f']],vide:'Aucune fédération ne correspond. Essayez un autre nom de sport.',
-  accueil:'Tapez ci-dessus un sport ou le nom d’une fédération, puis choisissez dans la liste : la fiche montre les communes des Yvelines où habitent des licenciés, mais où la fédération n’a pas de club. Exemples : «\u00a0judo\u00a0», «\u00a0escalade\u00a0», «\u00a0handball\u00a0».',fiche:([f])=>sansClub(f)},
+  accueil:accueilClubs,fiche:([f])=>sansClub(f)},
  gymnases:{champs:[['e','Chercher une intercommunalité (EPCI)','Intercommunalité ou commune','e']],vide:'Aucune intercommunalité ne correspond. Essayez le nom d’une de ses communes.',
-  accueil:'Tapez ci-dessus le nom d’une intercommunalité ou d’une de ses communes, puis choisissez dans la liste : la fiche donne l’âge des gymnases, les travaux connus et le nombre de licences par gymnase. Exemples : «\u00a0versailles\u00a0», «\u00a0rambouillet\u00a0», «\u00a0houdan\u00a0».',fiche:([e])=>gymnases(trouve(e).i)},
+  accueil:accueilGymnases,fiche:([e])=>gymnases(trouve(e).i)},
  comparer:{champs:[['a','Premier territoire','Commune ou intercommunalité','t'],['b','Deuxième territoire','Commune ou intercommunalité','t']],vide:'Aucun territoire des Yvelines ne correspond.',
-  accueil:'Tapez ci-dessus le nom de deux territoires, communes ou intercommunalités, en les choisissant dans la liste : la fiche les compare et les situe par rapport à la moyenne des Yvelines. Exemples : «\u00a0poissy\u00a0» et «\u00a0plaisir\u00a0».',fiche:([a,b])=>comparer(trouve(a),trouve(b))}};
+  accueil:accueilComparer,fiche:([a,b])=>comparer(trouve(a),trouve(b))}};
 let outil,choix={}; // choix : valeur retenue pour chaque champ
 
 // Champ vide : toute la liste. Sinon, les noms qui commencent par la recherche, puis les autres noms, les autres mots, les disciplines.
@@ -141,9 +177,13 @@ function ouvrir(){
 function montrer(){
  const o=OUTILS[outil],v=o.champs.map(([i])=>choix[i]),double=v.length>1&&v[0]&&v[0]==v[1],pret=v.every(Boolean)&&!double;
  $('av').textContent=double?'Choisissez deux territoires différents.':'';$('imp').disabled=!pret;
- $('out').innerHTML=pret?o.fiche(v):`<div class="pg"><main><p>${o.accueil}</p></main></div>`;
+ $('out').innerHTML=pret?o.fiche(v):'';if(!pret){const m=$('av').textContent;ouverture(o.accueil())();$('av').textContent=m}
  const t=$('out').querySelector('h1');document.title=t?t.textContent+', outils pour les comités':'Outils pour les comités, Yvelines';fonds()}
 document.querySelectorAll('.outils a').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();history.pushState(null,'',a.getAttribute('href'));ouvrir()}));
+// Ouverture : une ligne de la liste ouvre sa fiche, un bouton retient un territoire à comparer.
+$('out').addEventListener('click',e=>{const a=e.target.closest('.pan a[href^="?o="]'),b=e.target.closest('[data-terr]');
+ if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();history.pushState(null,'',a.getAttribute('href'));ouvrir();scrollTo(0,0)}
+ if(b){choix[choix.a?'b':'a']=b.dataset.terr;adresse();ouvrir();scrollTo(0,0)}});
 addEventListener('popstate',()=>T&&C&&ouvrir());
 Promise.all([charger(),fetch('comites.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}),fetch('adherents.json').then(r=>r.json()).catch(()=>ADH)]).then(([,c,a])=>{C=c;ADH=a;Y=total(T.communes);
  T.communes.forEach(o=>{const q=cadre([o]);o.ctr=[-(q[1]+q[3])/2/KY,(q[0]+q[2])/2/KX]});listes();

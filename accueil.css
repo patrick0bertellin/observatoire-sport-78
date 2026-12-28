@@ -1,7 +1,7 @@
-/* Ouverture des pages « Trouver mon club » et « Trouver mon comité sportif » : textes, carte et liste. */
+/* Ouverture des pages « Trouver mon club », « Trouver mon comité sportif » et « Outils pour les comités » : textes, carte et liste. */
 .acc .lead{font-size:1.06em;max-width:46em}
 .cl{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:0 28px;align-items:start}
-.cl svg.carte a{cursor:pointer}.cl .carte .choisi,.cl .carte a:focus-visible .com{stroke:#cc3366;stroke-opacity:1;stroke-width:3}.cl .carte a:focus-visible{outline:0}
+.cl svg.carte a{cursor:pointer}.cl .carte circle{pointer-events:none}.pan li>.fixe{cursor:default;color:var(--ink)}.pan li>.fixe:hover{background:none}.cl .carte .choisi,.cl .carte a:focus-visible .com{stroke:#cc3366;stroke-opacity:1;stroke-width:3}.cl .carte a:focus-visible{outline:0}
 .pan h3{font-size:1.1em;line-height:1.25;margin:0}.pan>p{margin:.2em 0 .5em;font-size:.88em;color:var(--mut)}
 .pan ul{list-style:none;margin:0;padding:0;max-height:500px;overflow:auto;border-top:1px solid var(--line)}.pan li{margin:0;border-bottom:1px solid var(--line)}
 .pan li>*{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 4px;border:0;background:none;color:var(--blue);font:600 15px/1.3 Montserrat,system-ui,sans-serif;text-align:left;text-decoration:none;cursor:pointer}.pan li>:hover{background:var(--zone)}
