@@ -32,6 +32,8 @@ Les styles et fonctions communs aux trois fiches sont dans `fiche.css` et `commu
 
 Le bas de page (© CDOS 78, `mentions-legales.html`, `confidentialite.html`) est repris sur toutes les pages, avec son style dans `bandeau.css`. Mettre la politique de confidentialité à jour si le site appelle un nouveau service extérieur, enregistre autre chose dans le navigateur ou ajoute un formulaire.
 
+Référencement : chaque page a son titre, sa description et les balises de partage dans son HTML. Sur `fiche.html`, `territoire.html` et `club.html`, la fonction `referencer` de `commun.js` donne à chaque fiche son propre titre et son adresse officielle (`canonical`) : ne pas ajouter de balise `canonical` dans le HTML de ces trois pages. `sitemap.xml` liste toutes les adresses pour Google ; le relancer avec `python3 outils/construire-plan-du-site.py` après une mise à jour des données ou l’ajout d’une page. `partage.png` est l’image affichée quand un lien est partagé, `icone.png` celle de l’onglet et des résultats de Google.
+
 Fichiers : `index.html` (l'application) et `data.json` (les données préparées). Aucune base ni serveur : hébergement possible sur GitHub Pages.
 
 ## Sources

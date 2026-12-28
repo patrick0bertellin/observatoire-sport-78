@@ -178,7 +178,7 @@ function montrer(){
  const o=OUTILS[outil],v=o.champs.map(([i])=>choix[i]),double=v.length>1&&v[0]&&v[0]==v[1],pret=v.every(Boolean)&&!double;
  $('av').textContent=double?'Choisissez deux territoires différents.':'';$('imp').disabled=!pret;
  $('out').innerHTML=pret?o.fiche(v):'';if(!pret){const m=$('av').textContent;ouverture(o.accueil())();$('av').textContent=m}
- const t=$('out').querySelector('h1');document.title=t?t.textContent+', outils pour les comités':'Outils pour les comités, Yvelines';fonds()}
+ const t=$('out').querySelector('h1');document.title=t?t.textContent+', outils pour les comités':'Outils pour les comités sportifs des Yvelines (78)';fonds()}
 document.querySelectorAll('.outils a').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();history.pushState(null,'',a.getAttribute('href'));ouvrir()}));
 // Ouverture : une ligne de la liste ouvre sa fiche, un bouton retient un territoire à comparer.
 $('out').addEventListener('click',e=>{const a=e.target.closest('.pan a[href^="?o="]'),b=e.target.closest('[data-terr]');
