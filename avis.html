@@ -18,7 +18,7 @@
 <script src="version.js" defer></script>
 </head><body>
 <nav class="bandeau"><a class="tile" href="./" tabindex="-1" aria-hidden="true"><img src="logo-cdos78.svg" alt=""></a><b class="titre"><a href="./">Atlas du sport en Yvelines</a></b><div class="liens"><a href="trouver.html">Trouver mon sport</a><a href="club.html">Trouver mon club</a><a href="fiche.html">Trouver mon comité sportif</a><a href="./">L'atlas</a></div></nav>
-<div class="tete"><h1>Votre avis</h1><a class="baide" href="./#aide">Aide</a><p>Une erreur, une idée, une question sur l'atlas&nbsp;? Écrivez au CDOS 78.</p></div>
+<div class="tete"><h1>Votre avis</h1><button type="button" id="baide" class="baide" aria-haspopup="dialog">Aide</button><p>Une erreur, une idée, une question sur l'atlas&nbsp;? Écrivez au CDOS 78.</p></div>
 <div class="pg"><main>
 <noscript><p>Ce formulaire a besoin de JavaScript, qui est désactivé dans votre navigateur.</p></noscript>
 <form class="avis" id="f">
@@ -40,6 +40,29 @@
 <button type="button" class="btn" id="autre" hidden>Envoyer un autre message</button>
 </main></div>
 <footer class="pied">© CDOS 78 <a href="avis.html">Votre avis</a> <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
+<dialog id="aide" aria-labelledby="at">
+<div class="haut"><h2 id="at">Aide&nbsp;: donner votre avis</h2><button id="aclose" aria-label="Fermer l'aide">×</button></div>
+<div class="corps" tabindex="-1">
+<h3>À quoi sert cette page</h3>
+<p>Elle permet d'écrire au CDOS 78 à propos de l'atlas. Choisissez ce qui correspond le mieux à votre message&nbsp;:</p>
+<ul>
+<li><b>Une correction&nbsp;:</b> une information fausse ou périmée, par exemple l'adresse d'un club.</li>
+<li><b>Une suggestion&nbsp;:</b> une idée pour améliorer l'atlas.</li>
+<li><b>Un commentaire&nbsp;:</b> toute autre remarque.</li>
+<li><b>Une question&nbsp;:</b> sur un chiffre, une source ou une page. Laissez votre e-mail pour recevoir une réponse.</li>
+</ul>
+<h3>Remplir le formulaire</h3>
+<ul>
+<li><b>Votre message&nbsp;:</b> avec le type de message, c'est la seule partie obligatoire. Pour une correction, indiquez l'information actuelle, la bonne et, si possible, où la vérifier.</li>
+<li><b>Page concernée&nbsp;:</b> si vous venez d'une page de l'atlas, son adresse est déjà indiquée. Vous pouvez la modifier ou l'effacer.</li>
+<li><b>Nom et e-mail&nbsp;:</b> ils sont facultatifs. Sans e-mail, le CDOS 78 ne pourra pas vous répondre.</li>
+</ul>
+<h3>Après l'envoi</h3>
+<p>Un message de confirmation s'affiche. Si l'envoi échoue, votre texte reste dans le formulaire&nbsp;: réessayez quelques minutes plus tard.</p>
+<p>Votre message n'est pas publié sur le site. Les corrections ne sont pas automatiques&nbsp;: le CDOS 78 lit chaque message avant de modifier l'atlas.</p>
+<p><a href="confidentialite.html#avis">Vos données et vos droits</a></p>
+</div></dialog>
+<script src="aide.js"></script>
 <script>
 // Adresse du programme d'envoi (outils/avis-envoi.gs, installé dans le compte Google qui reçoit
 // les messages). Elle est publique ; l'adresse e-mail, elle, ne doit figurer nulle part dans le dépôt.
