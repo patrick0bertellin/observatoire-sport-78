@@ -53,7 +53,7 @@
 <p>L'ancienneté est celle de la mise en service&nbsp;: une rénovation n'y apparaît pas toujours. Les données sont déclaratives, une salle ou des travaux peuvent manquer.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=10"></script>
+<script src="commun.js?v=11"></script>
 <script>
 const RAMP=['#cce3fd','#84b9f3','#338ced','#1b64be','#0e3d7e'];
 const pc=x=>n(x*100)+' %',R=1e4;
@@ -126,7 +126,7 @@ function fiche(ter){const com=ter.t=='c',o=com?T.communes[ter.i]:T.epci[ter.i],M
  return pages(P,esc(nom),(com?`Commune, ${E.m.length>1||E.part?lienE(E):''}`:`Intercommunalité, ${pl(M.length,'commune','communes')}${o.part?' des Yvelines':''}`)+`, ${edition()}`)}
 
 const trouve=(t,c)=>{const i=(t=='c'?T.communes:T.epci).findIndex(x=>x.c==c);return i<0?null:{t,i}};
-function show(ter){const o=(ter.t=='c'?T.communes:T.epci)[ter.i];$('ter').value=ter.t+o.c;const com=ter.t=='c',nom=com?lieu(o.n):propre(o.n);referencer(`?${ter.t}=${o.c}`,com?`Sport ${nom} (78) : clubs, licences, équipements`:`${nom} (78) : sport, clubs, équipements`,`${com?`Le sport ${nom}`:`Le sport, ${nom}`}, Yvelines : clubs, licences par fédération, âges des licenciés et équipements sportifs. Fiche à télécharger en PDF.`);$('out').innerHTML=fiche(ter);fonds()}
+function show(ter){const o=(ter.t=='c'?T.communes:T.epci)[ter.i];$('ter').value=ter.t+o.c;const com=ter.t=='c',nom=com?lieu(o.n):propre(o.n);referencer(com?`/communes/${adressePage(o.n)}/`:`?e=${o.c}`,com?`Sport ${nom} (78) : clubs, licences, équipements`:`${nom} (78) : sport, clubs, équipements`,`${com?`Le sport ${nom}`:`Le sport, ${nom}`}, Yvelines : clubs, licences par fédération, âges des licenciés et équipements sportifs. Fiche à télécharger en PDF.`);$('out').innerHTML=fiche(ter);fonds()}
 const lireAdresse=()=>{const u=new URLSearchParams(location.search);return u.get('c')&&trouve('c',u.get('c'))||u.get('e')&&trouve('e',u.get('e'))||{t:'c',i:T.communes.reduce((m,c,i)=>c.p>T.communes[m].p?i:m,0)}};
 charger().then(()=>{Y=total(T.communes);
  const opt=(t,L)=>[...L].sort((a,b)=>court(a.n).localeCompare(court(b.n),'fr')).map(x=>`<option value="${t}${x.c}">${esc(propre(x.n))}</option>`).join('');

@@ -79,9 +79,13 @@ function total(M){const o={p:0,L:0,F:0,K:0,Q:0,A:Array(8).fill(0),f:{}};
 // toutes les fiches d'une même page. Sans argument : ceux de la page elle-même. Les pages qui appellent
 // cette fonction n'ont pas de balise canonical dans leur HTML.
 const lieu=v=>/^Les /.test(v)?'aux '+v.slice(4):/^Le /.test(v)?'au '+v.slice(3):'à '+v;
+// Adresse des pages communes/<nom>/ et sports/<nom>/ : même règle que dans outils/construire-pages.py.
+const adressePage=s=>s.replace(/œ/g,'oe').replace(/Œ/g,'Oe').replace(/’/g,"'").normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// « suite » : fin de l'adresse (« ?c=… »), ou adresse entière si elle commence par « / », quand une page
+// lisible sans JavaScript présente déjà le même sujet : Google ne garde alors que celle-là.
 const TETE=[document.title,document.querySelector('meta[name=description]')?.content||''];
 function referencer(suite='',titre=TETE[0],resume=TETE[1]){
- const url='https://atlas-yvelines.cdos78.fr'+location.pathname.replace(/^.*\//,'/')+suite,tete=document.head;
+ const url='https://atlas-yvelines.cdos78.fr'+(suite[0]=='/'?suite:location.pathname.replace(/^.*\//,'/')+suite),tete=document.head;
  const poser=(sel,nom,attrs,cle,v)=>{let e=tete.querySelector(sel);if(!e){e=document.createElement(nom);Object.entries(attrs).forEach(([k,x])=>e.setAttribute(k,x));tete.append(e)}e.setAttribute(cle,v)};
  document.title=titre;poser('meta[name=description]','meta',{name:'description'},'content',resume);
  poser('link[rel=canonical]','link',{rel:'canonical'},'href',url);

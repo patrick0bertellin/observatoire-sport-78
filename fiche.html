@@ -62,7 +62,7 @@
 <p>Les sources et les précautions de lecture figurent en bas de la fiche.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=10"></script>
+<script src="commun.js?v=11"></script>
 <script src="accueil.js?v=3"></script>
 <script>
 const API='https://data.sports.gouv.fr/api/explore/v2.1/catalog/datasets/',VOIS=[['77','Seine-et-Marne'],['91','Essonne'],['92','Hauts-de-Seine'],['95','Val-d’Oise']];
@@ -209,7 +209,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  const LF=q.i?`<div class="lf"><img src="federations/${c}.webp" alt="Logo de la fédération" onerror="this.parentNode.remove()"></div>`:'';
  return P.map((p,i)=>`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div>${i?`<div class="h1">${esc(q.n)}</div>`:`<h1>${esc(q.n)}</h1>`}<p>La fédération dans les Yvelines, édition de ${dt}</p>${!i&&ADH.comites[c]?'<p class="adh">Comité adhérent au CDOS 78</p>':''}</div>${LF}<u>${i+1}/${P.length}</u></header><main>${p}</main></div>`).join('')}
 
-async function show(c){cur=c;$('q').value=D.f[c].n;$('res').hidden=true;referencer('?f='+c,`${D.f[c].n} dans les Yvelines (78) : comité, clubs, licences`,`${D.f[c].n} dans les Yvelines : comité départemental, licences, clubs et équipements. Fiche à télécharger en PDF.`);$('imp').disabled=true;
+async function show(c){cur=c;$('q').value=D.f[c].n;$('res').hidden=true;referencer(D.f[c].cs?.length?`/sports/${adressePage(D.f[c].n)}/`:'?f='+c,`${D.f[c].n} dans les Yvelines (78) : comité, clubs, licences`,`${D.f[c].n} dans les Yvelines : comité départemental, licences, clubs et équipements. Fiche à télécharger en PDF.`);$('imp').disabled=true;
  if(!cache[c]){$('av').textContent='Lecture des chiffres nationaux sur Data.Sports...'}
  let N=null;try{N=await national(c)}catch(e){}
  if(cur!=c)return;$('out').innerHTML=fiche(c,N);await Promise.all([...document.querySelectorAll('.lf img')].map(i=>i.decode().catch(()=>{})));if(cur!=c)return;$('imp').disabled=false;$('av').textContent='';

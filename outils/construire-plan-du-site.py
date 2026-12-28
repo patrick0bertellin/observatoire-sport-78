@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Construit sitemap.xml, la liste des adresses donnée à Google, à partir de data.json et fiches.json.
-À relancer après une mise à jour de ces fichiers ou l'ajout d'une page : python3 outils/construire-plan-du-site.py"""
+À relancer après outils/construire-pages.py, une mise à jour de ces fichiers ou l'ajout d'une page : python3 outils/construire-plan-du-site.py"""
 import json
 from pathlib import Path
 from urllib.parse import quote
@@ -14,9 +14,9 @@ PAGES = ['', 'trouver.html', 'club.html', 'fiche.html', 'territoire.html', 'comi
 lire = lambda nom: json.loads((RACINE / nom).read_text(encoding='utf-8'))
 T, F = lire('data.json'), lire('fiches.json')
 adresses = (PAGES
-            + ['fiche.html?f=' + quote(c) for c in F['f']]
+            + [d.parent.relative_to(RACINE).as_posix() + '/' for t in ('communes', 'sports') for d in sorted((RACINE / t).rglob('index.html'))]
+            + ['fiche.html?f=' + quote(c) for c, q in F['f'].items() if not q.get('cs')]  # les autres ont une page dans sports/
             + ['territoire.html?e=' + quote(e['c']) for e in T['epci']]
-            + ['territoire.html?c=' + quote(c['c']) for c in T['communes']]
             + ['club.html?c=' + quote(k[6]) for k in T['clubsC']])
 assert len(adresses) == len(set(adresses)), 'adresse en double'
 lignes = ''.join(f'<url><loc>{escape(SITE + a)}</loc></url>\n' for a in adresses)
