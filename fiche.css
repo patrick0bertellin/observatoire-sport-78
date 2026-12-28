@@ -59,3 +59,9 @@ input[type=search]{display:block;width:100%;margin-top:4px;font:500 16px Montser
 .pn{fill:#8a93a3;stroke:#fff;stroke-width:.8}
 /* Lien secondaire à côté du bouton de téléchargement. */
 .btn.alt{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mut);background:var(--bg);color:var(--ink);text-decoration:none}.btn.alt:hover{border-color:var(--blue);background:var(--bg);color:var(--blue)}
+/* Encadré « Le comité » : présidence, téléphone, e-mail et site bien visibles. */
+.cont{background:light-dark(#e3edf9,#24365f);padding:1.1em 1.4em;border-radius:6px}.cont>p{margin:0}
+.co{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em 2em;margin-top:1em}.co span{display:block;font-size:.88em;font-weight:600;color:var(--mut)}.co b{display:block;font-size:1.25em;line-height:1.35;overflow-wrap:anywhere}.co a{font-weight:700}.co small{display:block;font-size:.76em}
+@media screen and (max-width:700px){.co{grid-template-columns:minmax(0,1fr)}.co a{display:inline-block;padding:.3em 0}}
+/* Sur papier, libellé et valeur sur la même ligne : la première page doit tenir sur une feuille. */
+@media print{.pg:has(.cont)>main{font-size:.96em}.pg:has(.cont) section{margin-bottom:3.5mm}.cont{padding:2mm 4mm}.cont h2{margin-bottom:.15em}.co{gap:.5mm 6mm;margin-top:1mm}.co div{display:grid;grid-template-columns:5.8em minmax(0,1fr);align-items:baseline}.co b{font-size:1.1em}}

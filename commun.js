@@ -12,8 +12,10 @@ const jour=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',mon
 // Coordonnées d'un comité adhérent (adherents.json) : adresse, puis téléphone, e-mail et site.
 const adrComite=k=>[k.adresse,k.ville&&`${k.cp} ${k.ville}`].filter(Boolean).map(esc).join(', ');
 const liensComite=k=>[k.telephone&&`<a href="tel:${k.telephone}">${k.telephone.replace(/(\d\d)(?=\d)/g,'$1\u00a0')}</a>`,k.email&&`<a href="mailto:${esc(k.email)}">${esc(k.email)}</a>`,k.site&&`<a href="${esc(k.site)}" target="_blank" rel="noopener">${esc(k.site.replace(/^https?:\/\/(www\.)?|\/$/g,''))}</a>`].filter(Boolean);
-// Nom du président et, s'il diffère de celui du comité, son e-mail
-const presidence=k=>k.president?`Présidence : ${esc(k.president)}${k.email_president?` · <a href="mailto:${esc(k.email_president)}">${esc(k.email_president)}</a>`:''}`:'';
+// Encadré « Le comité » : nom et adresse, puis présidence, téléphone, e-mail et site, chacun sous son libellé.
+const encadreComite=k=>{const L=liensComite(k),de=p=>L.find(x=>x.startsWith('<a href="'+p)),mel=k.email_president&&`<a href="mailto:${esc(k.email_president)}">${esc(k.email_president)}</a>`;
+ const C=[['Présidence',k.president&&esc(k.president)+(mel?`<small>${mel}</small>`:'')],['Téléphone',de('tel:')],['E-mail',de('mailto:')],['Site web',de('http')]].filter(x=>x[1]);
+ return `<section class="cont"><h2>Le comité</h2><p><b>${esc(k.nom)}</b>${adrComite(k)&&', '+adrComite(k)}${k.note?`<br><span class="m">${esc(k.note)}</span>`:''}</p>${C.length?`<div class="co">${C.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`:''}</section>`};
 const deux=f=>`<div class="wid">${f(680)}</div><div class="nar">${f(340)}</div>`;
 
 // nom d'intercommunalité : « CA de Saint Quentin en Yvelines » donne « Saint Quentin en Yvelines »
