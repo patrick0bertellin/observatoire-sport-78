@@ -166,7 +166,7 @@ DISC = {
 # Sportifs inscrits sur les listes ministérielles, par fédération : Yvelines 2016 à 2026 ;
 # Yvelines 2026 par catégorie (Élite, Sénior, Relève, Reconversion, Espoirs, Collectifs nationaux) ;
 # 77, 91, 92, 95 en 2026 ; France 2026 par catégorie. Nombres seulement, relevés le
-# 25 décembre 2026 sur portail-sportif.fr. Ni arbitres ni partenaires d'entraînement.
+# 25 décembre 2026 sur portail-sportif.fr (natation 2026 : 28 décembre). Ni arbitres ni partenaires d'entraînement.
 HN = """114|0 0 0 0 0 0 0 0 0 0 0|0 0 0 0 0 0|2 0 3 0|4 5 24 2 52 11
 202|5 5 3 1 1 2 1 2 4 6 4|0 0 2 0 0 2|0 0 1 0|3 0 12 0 0 7
 201|0 0 0 0 0 0 0 0 0 0 0|0 0 0 0 0 0|0 0 0 0|0 7 3 0 0 0
@@ -193,7 +193,7 @@ HN = """114|0 0 0 0 0 0 0 0 0 0 0|0 0 0 0 0 0|2 0 3 0|4 5 24 2 52 11
 135|0 0 3 3 3 2 1 1 1 1 0|0 0 0 0 0 0|5 16 0 3|22 27 80 2 178 28
 118|1 0 4 1 2 5 2 0 0 0 0|0 0 0 0 0 0|21 3 3 5|8 22 43 3 28 167
 233|1 0 1 1 2 1 0 0 1 0 0|0 0 0 0 0 0|5 2 0 0|11 24 52 1 68 108
-119|10 15 12 12 13 12 14 16 12 13 12|0 0 1 0 9 2|12 26 11 15|56 16 90 9 319 147
+119|10 15 12 12 13 12 14 16 12 13 11|0 0 1 0 8 2|12 26 11 15|56 16 90 9 319 147
 237|0 0 0 0 0 0 0 1 0 0 0|0 0 0 0 0 0|0 0 1 1|7 26 12 2 8 26
 241|0 0 0 0 0 0 0 0 0 0 0|0 0 0 0 0 0|0 0 0 0|0 16 19 0 61 67
 120|0 0 0 0 0 0 0 0 0 0 0|0 0 0 0 0 0|0 0 4 0|7 4 13 1 56 1
@@ -267,6 +267,17 @@ def main():
     sites = {r["identifiant"]: r["site"] for r in csv.DictReader(open("outils/sites-clubs.csv", encoding="utf-8"), delimiter=";")}
     inconnus = set(sites) - {k[6] for k in d["clubsC"]}
     assert not inconnus, f"sites-clubs.csv : identifiants absents de l'annuaire {inconnus}"
+    # inscrits 2026 par club ; ligne sans nom de club : total des clubs sous le seuil d'affichage
+    rang = {k[6]: i for i, k in enumerate(d["clubsC"])}
+    hc = {}
+    for r in csv.DictReader(open("outils/haut-niveau-clubs.csv", encoding="utf-8"), delimiter=";"):
+        v = hc.setdefault(int(r["federation"]), [[], [0, 0]])
+        if r["club"]:
+            v[0].append([r["club"], int(r["inscrits"]), rang[r["identifiant"]] if r["identifiant"] else -1])
+        else:
+            v[1] = [int(r["autres_clubs"]), int(r["inscrits"])]
+    for c, (clubs, autres) in hc.items():
+        assert sum(x[1] for x in clubs) + autres[1] == hn[c][0][-1], f"haut niveau : clubs et total 2026 différents, fédération {c}"
     # annuaire du CNOSF : [nom, commune, [disciplines], identifiant, site web éventuel], dans l'ordre de clubsC (data.json)
     annuaire = [[k[4].strip(), k[3], sorted({lib[i] for i in k[2]}), k[6], *([sites[k[6]]] if k[6] in sites else [])] for k in d["clubsC"]]
     feds = {}
@@ -299,6 +310,9 @@ def main():
                       "k": [[k, *v] for k, v in sorted(par.items())]}
         if c in hn:
             o["h"] = hn[c]
+        # hc : [[club, inscrits, rang dans l'annuaire ou -1], ...], [nombre d'autres clubs, leurs inscrits]
+        if c in hc:
+            o["hc"] = hc[c]
         # logo fourni dans federations/<code>.webp ; sans fichier, la fiche n'affiche rien
         if os.path.exists(f"federations/{c}.webp"):
             o["i"] = 1
