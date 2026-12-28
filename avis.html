@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Votre avis, Atlas du sport en Yvelines</title>
+<meta name="description" content="Signaler une erreur, proposer une amélioration ou poser une question au CDOS 78 sur l'Atlas du sport en Yvelines.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fiche.css?v=10">
+<link rel="stylesheet" href="bandeau.css?v=12">
+<style>
+.avis{max-width:640px}.avis>label,.avis fieldset{display:block;max-width:none;margin:0 0 20px}
+.avis fieldset{padding:0;border:0}.avis legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:600}
+.avis .types{display:flex;flex-wrap:wrap;gap:8px}.avis .types label{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--mut);border-radius:6px;cursor:pointer}
+.avis .types label:has(:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);color:var(--blue)}.avis .types input{margin:0;accent-color:var(--blue)}
+.avis :is(input:not([type=radio]),textarea){display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink);font:500 16px/1.5 Montserrat,sans-serif}
+.avis.avis textarea{min-height:180px;resize:vertical}.avis label small{display:block;font-weight:400;font-size:14px}
+.avis .piege{position:absolute;left:-9999px}
+#etat:not(:empty){margin:16px 0;font-weight:600}#etat.err{color:var(--acc)}
+</style>
+<script src="version.js" defer></script>
+</head><body>
+<nav class="bandeau"><a class="tile" href="./" tabindex="-1" aria-hidden="true"><img src="logo-cdos78.svg" alt=""></a><b class="titre"><a href="./">Atlas du sport en Yvelines</a></b><div class="liens"><a href="trouver.html">Trouver mon sport</a><a href="club.html">Trouver mon club</a><a href="fiche.html">Trouver mon comité sportif</a><a href="./">L'atlas</a></div></nav>
+<div class="tete"><h1>Votre avis</h1><a class="baide" href="./#aide">Aide</a><p>Une erreur, une idée, une question sur l'atlas&nbsp;? Écrivez au CDOS 78.</p></div>
+<div class="pg"><main>
+<noscript><p>Ce formulaire a besoin de JavaScript, qui est désactivé dans votre navigateur.</p></noscript>
+<form class="avis" id="f">
+<fieldset><legend>Votre message est</legend><div class="types">
+<label><input type="radio" name="type" value="Correction" required>une correction</label>
+<label><input type="radio" name="type" value="Suggestion">une suggestion</label>
+<label><input type="radio" name="type" value="Commentaire">un commentaire</label>
+<label><input type="radio" name="type" value="Question">une question</label>
+</div></fieldset>
+<label>Votre message<textarea name="message" required maxlength="4000"></textarea></label>
+<label>Page concernée (facultatif)<input name="page" maxlength="300" autocomplete="off"></label>
+<label>Votre nom ou votre structure (facultatif)<input name="nom" maxlength="120" autocomplete="name"></label>
+<label>Votre e-mail (facultatif)<small>Nécessaire seulement si vous souhaitez une réponse.</small><input type="email" name="email" maxlength="190" autocomplete="email"></label>
+<div class="piege" aria-hidden="true"><label>Ne pas remplir<input name="controle" tabindex="-1" autocomplete="off"></label></div>
+<p class="note">Votre message est transmis au CDOS 78 par Google et ne sert qu'à le traiter et à vous répondre. Rien n'est publié sur le site. <a href="confidentialite.html#avis">Vos données et vos droits</a></p>
+<button class="btn" id="ok">Envoyer</button>
+</form>
+<p id="etat" role="status" tabindex="-1"></p>
+<button type="button" class="btn" id="autre" hidden>Envoyer un autre message</button>
+</main></div>
+<footer class="pied">© CDOS 78 <a href="avis.html">Votre avis</a> <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
+<script>
+// Adresse du programme d'envoi (outils/avis-envoi.gs, installé dans le compte Google qui reçoit
+// les messages). Elle est publique ; l'adresse e-mail, elle, ne doit figurer nulle part dans le dépôt.
+const ENVOI='';
+const f=document.getElementById('f'),etat=document.getElementById('etat'),ok=document.getElementById('ok'),autre=document.getElementById('autre');
+// page de l'atlas d'où vient le visiteur, qu'il peut modifier ou effacer
+const venuDe=()=>{try{const u=new URL(document.referrer);if(u.origin==location.origin&&u.pathname!=location.pathname)f.page.value=u.href.slice(0,300)}catch(e){}};
+venuDe();
+const dire=(t,err)=>{etat.className=err?'err':'';etat.textContent=t};
+f.addEventListener('submit',async e=>{e.preventDefault();
+ if(!f.message.value.trim()){f.message.value='';f.reportValidity();return}
+ ok.disabled=true;dire('Envoi en cours…');
+ try{if(!ENVOI)throw 0;
+  const r=await fetch(ENVOI,{method:'POST',body:new URLSearchParams(new FormData(f)),signal:AbortSignal.timeout(30000)});
+  if(!(await r.json()).ok)throw 0;
+  f.reset();f.hidden=true;autre.hidden=false;dire('Merci, votre message a bien été envoyé au CDOS 78.');etat.focus();
+ }catch(x){dire("Votre message n'a pas pu être envoyé. Il est toujours dans le formulaire : réessayez dans quelques minutes.",true)}
+ ok.disabled=false});
+autre.addEventListener('click',()=>{f.hidden=false;autre.hidden=true;dire('');f.querySelector('input').focus()});
+</script>
+</body></html>

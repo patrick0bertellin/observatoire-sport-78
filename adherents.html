@@ -13,7 +13,7 @@
 <div class="ctl"><button class="btn" id="imp" disabled>Télécharger la liste</button></div>
 <div id="av" role="status"></div>
 <div id="out" aria-live="polite"></div>
-<footer class="pied">© CDOS 78 <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
+<footer class="pied">© CDOS 78 <a href="avis.html">Votre avis</a> <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Politique de confidentialité</a></footer>
 <script src="commun.js?v=9"></script>
 <script>
 Promise.all(['adherents.json','fiches.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}))).then(([A,D])=>{
