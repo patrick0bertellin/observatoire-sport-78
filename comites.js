@@ -96,29 +96,56 @@ function comparer(ta,tb){
  const p4=`<h2 class="big">Les équipements</h2><section>${tab('e',['Famille',`${A.bref}<br>nombre`,'pour<br>10&nbsp;000 hab.',`${B.bref}<br>nombre`,'pour<br>10&nbsp;000 hab.','Yvelines, pour 10&nbsp;000 hab.'],fm)}</section><p class="note"><b>Lecture :</b> les licences sont celles des habitants, qui peuvent pratiquer dans un club d’une autre commune. Les taux rapportent les licences de 2023 à la population du référentiel 2026. Les équipements sont déclarés par leurs propriétaires : une salle ou des travaux peuvent manquer.${part.length?` ${part.join(' et ')} : communes des Yvelines seulement.`:''} <b>Sources :</b> ${SOURCE} ; ${DES} ; ${POPUL}. ${FIN}</p>`;
  return pages([p1+puces('Ce que les chiffres font ressortir',N),p2,p3,p4],`${A.nom} et ${B.nom}`,`Comparaison de deux territoires, ${edition()}`)}
 
-/* Choix de l'outil et des territoires, gardés dans l'adresse */
+/* Choix de l'outil et recherche, gardés dans l'adresse. Même champ que « Trouver mon club » et « Trouver mon comité sportif ». */
 const trouve=v=>{const t=(v||'')[0],i=t=='c'||t=='e'?(t=='c'?T.communes:T.epci).findIndex(x=>x.c==v.slice(1)):-1;return i<0?null:{t,i}};
-const cleT=t=>t.t+objet(t).c;
-const choix=(id,t,o)=>`<label for="${id}">${t}<select id="${id}">${o}</select></label>`;
-const options=(t,L)=>[...L].sort((a,b)=>court(a.n).localeCompare(court(b.n),'fr')).map(x=>`<option value="${t}${x.c}">${esc(propre(x.n))}</option>`).join('');
+const cle=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const FAMILLE={'Olympique':'Fédération olympique','Délégataire non-olympique':'Fédération de discipline','Affinitaire':'Fédération affinitaire ou multisports','Para-sport':'Para-sport'};
+// Listes de recherche, { v : valeur dans l'adresse, n : nom, s : précision, t : autres mots, d : disciplines }
+let ADH={comites:{}};const LISTES={};
+function listes(){const abc=(a,b)=>court(a.n).localeCompare(court(b.n),'fr');
+ LISTES.f=Object.entries(D.f).filter(([c])=>!HORS(c)).map(([c,f])=>({v:c,n:f.n,s:FAMILLE[f.g]+(ADH.comites[c]?' · Comité adhérent au CDOS 78':''),t:FAMILLE[f.g],d:(f.ds||[]).map(i=>D.sp[i])})).sort(abc);
+ LISTES.e=T.epci.map(e=>({v:'e'+e.c,n:propre(e.n),s:`Intercommunalité · ${pl(e.m.length,'commune','communes')}${e.part?' des Yvelines':''}`,t:'epci '+e.m.map(i=>T.communes[i].n).join(' | ')})).sort(abc);
+ LISTES.t=[...LISTES.e.map(x=>({...x,t:'epci'})),...T.communes.map(c=>({v:'c'+c.c,n:c.n,s:`Commune · ${n(c.p)} habitants`,t:propre(T.epci[c.e].n)})).sort(abc)]}
+const OUTILS={
+ clubs:{champs:[['f','Chercher une fédération','Sport ou fédération','f']],vide:'Aucune fédération ne correspond. Essayez un autre nom de sport.',
+  accueil:'Tapez ci-dessus un sport ou le nom d’une fédération, puis choisissez dans la liste : la fiche montre les communes des Yvelines où habitent des licenciés, mais où la fédération n’a pas de club. Exemples : «\u00a0judo\u00a0», «\u00a0escalade\u00a0», «\u00a0handball\u00a0».',fiche:([f])=>sansClub(f)},
+ gymnases:{champs:[['e','Chercher une intercommunalité (EPCI)','Intercommunalité ou commune','e']],vide:'Aucune intercommunalité ne correspond. Essayez le nom d’une de ses communes.',
+  accueil:'Tapez ci-dessus le nom d’une intercommunalité ou d’une de ses communes, puis choisissez dans la liste : la fiche donne l’âge des gymnases, les travaux connus et le nombre de licences par gymnase. Exemples : «\u00a0versailles\u00a0», «\u00a0rambouillet\u00a0», «\u00a0houdan\u00a0».',fiche:([e])=>gymnases(trouve(e).i)},
+ comparer:{champs:[['a','Premier territoire','Commune ou intercommunalité','t'],['b','Deuxième territoire','Commune ou intercommunalité','t']],vide:'Aucun territoire des Yvelines ne correspond.',
+  accueil:'Tapez ci-dessus le nom de deux territoires, communes ou intercommunalités, en les choisissant dans la liste : la fiche les compare et les situe par rapport à la moyenne des Yvelines. Exemples : «\u00a0poissy\u00a0» et «\u00a0plaisir\u00a0».',fiche:([a,b])=>comparer(trouve(a),trouve(b))}};
+let outil,choix={}; // choix : valeur retenue pour chaque champ
+
+// Champ vide : toute la liste. Sinon, les noms qui commencent par la recherche, puis les autres noms, les autres mots, les disciplines.
+function resultats(L,texte){const q=cle(texte),m=q.split(' ').filter(Boolean),a=(s,x)=>(' '+cle(s)).includes(' '+x);if(!m.length)return L.map(x=>({...x,d:''}));
+ return L.map(x=>{const nom=m.every(y=>a(x.n,y)),d=(x.d||[]).find(s=>m.every(y=>a(s,y))),t=(x.t||'').split(' | ').find(s=>m.every(y=>a(s,y)));
+  return {...x,d:nom?'':d||'',r:nom?(cle(court(x.n)).startsWith(q)||cle(x.n).startsWith(q)?0:1):d?2:t?3:m.every(y=>a([x.n,x.t].join(' '),y))?4:9}}).filter(x=>x.r<9).sort((x,y)=>x.r-y.r)}
+function champ([id,titre,aide,liste]){
+ const o=document.createElement('div');o.className='cher';
+ o.innerHTML=`<label for="${id}">${titre}</label><input type="search" id="${id}" placeholder="${aide}" autocomplete="off" aria-controls="res-${id}"><div class="res" id="res-${id}" hidden></div>`;
+ const q=o.querySelector('input'),r=o.querySelector('.res'),L=LISTES[liste],nom=()=>(L.find(x=>x.v==choix[id])||{n:''}).n;q.value=nom();
+ const chercher=(texte=q.value)=>{const R=resultats(L,texte);r.innerHTML=R.map(x=>`<button type="button" data-v="${x.v}">${esc(x.n)}<small>${x.d?esc(x.d):esc(x.s)}</small></button>`).join('')||`<p>${OUTILS[outil].vide}</p>`;r.hidden=false;r.scrollTop=0;return R};
+ const choisir=v=>{choix[id]=v;q.value=nom();r.hidden=true;adresse();montrer();const suivant=OUTILS[outil].champs.find(([i])=>!choix[i]);if(suivant)$(suivant[0]).focus();else scrollTo(0,0)};
+ q.addEventListener('input',()=>chercher());q.addEventListener('focus',()=>{q.select();if(!choix[id])chercher()});
+ q.addEventListener('keydown',e=>{if(e.key=='Enter'&&q.value.trim()){const R=chercher();if(R.length)choisir(R[0].v)}if(e.key=='ArrowDown'){e.preventDefault();if(r.hidden)chercher(q.value==nom()?'':undefined);r.querySelector('button')?.focus()}});
+ r.addEventListener('click',e=>{const b=e.target.closest('button');if(b)choisir(b.dataset.v)});
+ r.addEventListener('keydown',e=>{const b=document.activeElement;if(e.key=='ArrowDown'){e.preventDefault();b.nextElementSibling?.focus()}if(e.key=='ArrowUp'){e.preventDefault();(b.previousElementSibling||q).focus()}});
+ return o}
+const fermer=sauf=>document.querySelectorAll('.res').forEach(r=>{if(r.parentNode!=sauf)r.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&document.querySelector('.res:not([hidden])')){e.preventDefault();fermer()}});document.addEventListener('click',e=>fermer(e.target.closest('.cher')));document.addEventListener('focusin',e=>fermer(e.target.closest('.cher')));
+const adresse=()=>history.replaceState(null,'','?o='+outil+OUTILS[outil].champs.map(([i])=>choix[i]?`&${i}=${choix[i]}`:'').join(''));
 function ouvrir(){
- const u=new URLSearchParams(location.search),o=['gymnases','comparer'].includes(u.get('o'))?u.get('o'):'clubs';
- document.querySelectorAll('.outils a').forEach(a=>a.getAttribute('href')=='?o='+o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- const tous=`<optgroup label="Intercommunalités (EPCI)">${options('e',T.epci)}</optgroup><optgroup label="Communes">${options('c',T.communes)}</optgroup>`;
- $('ch').innerHTML=o=='clubs'?choix('f','Choisir une fédération',Object.entries(D.f).filter(([c])=>!HORS(c)).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')).map(([c,f])=>`<option value="${c}">${esc(f.n)}</option>`).join('')):o=='gymnases'?choix('e','Choisir une intercommunalité (EPCI)',options('e',T.epci)):choix('a','Premier territoire',tous)+choix('b','Deuxième territoire',tous);
- // valeurs de l'adresse, ou un premier exemple
- const g=[...T.communes].sort((a,b)=>b.p-a.p),def={f:'117',e:'e200059889',a:'c'+g[0].c,b:'c'+g[1].c};
- $('ch').querySelectorAll('select').forEach(s=>{s.value=u.get(s.id)||'';if(!s.value)s.value=def[s.id];s.onchange=()=>{history.replaceState(null,'','?o='+o+[...$('ch').querySelectorAll('select')].map(x=>`&${x.id}=${x.value}`).join(''));montrer(o)}});
- montrer(o)}
-function montrer(o){
- const v=i=>$(i).value;let h='',m='';
- if(o=='clubs')h=sansClub(v('f'));
- else if(o=='gymnases')h=gymnases(trouve(v('e')).i);
- else if(v('a')==v('b'))m='Choisissez deux territoires différents.';
- else h=comparer(trouve(v('a')),trouve(v('b')));
- $('av').textContent=m;$('imp').disabled=!h;$('out').innerHTML=h;const t=$('out').querySelector('h1');document.title=(t?t.textContent+', ':'')+'outils pour les comités';fonds()}
+ const u=new URLSearchParams(location.search);outil=OUTILS[u.get('o')]?u.get('o'):'clubs';choix={};
+ document.querySelectorAll('.outils a').forEach(a=>a.getAttribute('href')=='?o='+outil?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ OUTILS[outil].champs.forEach(([i,,,l])=>{if(LISTES[l].some(x=>x.v==u.get(i)))choix[i]=u.get(i)});
+ $('ch').replaceChildren(...OUTILS[outil].champs.map(champ));montrer()}
+function montrer(){
+ const o=OUTILS[outil],v=o.champs.map(([i])=>choix[i]),double=v.length>1&&v[0]&&v[0]==v[1],pret=v.every(Boolean)&&!double;
+ $('av').textContent=double?'Choisissez deux territoires différents.':'';$('imp').disabled=!pret;
+ $('out').innerHTML=pret?o.fiche(v):`<div class="pg"><main><p>${o.accueil}</p></main></div>`;
+ const t=$('out').querySelector('h1');document.title=t?t.textContent+', outils pour les comités':'Outils pour les comités, Yvelines';fonds()}
 document.querySelectorAll('.outils a').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();history.pushState(null,'',a.getAttribute('href'));ouvrir()}));
 addEventListener('popstate',()=>T&&C&&ouvrir());
-Promise.all([charger(),fetch('comites.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})]).then(([,c])=>{C=c;Y=total(T.communes);
- T.communes.forEach(o=>{const q=cadre([o]);o.ctr=[-(q[1]+q[3])/2/KY,(q[0]+q[2])/2/KX]});
+Promise.all([charger(),fetch('comites.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}),fetch('adherents.json').then(r=>r.json()).catch(()=>ADH)]).then(([,c,a])=>{C=c;ADH=a;Y=total(T.communes);
+ T.communes.forEach(o=>{const q=cadre([o]);o.ctr=[-(q[1]+q[3])/2/KY,(q[0]+q[2])/2/KX]});listes();
+ $('intro').textContent=`${n(LISTES.f.length)} fédérations, ${n(T.epci.length)} intercommunalités et ${n(T.communes.length)} communes des Yvelines`;
  ouvrir()}).catch(e=>{console.error(e);$('av').textContent='Les données n’ont pas pu être chargées. Rechargez la page.'});

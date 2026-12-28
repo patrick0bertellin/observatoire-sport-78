@@ -19,7 +19,7 @@
 .bandeau.bandeau .titre{flex:1 1 calc(100% - 90px);font-size:22px}
 .bandeau.bandeau .liens{flex:1 1 100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.bandeau.bandeau .liens>*{grid-column:span 2;min-width:0;height:44px;min-height:44px;padding:4px;font-size:13px;white-space:normal}.bandeau.bandeau .liens>:nth-child(n+4){grid-column:span 3}.bandeau.bandeau .liens:not(:has(>:nth-child(5)))>*{grid-column:span 3}}
 /* Titre des pages autres que la carte, avec le bouton « Aide » sur la même ligne. */
-.tete{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px;padding:24px var(--cote,max(16px,calc((100vw - 960px)/2))) 0;background:var(--zone)}.tete p{grid-column:1/-1;margin:.4em 0 0;color:var(--mut)}
+.tete{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px;padding:24px var(--cote,max(16px,calc((100% - 960px)/2))) 0;background:var(--zone)}.tete p{grid-column:1/-1;margin:.4em 0 0;color:var(--mut)}
 .tete:not(:has(+.ctl,+.choix)){padding-bottom:20px}
 .tete .baide{box-sizing:border-box;display:grid;place-items:center;width:84px;height:44px;margin:0;padding:4px 6px;appearance:none;border:1px solid var(--blue);border-radius:6px;background:var(--bg);color:var(--blue);font:600 14px/1.2 Montserrat,system-ui,sans-serif;text-decoration:none;cursor:pointer}.tete .baide:hover{background:var(--blue);color:var(--bg)}
 @media print{.tete:has(+.ctl),.tete .baide{display:none}.tete{padding:0;background:none}}
