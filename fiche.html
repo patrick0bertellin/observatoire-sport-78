@@ -3,7 +3,7 @@
 <title>Trouver mon comité sportif, Yvelines</title>
 <meta name="description" content="Pour chaque fédération sportive, une fiche à télécharger en PDF sur sa situation dans les Yvelines : licences, âges, clubs, équipements et haut niveau.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fiche.css?v=8">
+<link rel="stylesheet" href="fiche.css?v=9">
 <link rel="stylesheet" href="bandeau.css?v=12">
 <script src="version.js" defer></script>
 </head><body>
@@ -47,11 +47,11 @@
 <h3>Équipements</h3>
 <p>Cette partie donne le nombre d'équipements recensés, leur ancienneté, la part qui appartient aux communes et le nombre de licences par équipement. Plus ce dernier nombre est élevé, plus les licenciés sont nombreux pour chaque équipement. Un même équipement peut servir à plusieurs disciplines.</p>
 <h3>Haut niveau</h3>
-<p>Il s'agit des sportifs inscrits sur les listes du ministère des Sports, par année et par catégorie. La fiche donne des nombres et ne cite aucun sportif. Un club est nommé à partir de 5 inscrits.</p>
+<p>Il s'agit des sportifs inscrits sur les listes du ministère des Sports, par année et par catégorie. La fiche donne des nombres et ne cite aucun sportif. Tous les clubs concernés sont indiqués. Un club sans lien n'a pas de fiche, car il n'a pas été retrouvé dans l'annuaire du CNOSF.</p>
 <p>Les sources et les précautions de lecture figurent en bas de la fiche.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=8"></script>
+<script src="commun.js?v=9"></script>
 <script>
 const API='https://data.sports.gouv.fr/api/explore/v2.1/catalog/datasets/',VOIS=[['77','Seine-et-Marne'],['91','Essonne'],['92','Hauts-de-Seine'],['95','Val-d’Oise']];
 // Tranches d'âge affichées, et regroupement des 17 tranches de cinq ans du recensement.
@@ -59,9 +59,8 @@ const TR=['0 à 4','5 à 9','10 à 14','15 à 19','20 à 24','25 à 29','30 à 3
 const GN=['Moins de 5 ans','5 à 9 ans','10 à 14 ans','15 à 19 ans','20 à 24 ans','25 à 49 ans','50 à 64 ans','65 ans et plus'],GA=['de moins de 5 ans','de 5 à 9 ans','de 10 à 14 ans','de 15 à 19 ans','de 20 à 24 ans','de 25 à 49 ans','de 50 à 64 ans','de 65 ans et plus'];
 // Population de la France par tranche affichée en 2025 (INSEE, via Data.Sports).
 const PF=[[1636077,1868332,2072224,2058681,1938370,10602150,6772570,8483904],[1709343,1966672,2170510,2198969,2027124,10279689,6497271,6570110]];
-// Inscrits par club : L = clubs nommés, m = nombre de clubs sous le seuil d'affichage, s = leurs inscrits.
-const hautClubs=([L,[m,s]])=>`<section><h2>Inscrits par club en 2026</h2>${L.length?tab('e',['Club','Inscrits'],L.map(([a,b,i])=>[i<0?esc(a):`<a href="club.html?c=${D.cl[i][3]}">${esc(a)}</a>`,`<b>${n(b)}</b>`])):''}${m?`<p class="note" style="margin-top:.5em">${L.length?(m>1?`${n(m)} autres clubs ont`:'Un autre club a'):(m>1?`${n(m)} clubs ont`:'Un seul club a')} moins de 5 inscrits${m>1?` chacun, ${n(s)} au total`:''}. ${m>1?'Ils ne sont pas nommés':'Il n’est pas nommé'}, pour ne pas rendre un sportif reconnaissable.</p>`:''}</section>`;
-const CAT=['Élite','Sénior','Relève','Reconversion','Espoirs','Collectifs nationaux'];
+// Inscrits par club (listes ministérielles) : les dix premiers, puis la suite à déplier.
+const hautClubs=L=>{const T=x=>tab('e',['Club','Inscrits'],x.map(([a,b,i])=>[i<0?esc(a):`<a href="club.html?c=${D.cl[i][3]}">${esc(a)}</a>`,`<b>${n(b)}</b>`]));return `<section><h2>Inscrits par club en 2026</h2>${L.length>5?`<div class="two"><div>${T(L.slice(0,5))}</div><div>${T(L.slice(5,10))}</div></div>`:T(L)}${L.length>10?`<details><summary>Afficher la suite (${pl(L.length-10,'club','clubs')})</summary>${T(L.slice(10))}</details>`:''}</section>`};
 const grp=a=>{const o=Array(8).fill(0);a.forEach((v,i)=>o[GI[i]]+=v);return o};
 let cur='',cache={},ADH={comites:{}};
 

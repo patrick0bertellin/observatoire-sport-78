@@ -267,17 +267,20 @@ def main():
     sites = {r["identifiant"]: r["site"] for r in csv.DictReader(open("outils/sites-clubs.csv", encoding="utf-8"), delimiter=";")}
     inconnus = set(sites) - {k[6] for k in d["clubsC"]}
     assert not inconnus, f"sites-clubs.csv : identifiants absents de l'annuaire {inconnus}"
-    # inscrits 2026 par club ; ligne sans nom de club : total des clubs sous le seuil d'affichage
+    # inscrits 2026 par club : [[club, inscrits, rang dans l'annuaire ou -1, [[discipline, catégorie, inscrits], ...]], ...]
     rang = {k[6]: i for i, k in enumerate(d["clubsC"])}
+    cat = ["Élite", "Sénior", "Relève", "Reconversion", "Espoirs", "Collectifs nationaux"]  # même ordre que CAT (commun.js)
     hc = {}
     for r in csv.DictReader(open("outils/haut-niveau-clubs.csv", encoding="utf-8"), delimiter=";"):
-        v = hc.setdefault(int(r["federation"]), [[], [0, 0]])
-        if r["club"]:
-            v[0].append([r["club"], int(r["inscrits"]), rang[r["identifiant"]] if r["identifiant"] else -1])
-        else:
-            v[1] = [int(r["autres_clubs"]), int(r["inscrits"])]
-    for c, (clubs, autres) in hc.items():
-        assert sum(x[1] for x in clubs) + autres[1] == hn[c][0][-1], f"haut niveau : clubs et total 2026 différents, fédération {c}"
+        k = hc.setdefault(int(r["federation"]), {}).setdefault(r["club"], [r["club"], 0, rang[r["identifiant"]] if r["identifiant"] else -1, []])
+        k[1] += int(r["inscrits"])
+        k[3].append([r["discipline"], cat.index(r["categorie"]), int(r["inscrits"])])
+    for c, clubs in hc.items():
+        for i, x in enumerate(cat):
+            assert sum(v[2] for k in clubs.values() for v in k[3] if v[1] == i) == hn[c][1][i], f"haut niveau : clubs et catégories différents, fédération {c}, {x}"
+        for k in clubs.values():
+            k[3].sort(key=lambda v: (v[1], v[0]))
+        hc[c] = sorted(clubs.values(), key=lambda k: (-k[1], k[0]))
     # annuaire du CNOSF : [nom, commune, [disciplines], identifiant, site web éventuel], dans l'ordre de clubsC (data.json)
     annuaire = [[k[4].strip(), k[3], sorted({lib[i] for i in k[2]}), k[6], *([sites[k[6]]] if k[6] in sites else [])] for k in d["clubsC"]]
     feds = {}
@@ -310,7 +313,6 @@ def main():
                       "k": [[k, *v] for k, v in sorted(par.items())]}
         if c in hn:
             o["h"] = hn[c]
-        # hc : [[club, inscrits, rang dans l'annuaire ou -1], ...], [nombre d'autres clubs, leurs inscrits]
         if c in hc:
             o["hc"] = hc[c]
         # logo fourni dans federations/<code>.webp ; sans fichier, la fiche n'affiche rien

@@ -16,6 +16,8 @@ const liensComite=k=>[k.telephone&&`<a href="tel:${k.telephone}">${k.telephone.r
 const encadreComite=k=>{const L=liensComite(k),de=p=>L.find(x=>x.startsWith('<a href="'+p)),mel=k.email_president&&`<a href="mailto:${esc(k.email_president)}">${esc(k.email_president)}</a>`;
  const C=[['Présidence',k.president&&esc(k.president)+(mel?`<small>${mel}</small>`:'')],['Téléphone',de('tel:')],['E-mail',de('mailto:')],['Site web',de('http')]].filter(x=>x[1]);
  return `<section class="cont"><h2>Le comité</h2><p><b>${esc(k.nom)}</b>${adrComite(k)&&', '+adrComite(k)}${k.note?`<br><span class="m">${esc(k.note)}</span>`:''}</p>${C.length?`<div class="co">${C.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`:''}</section>`};
+// Catégories des listes ministérielles, dans l'ordre de fiches.json.
+const CAT=['Élite','Sénior','Relève','Reconversion','Espoirs','Collectifs nationaux'];
 const deux=f=>`<div class="wid">${f(680)}</div><div class="nar">${f(340)}</div>`;
 
 // nom d'intercommunalité : « CA de Saint Quentin en Yvelines » donne « Saint Quentin en Yvelines »
