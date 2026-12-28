@@ -75,3 +75,14 @@ const PER=[['Avant 1945','Avant 1945'],['1945-1964','1945 à 1964'],['1965-1974'
 function total(M){const o={p:0,L:0,F:0,K:0,Q:0,A:Array(8).fill(0),f:{}};
  M.forEach(c=>{o.p+=c.p;o.L+=c.L;o.F+=c.F;o.K+=c.K;o.Q+=c.Q;T.ages[c.i].forEach((v,i)=>o.A[i]+=v);
   T.lic[c.i].forEach(([k,f,h])=>{const x=o.f[k]=o.f[k]||[0,0,0];x[0]+=f+h;x[1]+=f});T.clubs[c.i].forEach(([k,v])=>{(o.f[k]=o.f[k]||[0,0,0])[2]+=v})});return o}
+// Référencement : chaque fiche a son titre, son résumé et son adresse officielle, sans quoi Google confond
+// toutes les fiches d'une même page. Sans argument : ceux de la page elle-même. Les pages qui appellent
+// cette fonction n'ont pas de balise canonical dans leur HTML.
+const lieu=v=>/^Les /.test(v)?'aux '+v.slice(4):/^Le /.test(v)?'au '+v.slice(3):'à '+v;
+const TETE=[document.title,document.querySelector('meta[name=description]')?.content||''];
+function referencer(suite='',titre=TETE[0],resume=TETE[1]){
+ const url='https://atlas-yvelines.cdos78.fr'+location.pathname.replace(/^.*\//,'/')+suite,tete=document.head;
+ const poser=(sel,nom,attrs,cle,v)=>{let e=tete.querySelector(sel);if(!e){e=document.createElement(nom);Object.entries(attrs).forEach(([k,x])=>e.setAttribute(k,x));tete.append(e)}e.setAttribute(cle,v)};
+ document.title=titre;poser('meta[name=description]','meta',{name:'description'},'content',resume);
+ poser('link[rel=canonical]','link',{rel:'canonical'},'href',url);
+ [['url',url],['title',titre],['description',resume]].forEach(([k,v])=>poser(`meta[property="og:${k}"]`,'meta',{property:'og:'+k},'content',v))}

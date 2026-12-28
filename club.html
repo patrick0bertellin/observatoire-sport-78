@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trouver mon club, Yvelines</title>
-<meta name="description" content="Pour chaque club sportif des Yvelines inscrit à l'annuaire du CNOSF, une fiche à télécharger en PDF : disciplines, fédérations, équipements et clubs à proximité, commune.">
+<title>Trouver un club de sport dans les Yvelines (78)</title>
+<meta name="description" content="Trouvez un club de sport dans les Yvelines par nom, commune ou discipline : 1 677 clubs avec leur adresse, leurs disciplines et les équipements proches.">
+<link rel="icon" type="image/png" sizes="96x96" href="icone.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Atlas du sport en Yvelines">
+<meta property="og:title" content="Trouver un club de sport dans les Yvelines (78)">
+<meta property="og:description" content="Trouvez un club de sport dans les Yvelines par nom, commune ou discipline : 1 677 clubs avec leur adresse, leurs disciplines et les équipements proches.">
+<meta property="og:image" content="https://atlas-yvelines.cdos78.fr/partage.png">
+<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fiche.css?v=10">
 <link rel="stylesheet" href="bandeau.css?v=12">
@@ -38,7 +46,7 @@
 <p>Les équipements et les clubs des départements voisins ne sont pas comptés.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=9"></script>
+<script src="commun.js?v=10"></script>
 <script src="accueil.js?v=3"></script>
 <script>
 const cle=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),RAYON=5;
@@ -70,7 +78,7 @@ function fiche(i){const k=T.clubsC[i],c=T.communes[k[3]],E=T.epci[c.e],ds=disc(i
  s+=L.length?tab('',['Lieu','Type','Commune','Distance'],L.slice(0,12).map(([d,e,m])=>[`<b>${esc(e[5])}</b>`,esc(T.typ[e[3]])+(m>1?` (${m})`:''),esc(T.communes[e[4]].n),km(d)]))+(L.length>12?`<p class="note" style="margin-top:.5em">Les 12 lieux les plus proches, sur ${n(L.length)}.</p>`:''):`<p>${ty.size?'Le recensement n’en indique aucun dans les Yvelines.':'Aucun type d’équipement n’est rattaché aux disciplines de ce club.'}</p>`;
  s+=`</section><p class="note"><b>À savoir :</b> le nombre de licenciés de ce club n’est pas public, cette fiche ne l’estime pas. Les distances sont à vol d’oiseau depuis l’adresse de l’annuaire, qui peut être celle du siège et non du lieu de pratique. Rien n’indique que le club utilise les équipements listés. Les départements voisins ne sont pas comptés.</p><p class="note"><b>Sources :</b> annuaire « Mon club près de chez moi » du CNOSF et recensement des équipements sportifs (Data ES), décembre 2026 ; ${site?'site web : Journal officiel des associations, répertoire national des associations ou contributeurs OpenStreetMap ; ':''}INJEP – MEDES, licences et clubs par commune (2023) et licences du département (2025)${hx?' ; listes ministérielles des sportifs de haut niveau, relevées le 28 décembre 2026':''}. Fond de carte : © contributeurs OpenStreetMap. Document de travail du CDOS 78.</p>`;
  P.push(s);return pages(P,esc(k[4]),`Club, ${esc(c.n)}, ${edition()}`)}
-function show(i){cur=i;const k=T.clubsC[i];$('q').value=k[4];$('res').hidden=true;$('imp').disabled=false;$('av').textContent='';document.title=`${k[4]}, fiche club`;$('out').innerHTML=fiche(i);fonds()}
+function show(i){cur=i;const k=T.clubsC[i];$('q').value=k[4];$('res').hidden=true;$('imp').disabled=false;$('av').textContent='';const v=T.communes[k[3]].n,d=disc(i).slice(0,4).join(', ');referencer('?c='+encodeURIComponent(k[6]),`${k[4]}, club de sport ${lieu(v)} (78)`,`${k[4]}, club de sport ${lieu(v)}, Yvelines${d?` : ${d}`:''}. Adresse, disciplines, équipements et clubs à proximité.`);$('out').innerHTML=fiche(i);fonds()}
 function chercher(){const m=cle($('q').value).split(' ').filter(Boolean),r=$('res');if(!m.length||!T){r.hidden=true;return[]}
  const nomC=i=>cle(T.clubsC[i][4]),q=m.join(' '),L=I.map((_,i)=>i).filter(i=>m.every(x=>I[i].includes(' '+x))).sort((a,b)=>nomC(b).startsWith(q)-nomC(a).startsWith(q)||T.clubsC[a][4].localeCompare(T.clubsC[b][4],'fr'));
  r.innerHTML=L.slice(0,40).map(i=>`<button type="button" data-i="${i}">${esc(T.clubsC[i][4])}<small>${esc(T.communes[T.clubsC[i][3]].n)}${disc(i).length?' · '+esc(disc(i).slice(0,3).join(', ')):''}</small></button>`).join('')+(L.length>40?`<p>${n(L.length-40)} autres résultats : précisez la recherche.</p>`:L.length?'':'<p>Aucun club ne correspond. Tous les clubs ne sont pas inscrits à l’annuaire du CNOSF.</p>');
@@ -93,5 +101,5 @@ $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ch
 $('res').addEventListener('keydown',e=>{const b=document.activeElement;if(e.key=='ArrowDown'){e.preventDefault();b.nextElementSibling?.focus()}if(e.key=='ArrowUp'){e.preventDefault();(b.previousElementSibling||$('q')).focus()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')$('res').hidden=true});document.addEventListener('click',e=>{if(!e.target.closest('.cher'))$('res').hidden=true});
 charger().then(()=>{$('intro').textContent=`${n(T.clubsC.length)} clubs des Yvelines, d’après l’annuaire du CNOSF`;I=T.clubsC.map((k,i)=>' '+cle([k[4],T.communes[k[3]].n,...disc(i)].join(' ')));
- const u=new URLSearchParams(location.search).get('c'),i=u?T.clubsC.findIndex(k=>k[6]==u):-1;if(i>=0)show(i);else accueil()}).catch(e=>{console.error(e);$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
+ const u=new URLSearchParams(location.search).get('c'),i=u?T.clubsC.findIndex(k=>k[6]==u):-1;if(i>=0)show(i);else{referencer();accueil()}}).catch(e=>{console.error(e);$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
 </script><script src="pdf/pdf.js?v=1"></script></body></html>

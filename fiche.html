@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trouver mon comité sportif, Yvelines</title>
-<meta name="description" content="Pour chaque fédération sportive, une fiche à télécharger en PDF sur sa situation dans les Yvelines : licences, âges, clubs, équipements et haut niveau.">
+<title>Trouver un comité sportif dans les Yvelines (78)</title>
+<meta name="description" content="Les comités et fédérations sportives des Yvelines : coordonnées du comité, licences, clubs, équipements et haut niveau. Une fiche par sport, à télécharger en PDF.">
+<link rel="icon" type="image/png" sizes="96x96" href="icone.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Atlas du sport en Yvelines">
+<meta property="og:title" content="Trouver un comité sportif dans les Yvelines (78)">
+<meta property="og:description" content="Les comités et fédérations sportives des Yvelines : coordonnées du comité, licences, clubs, équipements et haut niveau. Une fiche par sport, à télécharger en PDF.">
+<meta property="og:image" content="https://atlas-yvelines.cdos78.fr/partage.png">
+<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fiche.css?v=10">
 <link rel="stylesheet" href="bandeau.css?v=12">
@@ -53,7 +61,7 @@
 <p>Les sources et les précautions de lecture figurent en bas de la fiche.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=9"></script>
+<script src="commun.js?v=10"></script>
 <script src="accueil.js?v=3"></script>
 <script>
 const API='https://data.sports.gouv.fr/api/explore/v2.1/catalog/datasets/',VOIS=[['77','Seine-et-Marne'],['91','Essonne'],['92','Hauts-de-Seine'],['95','Val-d’Oise']];
@@ -200,7 +208,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  const LF=q.i?`<div class="lf"><img src="federations/${c}.webp" alt="Logo de la fédération" onerror="this.parentNode.remove()"></div>`:'';
  return P.map((p,i)=>`<div class="pg"><header><div class="tile"><img src="logo-cdos78.svg" alt=""></div><div>${i?`<div class="h1">${esc(q.n)}</div>`:`<h1>${esc(q.n)}</h1>`}<p>La fédération dans les Yvelines, édition de ${dt}</p>${!i&&ADH.comites[c]?'<p class="adh">Comité adhérent au CDOS 78</p>':''}</div>${LF}<u>${i+1}/${P.length}</u></header><main>${p}</main></div>`).join('')}
 
-async function show(c){cur=c;$('q').value=D.f[c].n;$('res').hidden=true;document.title=`${D.f[c].n}, fiche Yvelines`;$('imp').disabled=true;
+async function show(c){cur=c;$('q').value=D.f[c].n;$('res').hidden=true;referencer('?f='+c,`${D.f[c].n} dans les Yvelines (78) : comité, clubs, licences`,`${D.f[c].n} dans les Yvelines : comité départemental, licences, clubs et équipements. Fiche à télécharger en PDF.`);$('imp').disabled=true;
  if(!cache[c]){$('av').textContent='Lecture des chiffres nationaux sur Data.Sports...'}
  let N=null;try{N=await national(c)}catch(e){}
  if(cur!=c)return;$('out').innerHTML=fiche(c,N);await Promise.all([...document.querySelectorAll('.lf img')].map(i=>i.decode().catch(()=>{})));if(cur!=c)return;$('imp').disabled=false;$('av').textContent='';
@@ -234,5 +242,5 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')$('res').hidden=true}
 Promise.all([fetch('fiches.json').then(r=>r.json()),fetch('adherents.json').then(r=>r.json()).catch(()=>ADH)]).then(([d,a])=>{D=d;ADH=a;
  I=Object.entries(D.f).map(([c,q])=>({c,n:q.n,t:[q.n,G[q.g],((a.comites[c]||{}).k||(a.contacts||{})[c]||{}).nom||''].join(' '),d:(q.ds||[]).map(i=>D.sp[i])})).sort((x,y)=>x.n.localeCompare(y.n,'fr'));
  const k=Object.keys(a.comites).length;$('intro').textContent=`${n(I.length)} fédérations présentes dans les Yvelines${k?`, dont ${n(k)} avec un comité adhérent au CDOS 78`:''}`;
- const u=new URLSearchParams(location.search).get('f');if(D.f[u])show(u);else accueil()}).catch(e=>{console.error(e);$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
+ const u=new URLSearchParams(location.search).get('f');if(D.f[u])show(u);else{referencer();accueil()}}).catch(e=>{console.error(e);$('av').textContent='Les données de la fiche n’ont pas pu être chargées. Rechargez la page.'});
 </script><script src="pdf/pdf.js?v=1"></script></body></html>
