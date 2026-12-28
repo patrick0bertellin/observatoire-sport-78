@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="fiche.css?v=10">
 <link rel="stylesheet" href="bandeau.css?v=12">
 <script src="version.js" defer></script>
+<link rel="stylesheet" href="accueil.css?v=1">
 </head><body>
 <nav class="bandeau"><a class="tile" href="./" tabindex="-1" aria-hidden="true"><img src="logo-cdos78.svg" alt=""></a><b class="titre"><a href="./">Atlas du sport en Yvelines</a></b><div class="liens"><a href="trouver.html">Trouver mon sport</a><a href="club.html" aria-current="page">Trouver mon club</a><a href="fiche.html">Trouver mon comité sportif</a><a href="./">L'atlas</a></div></nav>
 <div class="tete"><h1>Trouver mon club</h1><button type="button" id="baide" class="baide" aria-haspopup="dialog">Aide</button><p id="intro">Clubs des Yvelines inscrits à l’annuaire du CNOSF</p></div>
@@ -19,6 +20,7 @@
 <h3>Trouver un club</h3>
 <p>Tapez une partie de son nom, une commune ou une discipline, par exemple «&nbsp;judo poissy&nbsp;», puis choisissez dans la liste. «&nbsp;Télécharger la fiche&nbsp;» l'enregistre en PDF.</p>
 <p>Les clubs viennent de l'annuaire «&nbsp;Mon club près de chez moi&nbsp;» du CNOSF, relevé en décembre 2026. Tous les clubs n'y sont pas inscrits, et un club omnisports peut y figurer plusieurs fois, une par section.</p>
+<p>À l'ouverture de la page, la carte montre le nombre de clubs par commune. Un clic sur une commune affiche ses clubs à côté de la carte, ou dessous sur téléphone.</p>
 <h3>Ce que la fiche ne dit pas</h3>
 <p>Le nombre de licenciés de chaque club n'est pas public. La fiche ne l'estime pas&nbsp;: les licences indiquées sont celles de tous les habitants de la commune.</p>
 <h3>Adresse et site web</h3>
@@ -37,6 +39,7 @@
 </div></dialog>
 <script src="aide.js"></script>
 <script src="commun.js?v=9"></script>
+<script src="accueil.js?v=1"></script>
 <script>
 const cle=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),RAYON=5;
 let I=[],cur=-1; // I : textes de recherche, dans l'ordre de clubsC
@@ -73,7 +76,17 @@ function chercher(){const m=cle($('q').value).split(' ').filter(Boolean),r=$('re
  r.innerHTML=L.slice(0,40).map(i=>`<button type="button" data-i="${i}">${esc(T.clubsC[i][4])}<small>${esc(T.communes[T.clubsC[i][3]].n)}${disc(i).length?' · '+esc(disc(i).slice(0,3).join(', ')):''}</small></button>`).join('')+(L.length>40?`<p>${n(L.length-40)} autres résultats : précisez la recherche.</p>`:L.length?'':'<p>Aucun club ne correspond. Tous les clubs ne sont pas inscrits à l’annuaire du CNOSF.</p>');
  r.hidden=false;r.scrollTop=0;return L}
 const choisir=i=>{history.replaceState(null,'','?c='+T.clubsC[i][6]);show(i);scrollTo(0,0)};
-const accueil=()=>{$('av').textContent='';$('out').innerHTML=`<div class="pg"><main><p>Tapez ci-dessus le nom d’un club, une commune ou une discipline, puis choisissez dans la liste. Exemples : « judo poissy », « rambouillet », « aviron ».</p></main></div>`};
+// Ouverture : clubs par commune, d'après l'annuaire, et sports les plus proposés.
+const accueil=()=>{const N=Array(T.communes.length).fill(0),S={};T.clubsC.forEach(k=>N[k[3]]++);D.cl.forEach(k=>k[2].forEach(s=>S[s]=(S[s]||0)+1));
+ const B=[2,5,10,20],sports=Object.entries(S).filter(([s])=>D.sp[s]!='Omnisport').sort((a,b)=>b[1]-a[1]).slice(0,10);
+ ouverture({texte:`<p class="lead">Football, danse, tir à l’arc, aviron : trouvez un club près de chez vous et ouvrez sa fiche. Elle indique ses disciplines, son adresse, son site web quand il est connu, ainsi que les équipements et les clubs proches.</p><p>Tapez ci-dessus le nom d’un club, une commune ou une discipline, par exemple «\u00a0judo poissy\u00a0». Vous pouvez aussi partir de la carte.</p>`,
+  titre:'Les clubs, commune par commune',legende:['1 ou 2 clubs','3 à 5','6 à 10','11 à 20','plus de 20'],classe:c=>N[c.i]?B.filter(x=>N[c.i]>x).length:-1,
+  note:`Cliquez sur une commune pour voir ses clubs. ${n(N.filter(Boolean).length)} communes sur ${n(N.length)} en ont au moins un dans l’annuaire du CNOSF\u00a0; les autres restent sans couleur. Tous les clubs ne sont pas inscrits à l’annuaire.`,
+  bulle:c=>`${c.n} : ${N[c.i]?pl(N[c.i],'club','clubs'):'aucun club dans l’annuaire'}`,
+  liste:c=>{if(!c)return ['Les sports les plus proposés','Nombre de clubs dans les Yvelines. Cliquez sur un sport pour lancer la recherche.',sports.map(([s,m])=>`<li><button type="button" data-q="${esc(D.sp[s])}">${esc(D.sp[s])}<em>${n(m)}</em></button></li>`).join('')];
+   const L=T.clubsC.map((k,i)=>i).filter(i=>T.clubsC[i][3]==c.i).sort((a,b)=>T.clubsC[a][4].localeCompare(T.clubsC[b][4],'fr'));
+   return [esc(c.n),L.length?`${pl(L.length,'club','clubs')} dans l’annuaire du CNOSF`:'Aucun club dans l’annuaire du CNOSF. Essayez une commune voisine.',L.map(i=>`<li><a href="club.html?c=${encodeURIComponent(T.clubsC[i][6])}"><span>${esc(T.clubsC[i][4])}<small>${esc(disc(i).slice(0,3).join(', '))}</small></span></a></li>`).join('')]},
+  apres:'<section class="a"><h2>Vous hésitez encore ?</h2><p style="margin:0"><a href="trouver.html">Trouver mon sport</a> classe les clubs du plus proche au plus éloigné de votre commune et indique les clubs handisport ou de sport adapté, ainsi que les Maisons Sport-Santé.</p></section>'})()};
 $('q').addEventListener('input',chercher);$('q').addEventListener('focus',()=>{$('q').select();if(cur<0)chercher()});
 $('q').addEventListener('keydown',e=>{if(e.key=='Enter'){const L=chercher();if(L.length)choisir(L[0])}if(e.key=='ArrowDown'&&!$('res').hidden){e.preventDefault();$('res').querySelector('button')?.focus()}});
 $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choisir(+b.dataset.i)});
