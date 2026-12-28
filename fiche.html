@@ -3,7 +3,7 @@
 <title>Trouver mon comité sportif, Yvelines</title>
 <meta name="description" content="Pour chaque fédération sportive, une fiche à télécharger en PDF sur sa situation dans les Yvelines : licences, âges, clubs, équipements et haut niveau.">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fiche.css?v=6">
+<link rel="stylesheet" href="fiche.css?v=7">
 <link rel="stylesheet" href="bandeau.css?v=11">
 <script src="version.js" defer></script>
 </head><body>
@@ -51,7 +51,7 @@
 <p>Les sources et les précautions de lecture figurent en bas de la fiche.</p>
 </div></dialog>
 <script src="aide.js"></script>
-<script src="commun.js?v=7"></script>
+<script src="commun.js?v=8"></script>
 <script>
 const API='https://data.sports.gouv.fr/api/explore/v2.1/catalog/datasets/',VOIS=[['77','Seine-et-Marne'],['91','Essonne'],['92','Hauts-de-Seine'],['95','Val-d’Oise']];
 // Tranches d'âge affichées, et regroupement des 17 tranches de cinq ans du recensement.
@@ -150,7 +150,7 @@ function fiche(c,N){const q=D.f[c],P=[],lic=q.p[9],pop=D.pop[9],tx=lic/pop*1000,
  if(!Q.length&&N&&hasA&&!petit&&!sco)Q.push(['Aucun écart important','avec les moyennes nationales n’apparaît dans ces chiffres.']);
  const LV=N?[['Yvelines',tx],['France',txF],...VOIS.map(([d,l])=>[l,N.dep[d]?N.dep[d][0]/N.dep[d][1]*1000:0])]:[];
  const co=(ADH.comites[c]||{}).k||(ADH.contacts||{})[c];
- P.push(tuiles(K)+(co?`<section class="cont"><h2>Le comité</h2><p><b>${esc(co.nom)}</b>${adrComite(co)&&', '+adrComite(co)}${[...(co.email_president?[]:[presidence(co)]),...liensComite(co)].filter(Boolean).map((x,i)=>(i?' · ':'<br>')+x).join('')}${co.email_president?'<br>'+presidence(co):''}${co.note?`<br><span class="m">${esc(co.note)}</span>`:''}</p></section>`:'')+puces('À retenir',R)+`<section><h2>Évolution des licences dans les Yvelines</h2>${i0<0||i0==9?'<p>Une seule année est disponible.</p>':deux(W=>courbe(q,W))}</section>`+cote(N?`<section><h2>Licences pour 1 000 habitants en 2025</h2>${barres(LV,n1)}</section>`:'',duComite(ADH.comites[c]))+puces('Ce que les chiffres font ressortir',Q));
+ P.push(tuiles(K)+(co?encadreComite(co):'')+puces('À retenir',R)+`<section><h2>Évolution des licences dans les Yvelines</h2>${i0<0||i0==9?'<p>Une seule année est disponible.</p>':deux(W=>courbe(q,W))}</section>`+cote(N?`<section><h2>Licences pour 1 000 habitants en 2025</h2>${barres(LV,n1)}</section>`:'',duComite(ADH.comites[c]))+puces('Ce que les chiffres font ressortir',Q));
  // Page 2
  let p2='';
  if(hasA&&!petit){const tY=A.map((a,s)=>a.map((v,i)=>v/PY[s][i]*1000)),tN=N&&N.age.map((a,s)=>a.map((v,i)=>v/PF[s][i]*1000)),mx=Math.max(...tY.flat(),...(tN?tN.flat():[]))||1,b=(v,k)=>`<i><b class="${k}" style="width:${v/mx*78}%"></b><em${k=='gr'?' class="m"':''}>${n1(v)}</em></i>`;
