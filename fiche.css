@@ -52,6 +52,7 @@ svg.carte text{fill:var(--ink);font-weight:600;font-size:11px;paint-order:stroke
 .leg{display:flex;flex-wrap:wrap;gap:.2em 1.2em;margin:.5em 0 0;font-size:.84em;color:var(--mut)}.leg i{display:inline-block;width:.8em;height:.8em;margin-right:.4em;vertical-align:-.05em}
 .cher{position:relative;flex:1 1 280px;max-width:460px}.cher label{max-width:none}
 input[type=search]{display:block;width:100%;margin-top:4px;font:500 16px Montserrat,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}
+/* Listes de suggestions : .res est réservé à cet usage, ne pas le donner au contenu d’une page. */
 :is(#res,.res){position:absolute;z-index:5;left:0;right:0;top:100%;max-height:min(420px,60vh);overflow:auto;background:var(--bg);border:1px solid var(--mut);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 :is(#res,.res) button{display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 15px/1.35 Montserrat,sans-serif;text-align:left;cursor:pointer}:is(#res,.res) :is(button:hover,button:focus){background:var(--zone)}:is(#res,.res) small{display:block;font-size:13px}:is(#res,.res) p{margin:0;padding:10px 12px;font-size:14px;color:var(--mut)}
 @media print{.pli:has(>details:not([open])){display:none}.pg a{color:inherit;text-decoration:none}.two .r{grid-template-columns:8em minmax(0,1fr) 3.2em}}
