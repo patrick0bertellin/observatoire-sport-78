@@ -36,6 +36,8 @@ Fréquentation : chaque page charge `https://outils.cdos78.fr/suivi/?mesure`, un
 
 Référencement : chaque page a son titre, sa description et les balises de partage dans son HTML. Sur `fiche.html`, `territoire.html` et `club.html`, la fonction `referencer` de `commun.js` donne à chaque fiche son propre titre et son adresse officielle (`canonical`) : ne pas ajouter de balise `canonical` dans le HTML de ces trois pages. `sitemap.xml` liste toutes les adresses pour Google ; le relancer avec `python3 outils/construire-plan-du-site.py` après une mise à jour des données ou l’ajout d’une page. `partage.png` est l’image affichée quand un lien est partagé, `icone.png` celle de l’onglet et des résultats de Google. Dans `index.html`, ne pas retirer la balise `google-site-verification` : elle prouve à Google Search Console que le site appartient au CDOS.
 
+Pages lisibles sans JavaScript : `communes/<nom>/` (259 communes) et `sports/<nom>/` (les sports dont l’annuaire du CNOSF donne des clubs), avec une liste dans chaque dossier. Elles servent aux moteurs de recherche et renvoient vers les fiches de l’atlas. Elles sont fabriquées par `python3 outils/construire-pages.py`, à relancer après toute mise à jour de `data.json`, `fiches.json` ou `adherents.json`, puis suivi de `python3 outils/construire-plan-du-site.py`. Ne pas les modifier à la main. Elles ne donnent ni l’adresse des clubs, ni le nom ou l’e-mail des présidents de comité. Les fiches commune et comité désignent ces pages comme adresse officielle.
+
 Fichiers : `index.html` (l'application) et `data.json` (les données préparées). Aucune base ni serveur : hébergement possible sur GitHub Pages.
 
 ## Sources
