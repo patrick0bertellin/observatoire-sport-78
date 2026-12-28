@@ -43,7 +43,7 @@
 <script>
 // Adresse du programme d'envoi (outils/avis-envoi.gs, installé dans le compte Google qui reçoit
 // les messages). Elle est publique ; l'adresse e-mail, elle, ne doit figurer nulle part dans le dépôt.
-const ENVOI='';
+const ENVOI='https://script.google.com/macros/s/AKfycbzsyEZd566Um9YFVWN8CItjbYoB8RrwuUcMpL_BYlxvXn-quPgxKrS9mhGcf6zpWbwd/exec';
 const f=document.getElementById('f'),etat=document.getElementById('etat'),ok=document.getElementById('ok'),autre=document.getElementById('autre');
 // page de l'atlas d'où vient le visiteur, qu'il peut modifier ou effacer
 const venuDe=()=>{try{const u=new URL(document.referrer);if(u.origin==location.origin&&u.pathname!=location.pathname)f.page.value=u.href.slice(0,300)}catch(e){}};
